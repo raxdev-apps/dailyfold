@@ -333,7 +333,7 @@ function renderStat() {
       <div class="tiles t4"><div class="tile"><b class="mono">${plW} / ${pl.length - plW}</b><span>W / L (igra)</span></div><div class="tile"><b class="mono">${pl.length ? fx(plW / pl.length * 100, 0) + " %" : "—"}</b><span>Zadetnost (igra)</span></div>
         <div class="tile"><b class="mono ${cls(plR)}">${sgn(plR)} R</b><span>Igra R</span></div><div class="tile"><b class="mono ${cls(trR)}">${sgn(trR)} R</b><span>Spremljanje R</span></div></div>
       ${rows.length ? `<div class="list ledl">${rows.slice(0, lim).map(ledRow).join("")}</div>${rows.length > lim ? `<button class="btn ghost" id="moreLed" style="margin-top:12px;width:100%">Prikaži več (${rows.length - lim})</button>` : ""}` : `<p class="muted small" style="text-align:center;padding:18px 0">V tem obdobju še ni zabeleženih tipov.</p>`}</div>
-    <p class="by2">DailyFold · <b>by RAXDEV</b> · stave so na papirju, samo za analizo · 18+</p>`;
+    <p class="by2">DailyFold · <a class="rxp" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener"><b>by RAXDEV</b> · RX portal</a> · stave so na papirju, samo za analizo · 18+</p>`;
   $$("[data-sp]", el).forEach(b => b.onclick = () => { UI.sp = b.dataset.sp; UI.lim = 30; saveUI(); renderStat(); });
   $$("[data-sk]", el).forEach(b => b.onclick = () => { UI.sk = b.dataset.sk; UI.lim = 30; saveUI(); renderStat(); });
   const mb = $("#moreLed"); if (mb) mb.onclick = () => { UI.lim = lim + 30; saveUI(); renderStat(); };
@@ -522,7 +522,7 @@ function renderLanding() {
     <h2 class="ln-h2">${tx("cH")}</h2><p class="ln-p">${tx("cP")}</p>
     <div class="ctas" style="justify-content:center"><button class="btn lg" data-enter>${tx("open")}</button><button class="btn ghost lg" data-enter="hist">${tx("demo")}</button></div>
   </div></section>
-  <div class="ln-sec"><p class="foot"><b>DailyFold v1.0.0</b> · © 2026 RAXDEV<br>${tx("foot")}</p></div>`;
+  <div class="ln-sec"><p class="foot"><b>DailyFold v1.1.0</b> · © 2026 RAXDEV<br>${tx("foot")}<br><a class="rxp" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener">${LANG === "en" ? "More free apps and games · RX portal" : "Več brezplačnih aplikacij in iger · RX portal"} →</a></p></div>`;
   bindLanding(); authMount();
 }
 function bindLanding() {
