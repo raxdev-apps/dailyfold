@@ -733,3 +733,4 @@ details.cand>summary{list-style:none;cursor:pointer;display:block;padding:0}deta
 .item.acr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0}
 
 @media (min-width:760px){.kpis2{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+a.rxp{color:var(--acc);text-decoration:none;font-weight:700}a.rxp:hover{text-decoration:underline}
