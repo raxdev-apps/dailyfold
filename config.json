@@ -1,0 +1,26 @@
+{
+  "leagues": [
+    "PL",
+    "ELC",
+    "PD",
+    "SA",
+    "BL1",
+    "FL1",
+    "DED",
+    "PPL"
+  ],
+  "odds_min": 1.2,
+  "odds_max": 1.55,
+  "min_prob": 0.7,
+  "horizon_hours": 28,
+  "min_kickoff_lead_min": 20,
+  "stage2_candidates": 12,
+  "min_score": 76,
+  "min_legs": 2,
+  "max_legs": 3,
+  "veto_min_rest_days": 3,
+  "veto_lost_streak": 2,
+  "settle_after_hours": 2,
+  "propline_daily_cap": 24,
+  "req_margin": 0.0
+}

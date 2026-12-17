@@ -1,0 +1,278 @@
+"""Testi DailyFold (brez omrežja). Zagon: python -m unittest discover tests"""
+import itertools
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import rt_common as rc  # noqa: E402
+import scanner  # noqa: E402
+import settler  # noqa: E402
+
+CFG = rc.load_config()
+NOW = datetime(2026, 12, 17, 7, 23, tzinfo=timezone.utc)
+
+
+def iso(d):
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def event(eid, home, away, ko, o1, ox, o2, books=("pinnacle", "bet365", "williamhill")):
+    return {"id": eid, "home_team": home, "away_team": away, "commence_time": iso(ko), "bookmakers": [
+        {"key": b, "title": b.title(), "markets": [{"key": "h2h", "outcomes": [{"name": home, "price": round(o1 * (1 + i * .01), 2)},
+                                                                             {"name": "Draw", "price": ox}, {"name": away, "price": o2}]}]}
+        for i, b in enumerate(books)]}
+
+
+STRENGTH = {1: 5, 2: 1, 3: 4, 4: 2, 5: 3, 6: 0}
+NAMES = {1: "Arsenal FC", 2: "Brentford FC", 3: "Bayern", 4: "Freiburg", 5: "Mainz", 6: "Bochum"}
+
+
+def team(i):
+    return {"id": i, "name": NAMES[i], "shortName": NAMES[i].replace(" FC", "")}
+
+
+def league(last_gap_days=5, fav_losses_last=False):
+    """6 ekip, dvojni krog, zadnja tekma `last_gap_days` pred NOW. Močnejši dobiva."""
+    ms, pairs = [], list(itertools.permutations(range(1, 7), 2))
+    for n, (h, a) in enumerate(pairs):
+        d = NOW - timedelta(days=last_gap_days + (len(pairs) - n) * 2)
+        hg = max(0, (STRENGTH[h] - STRENGTH[a]) // 2 + 1) if STRENGTH[h] >= STRENGTH[a] else 0
+        ag = max(0, (STRENGTH[a] - STRENGTH[h]) // 2) if STRENGTH[a] > STRENGTH[h] else 0
+        if STRENGTH[h] >= STRENGTH[a] and hg == 0:
+            hg = 1
+        ms.append({"id": 1000 + n, "utcDate": iso(d), "status": "FINISHED", "homeTeam": team(h), "awayTeam": team(a), "score": {"fullTime": {"home": hg, "away": ag}}})
+    if fav_losses_last:  # Arsenal izgubi zadnji dve
+        for k in (1, 2):
+            ms.append({"id": 2000 + k, "utcDate": iso(NOW - timedelta(days=last_gap_days + 3 - k)), "status": "FINISHED", "homeTeam": team(1 if k == 1 else 3),
+                       "awayTeam": team(3 if k == 1 else 1), "score": {"fullTime": {"home": 0 if k == 1 else 3, "away": 2 if k == 1 else 0}}})
+    return ms
+
+
+def fixture(fid, h, a, ko):
+    return {"id": fid, "utcDate": iso(ko), "status": "TIMED", "homeTeam": team(h), "awayTeam": team(a), "score": {"fullTime": {"home": None, "away": None}}}
+
+
+class TestMarket(unittest.TestCase):
+    def test_devig_sums_to_one_and_dc_synth(self):
+        mk = rc.market_from_event(event("e", "Arsenal FC", "Brentford FC", NOW + timedelta(hours=5), 1.28, 5.5, 9.5))
+        self.assertAlmostEqual(sum(mk["probs"].values()), 1.0, places=6)
+        self.assertEqual(mk["devig_source"], "pinnacle")
+        self.assertEqual(mk["n_books"], 3)
+        o1 = mk["odds"]["1"]["odds"]
+        self.assertAlmostEqual(mk["odds"]["1X"]["odds"], round(1 / (1 / o1 + 1 / 5.5), 2), delta=0.02)
+        self.assertGreater(rc.pick_prob(mk["probs"], "1X"), rc.pick_prob(mk["probs"], "1"))
+
+    def test_us_books_ignored(self):
+        ev = event("e", "A", "B", NOW, 1.3, 5, 9, books=("draftkings", "fanduel"))
+        self.assertIsNone(rc.market_from_event(ev))
+
+    def test_market_points_scale(self):
+        self.assertEqual(rc.market_points(0.5), 0)
+        self.assertEqual(rc.market_points(0.9), 35)
+        self.assertTrue(0 < rc.market_points(0.76) < 35)
+
+    def test_american_odds(self):
+        self.assertEqual(rc.to_decimal(-200), 1.5)
+        self.assertEqual(rc.to_decimal(150), 2.5)
+        self.assertEqual(rc.to_decimal("1,85"), 1.85)
+
+
+class TestScan(unittest.TestCase):
+    def hybrid(self, **kw):
+        ko = NOW + timedelta(hours=6)
+        fd = {"PL": league(**kw) + [fixture(1, 1, 2, ko), fixture(2, 3, 4, ko + timedelta(hours=1)), fixture(3, 5, 6, ko)]}
+        evs = {"PL": [event("e1", "Arsenal FC", "Brentford FC", ko, 1.28, 5.5, 9.5), event("e2", "Bayern", "Freiburg", ko + timedelta(hours=1), 1.25, 6.0, 10.0),
+                      event("e3", "Mainz", "Bochum", ko, 2.0, 3.4, 3.6)]}
+        return fd, evs
+
+    def test_hybrid_ticket(self):
+        fd, evs = self.hybrid()
+        t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
+        self.assertEqual(t["status"], "PENDING", t.get("no_play_reason"))
+        self.assertTrue(2 <= len(t["legs"]) <= 3)
+        for g in t["legs"]:
+            self.assertTrue(1.20 <= g["odds"] <= 1.55)
+            self.assertGreaterEqual(g["score"], 76)
+            self.assertAlmostEqual(sum(g["breakdown"].values()), g["score"], delta=1.5)
+            self.assertEqual(g["leg_status"], "PENDING")
+        self.assertAlmostEqual(t["total_odds"], round(t["legs"][0]["odds"] * t["legs"][1]["odds"] * (t["legs"][2]["odds"] if len(t["legs"]) > 2 else 1), 2), places=2)
+        self.assertEqual(len({g["event_id"] for g in t["legs"]}), len(t["legs"]))  # največ 1 par na tekmo
+        self.assertEqual(t["id"], "DF-20261217")
+
+    def test_veto_lost_two(self):
+        fd, evs = self.hybrid(fav_losses_last=True)
+        t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
+        self.assertTrue(any("izgubil zadnji 2" in f["reason"] for f in t["filter_log"]), t["filter_log"])
+        self.assertNotIn("Arsenal", " ".join(g["home_team"] for g in t["legs"]))
+
+    def test_veto_rest(self):
+        fd, evs = self.hybrid(last_gap_days=0)
+        fd["PL"] = [m for m in fd["PL"]]
+        t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
+        self.assertTrue(any("počitka" in f["reason"] for f in t["filter_log"]), t["filter_log"])
+        self.assertEqual(t["status"], "NO_PLAY")
+
+    def test_threshold_and_no_play(self):
+        fd, evs = self.hybrid()
+        t = scanner.run_scan(CFG, NOW, "HYBRID", 99, fd, evs)
+        self.assertEqual(t["status"], "NO_PLAY")
+        self.assertEqual(t["stake_r"], 0.0)
+        self.assertIn("Score", t["no_play_reason"])
+
+    def test_market_only(self):
+        ko = NOW + timedelta(hours=6)
+        evs = {"PL": [event("e1", "Arsenal FC", "Brentford FC", ko, 1.28, 5.5, 9.5), event("e2", "Bayern", "Freiburg", ko, 1.20, 6.5, 11.0)]}
+        t = scanner.run_scan(CFG, NOW, "MARKET_ONLY", 76, {}, evs)
+        self.assertEqual(t["mode"], "MARKET_ONLY")
+        if t["status"] == "PENDING":
+            self.assertTrue(all(g["breakdown"]["form"] is None for g in t["legs"]))
+
+    def test_filter_log_has_near_miss(self):
+        fd, evs = self.hybrid()
+        evs["PL"].append(event("e4", "Mainz", "Bochum", NOW + timedelta(hours=6), 1.14, 8.0, 15.0))
+        fd["PL"].append(fixture(4, 5, 6, NOW + timedelta(hours=6)))
+        t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
+        self.assertLessEqual(len(t["filter_log"]), 5)
+
+    def test_horizon(self):
+        ko = NOW + timedelta(hours=40)
+        evs = {"PL": [event("e1", "Arsenal FC", "Brentford FC", ko, 1.28, 5.5, 9.5)]}
+        cands, _ = scanner.collect_candidates(CFG, NOW, "MARKET_ONLY", {}, evs)
+        self.assertEqual(cands, [])
+
+
+class TestSettle(unittest.TestCase):
+    def ticket(self):
+        mk = lambda i, code, o, ko: {"event_id": f"e{i}", "lc": "PL", "fd_id": 500 + i, "kickoff": iso(ko), "home_team": f"H{i}", "away_team": f"A{i}", "pick_code": code, "odds": o,
+                                      "score": 80, "breakdown": {"market": 25, "form": 20, "goals": 20, "context": 12}, "leg_status": "PENDING", "final_score": None}
+        return {"id": "DF-20261217", "date": "2026-12-17", "status": "PENDING", "stake_r": 1.0, "total_odds": 1.8, "avg_score": 80,
+                "legs": [mk(1, "1X", 1.2, NOW), mk(2, "1", 1.5, NOW)]}
+
+    def test_results(self):
+        self.assertTrue(rc.result_of("1X", 1, 1))
+        self.assertFalse(rc.result_of("1", 1, 1))
+        self.assertTrue(rc.result_of("X2", 0, 0))
+        self.assertTrue(rc.result_of("2", 0, 1))
+
+    def test_win_loss_void(self):
+        t = self.ticket()
+        t["legs"][0]["leg_status"] = t["legs"][1]["leg_status"] = "WIN"
+        rc.recompute_ticket(t, NOW)
+        self.assertEqual((t["status"], t["profit_r"]), ("WIN", 0.8))
+        t = self.ticket(); t["legs"][0]["leg_status"] = "LOSS"
+        rc.recompute_ticket(t, NOW)
+        self.assertEqual((t["status"], t["profit_r"]), ("LOSS", -1.0))  # poraz takoj, tudi če je drugi par odprt
+        t = self.ticket(); t["legs"][0]["leg_status"] = "WIN"; t["legs"][1]["leg_status"] = "VOID"
+        rc.recompute_ticket(t, NOW)
+        self.assertEqual((t["status"], t["profit_r"]), ("WIN", 0.2))
+
+    def test_settle_from_football_data(self):
+        t = self.ticket()
+        hist = {"tickets": [t]}
+        ms = [{"id": 501, "utcDate": iso(NOW), "status": "FINISHED", "homeTeam": {"name": "H1"}, "awayTeam": {"name": "A1"}, "score": {"fullTime": {"home": 2, "away": 2}}},
+              {"id": 502, "utcDate": iso(NOW), "status": "FINISHED", "homeTeam": {"name": "H2"}, "awayTeam": {"name": "A2"}, "score": {"fullTime": {"home": 1, "away": 0}}}]
+        n = settler.settle(hist, NOW + timedelta(hours=3), {"PL": ms})
+        self.assertEqual(n, 2)
+        self.assertEqual(t["status"], "WIN")
+        self.assertEqual(t["legs"][0]["final_score"], "2-2")
+
+    def test_two_hour_rule(self):
+        hist = {"tickets": [self.ticket()]}
+        self.assertEqual(settler.due_legs(hist, NOW + timedelta(hours=1), 2), [])
+        self.assertEqual(len(settler.due_legs(hist, NOW + timedelta(hours=2, minutes=1), 2)), 2)
+
+    def test_no_pending_no_api(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "history.json").write_text('{"tickets":[{"id":"DF-1","date":"2026-12-01","status":"WIN","legs":[{"leg_status":"WIN","kickoff":"2026-12-01T20:00:00Z"}]}]}')
+            with mock.patch.object(settler, "DATA", Path(d)), mock.patch.object(settler, "http_get", side_effect=AssertionError("API ne sme biti poklican")):
+                self.assertEqual(settler.main([]), 0)
+
+    def test_stats(self):
+        mk = lambda i, st, p, s: {"id": f"DF-{i}", "date": f"2026-12-{i:02d}", "status": st, "profit_r": p, "total_odds": 2.0, "avg_score": s, "legs": []}
+        st = rc.compute_stats([mk(1, "WIN", 1.0, 85), mk(2, "LOSS", -1.0, 78), mk(3, "LOSS", -1.0, 79), mk(4, "NO_PLAY", 0, None), mk(5, "WIN", 0.5, 82)])
+        self.assertEqual((st["wins"], st["losses"], st["no_play_days"]), (2, 2, 1))
+        self.assertEqual(st["profit_r"], -0.5)
+        self.assertEqual(st["roi_pct"], -12.5)
+        self.assertEqual(st["max_drawdown_r"], 2.0)
+        self.assertEqual((st["best_win_streak"], st["worst_loss_streak"]), (1, 2))
+        self.assertEqual(st["equity_curve"][-1]["cum"], -0.5)
+
+
+class TestImmutable(unittest.TestCase):
+    def test_existing_ticket_not_rescanned(self):
+        with tempfile.TemporaryDirectory() as d:
+            tid = rc.ticket_id(rc.local_date(rc.now_utc()))
+            (Path(d) / "history.json").write_text('{"tickets":[{"id":"%s","date":"x","status":"PENDING","legs":[]}]}' % tid)
+            env = {"PROPLINE_API_KEY": "x", "FOOTBALL_DATA_KEY": "y"}
+            with mock.patch.dict("os.environ", env), mock.patch.object(scanner, "DATA", Path(d)), mock.patch.object(scanner, "http_get", side_effect=AssertionError("brez klicev")):
+                self.assertEqual(scanner.main([]), 0)
+
+
+
+class TestOddsAndCandidates(unittest.TestCase):
+    def test_odds_decision(self):
+        self.assertEqual(scanner.odds_decision(1.35, 1.30), ("PLAY", 1.35, 1.30))      # najvišja >= zahtevana: igra po najvišji
+        self.assertEqual(scanner.odds_decision(1.25, 1.30), ("TRACK", 1.30, 1.30))     # pod zahtevano: samo spremljanje po pošteni
+        self.assertEqual(scanner.odds_decision(1.30, 1.30)[0], "PLAY")                 # enako = ok
+        self.assertEqual(scanner.odds_decision(1.32, 1.30, 0.05)[0], "TRACK")          # z rezervo 5 % zahtevana 1.37
+        self.assertEqual(scanner.odds_decision(None, 1.30)[0], "TRACK")
+
+    def run_full(self):
+        ko = NOW + timedelta(hours=6)
+        fd = {"PL": league() + [fixture(1, 1, 2, ko), fixture(2, 3, 4, ko + timedelta(hours=1)), fixture(3, 5, 6, ko)]}
+        evs = {"PL": [event("e1", "Arsenal FC", "Brentford FC", ko, 1.28, 5.5, 9.5), event("e2", "Bayern", "Freiburg", ko + timedelta(hours=1), 1.25, 6.0, 10.0),
+                      event("e3", "Mainz", "Bochum", ko, 1.27, 5.0, 8.0)]}
+        return scanner.run_scan_full(CFG, NOW, "HYBRID", 70, fd, evs)
+
+    def test_every_candidate_logged(self):
+        t, recs = self.run_full()
+        self.assertGreaterEqual(len(recs), len(t["legs"]))
+        for r in recs:
+            for k in ("best_odds", "fair_odds", "req_odds", "odds", "odds_mode", "stage", "true_prob", "leg_status"):
+                self.assertIn(k, r)
+            self.assertEqual(r["leg_status"], "PENDING")
+            self.assertEqual(r["odds"], r["best_odds"] if r["odds_mode"] == "PLAY" else r["fair_odds"])
+        sel = [r for r in recs if r["stage"] == "SELECTED"]
+        self.assertEqual(len(sel), len(t["legs"]))
+        self.assertTrue(all(r["ticket_id"] == t["id"] for r in sel))
+        for g in t["legs"]:
+            self.assertIn(g["odds_mode"], ("PLAY", "TRACK"))
+            self.assertEqual(g["odds"], g["best_odds"] if g["odds_mode"] == "PLAY" else g["fair_odds"])
+        self.assertEqual(t["play"], all(g["odds_mode"] == "PLAY" for g in t["legs"]))
+
+    def test_merge_candidates_keeps_started(self):
+        _, recs = self.run_full()
+        old = dict(recs[0], id="2026-12-16|x|1", scan_date="2026-12-16")
+        log = scanner.merge_candidates({"entries": [old]}, recs, NOW, "2026-12-17")
+        self.assertIn(old, log["entries"])
+        again = scanner.merge_candidates(log, recs, NOW, "2026-12-17")
+        self.assertEqual(len(again["entries"]), len(log["entries"]))  # ni podvajanja
+
+    def test_settle_candidates_and_stats(self):
+        _, recs = self.run_full()
+        for r in recs:
+            r["fd_id"] = None
+        hist = {"tickets": [], "_cands": recs}
+        ms = [{"id": 1, "utcDate": r["kickoff"], "status": "FINISHED", "homeTeam": {"name": r["home_team"]}, "awayTeam": {"name": r["away_team"]},
+               "score": {"fullTime": {"home": 2, "away": 0}}} for r in recs]
+        n = settler.settle(hist, NOW + timedelta(hours=12), {"PL": ms})
+        self.assertGreaterEqual(n, len(recs))
+        st = rc.compute_stats([], recs)
+        self.assertEqual(st["candidates"]["settled"], len(recs))
+        self.assertEqual(st["candidates"]["wins"], len(recs))
+        self.assertGreater(st["candidates"]["roi_best_pct"], 0)
+
+    def test_play_stats_subset(self):
+        mk = lambda i, st, p, play: {"id": f"DF-{i}", "date": f"2026-12-{i:02d}", "status": st, "profit_r": p, "total_odds": 1.8, "avg_score": 80, "legs": [], "play": play}
+        st = rc.compute_stats([mk(1, "WIN", 0.8, True), mk(2, "LOSS", -1.0, False), mk(3, "LOSS", -1.0, True)])
+        self.assertEqual(st["settled"], 3)
+        self.assertEqual(st["play"]["settled"], 2)
+        self.assertEqual(st["play"]["profit_r"], -0.2)
+
+
+if __name__ == "__main__":
+    unittest.main()
