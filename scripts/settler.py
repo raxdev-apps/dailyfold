@@ -16,7 +16,7 @@ from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rt_common import (DATA, VERSION, compute_stats, count_usage, http_get, iso, load_config, log, now_utc, parse_iso, read_json,  # noqa: E402
+from rt_common import (append_update, DATA, VERSION, compute_stats, count_usage, http_get, iso, load_config, log, now_utc, parse_iso, read_json,  # noqa: E402
                        recompute_ticket, result_of, sim, write_json)
 
 VOID_STATUS = {"POSTPONED", "CANCELLED", "AWARDED"}
@@ -114,6 +114,7 @@ def main(argv=None) -> int:
             log(f"football-data napaka {lc}: {e}")
         if i < len(leagues) - 1:
             time.sleep(6.5)
+    before = [(t, g) for t, g in pending_legs(hist)]
     changed = settle(hist, now, matches)
     log(f"Obračunanih parov: {changed}")
     if a.dry_run or not changed:
@@ -131,6 +132,11 @@ def main(argv=None) -> int:
     if cur:
         write_json(DATA / "today.json", {**today, **{k: cur[k] for k in ("status", "profit_r", "legs") if k in cur}, **({"settled_at": cur["settled_at"]} if cur.get("settled_at") else {})})
     log(f"Obračunanih tiketov skupaj: {len(wl)}")
+    res = [{"ticket_id": t["id"], "home": g["home_team"], "away": g["away_team"], "k": g["pick_code"], "odds": g.get("odds"), "result": g["leg_status"], "score": g.get("final_score")}
+           for t, g in before if t is not None and g.get("leg_status") in ("WIN", "LOSS", "VOID")]
+    ncand = sum(1 for t, g in before if t is None and g.get("leg_status") in ("WIN", "LOSS", "VOID"))
+    append_update({"at": iso(now), "mode": "settle", "version": VERSION, "settled": changed, "settled_candidates": ncand, "results": res, "cands": [],
+                   "usage": {k: v.get(now.strftime("%Y-%m-%d"), 0) for k, v in meta.get("usage", {}).items()}})
     return 0
 
 

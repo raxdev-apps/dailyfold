@@ -25,7 +25,7 @@ except ImportError:  # testi brez omrežja ne potrebujejo requests
 
 from bookmakers import ALLOWED, BLOCKED
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TZ = ZoneInfo("Europe/Ljubljana")
@@ -447,3 +447,22 @@ def compute_stats(tickets: list[dict], candidates: list | None = None) -> dict:
     if candidates is not None:
         out["candidates"] = cand_stats(candidates)
     return out
+
+
+def append_update(entry: dict, cap: int = 40) -> None:
+    """Dnevnik zadnjih posodobitev (data/updates.json) – prikaže ga okno »Zadnja posodobitev« v aplikaciji."""
+    log_ = read_json(DATA / "updates.json", {"entries": []})
+    ents = [e for e in log_.get("entries", []) if e.get("at") != entry.get("at")]
+    ents.insert(0, entry)
+    write_json(DATA / "updates.json", {"entries": ents[:cap]})
+
+
+def scan_update_entry(now, mode: str, t: dict, recs: list, fixtures: int, leagues: int, usage: dict | None = None) -> dict:
+    cands = sorted(recs, key=lambda r: (-(r.get("score") or 0), -r.get("true_prob", 0)))[:12]
+    return {"at": iso(now), "mode": "scan", "scan_mode": mode, "version": VERSION, "leagues": leagues, "fixtures": fixtures,
+            "candidates": len(recs), "ticket_id": t.get("id"), "status": t.get("status"), "play": bool(t.get("play")),
+            "total_odds": t.get("total_odds"), "legs": len(t.get("legs", [])), "avg_score": t.get("avg_score"), "reason": t.get("no_play_reason"),
+            "usage": usage or {},
+            "cands": [{"id": r["id"], "home": r["home_team"], "away": r["away_team"], "league": r["league"], "kickoff": r["kickoff"], "k": r["pick_code"],
+                       "odds": r["odds"], "mode": r["odds_mode"], "score": r.get("score"), "stage": r.get("stage")} for r in cands],
+            "results": []}
