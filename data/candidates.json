@@ -1,1 +1,125 @@
-{"entries":[]}
+{
+  "entries": [
+    {
+      "id": "2026-12-17|997371|X2",
+      "scan_date": "2026-12-17",
+      "scanned_at": "2026-12-17T16:53:37Z",
+      "event_id": "997371",
+      "fd_id": 558482,
+      "lc": "SA",
+      "league": "Serie A",
+      "kickoff": "2026-12-18T17:30:00Z",
+      "home_team": "Frosinone",
+      "away_team": "Lazio",
+      "pick_code": "X2",
+      "pick_label": "Dvojni znak X2 (Lazio)",
+      "odds_median": 1.36,
+      "best_odds": 1.43,
+      "best_book": "1xBet",
+      "fair_odds": 1.42,
+      "req_odds": 1.42,
+      "odds": 1.43,
+      "odds_mode": "PLAY",
+      "true_prob": 0.703,
+      "score": 68,
+      "breakdown": {
+        "market": 19.9,
+        "form": 17.0,
+        "goals": 19.3,
+        "context": 12.1
+      },
+      "badges": [
+        "✈️ 4W-1D-0L",
+        "⚽ 2.6 / 1.0",
+        "📊 70% De-vig",
+        "🛡 5d počitka"
+      ],
+      "stage": "BELOW_SCORE",
+      "reason": "Score 68 je pod pragom 76",
+      "ticket_id": null,
+      "leg_status": "PENDING",
+      "final_score": null
+    },
+    {
+      "id": "2026-12-17|998493|1X",
+      "scan_date": "2026-12-17",
+      "scanned_at": "2026-12-17T16:53:37Z",
+      "event_id": "998493",
+      "fd_id": 558794,
+      "lc": "DED",
+      "league": "Eredivisie",
+      "kickoff": "2026-12-18T19:00:00Z",
+      "home_team": "Telstar",
+      "away_team": "Willem II",
+      "pick_code": "1X",
+      "pick_label": "Dvojni znak 1X (Telstar)",
+      "odds_median": 1.2,
+      "best_odds": 1.25,
+      "best_book": "Smarkets",
+      "fair_odds": 1.28,
+      "req_odds": 1.28,
+      "odds": 1.28,
+      "odds_mode": "TRACK",
+      "true_prob": 0.779,
+      "score": 71,
+      "breakdown": {
+        "market": 29.7,
+        "form": 19.0,
+        "goals": 14.3,
+        "context": 8.1
+      },
+      "badges": [
+        "🏠 1W-2D-2L",
+        "⚽ 1.6 / 2.3",
+        "📊 78% De-vig",
+        "🛡 5d počitka"
+      ],
+      "stage": "BELOW_SCORE",
+      "reason": "Score 71 je pod pragom 76",
+      "ticket_id": null,
+      "leg_status": "PENDING",
+      "final_score": null
+    },
+    {
+      "id": "2026-12-17|997370|2",
+      "scan_date": "2026-12-17",
+      "scanned_at": "2026-12-17T16:53:37Z",
+      "event_id": "997370",
+      "fd_id": 558486,
+      "lc": "SA",
+      "league": "Serie A",
+      "kickoff": "2026-12-18T19:45:00Z",
+      "home_team": "Lecce",
+      "away_team": "Inter",
+      "pick_code": "2",
+      "pick_label": "Zmaga Inter",
+      "odds_median": 1.29,
+      "best_odds": 1.33,
+      "best_book": "LV BET",
+      "fair_odds": 1.35,
+      "req_odds": 1.35,
+      "odds": 1.35,
+      "odds_mode": "TRACK",
+      "true_prob": 0.739,
+      "score": 72,
+      "breakdown": {
+        "market": 24.5,
+        "form": 16.0,
+        "goals": 17.3,
+        "context": 13.7
+      },
+      "badges": [
+        "✈️ 2W-2D-1L",
+        "⚽ 2.8 / 1.6",
+        "📊 74% De-vig",
+        "🛡 5d počitka",
+        "🧤 40% clean sheet"
+      ],
+      "stage": "BELOW_SCORE",
+      "reason": "Score 72 je pod pragom 76",
+      "ticket_id": null,
+      "leg_status": "PENDING",
+      "final_score": null
+    }
+  ]
+}
