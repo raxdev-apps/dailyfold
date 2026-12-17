@@ -1,0 +1,74 @@
+name: daily_scan
+
+on:
+  # schedule:
+    # Ura v UTC. Pozimi (CET = UTC+1): 08:23 in 14:29. Poleti (CEST) se vse premakne za +1 h – takrat popravi cron.
+    # DailyFold teče 15 minut za Edge1X2 (07:08 in 13:14 UTC), da si ne delita omejitve klicev.
+    # - cron: "23 7 * * *"   # VKLOPI po uspešnem ročnem testu
+    # - cron: "29 13 * * *"   # VKLOPI po uspešnem ročnem testu
+  workflow_dispatch:
+    inputs:
+      min_score:
+        description: "Prag Score (privzeto 76)"
+        required: false
+        default: "76"
+      mode:
+        description: "auto = HYBRID če obstaja FOOTBALL_DATA_KEY, sicer MARKET_ONLY"
+        required: false
+        default: auto
+        type: choice
+        options: [auto, HYBRID, MARKET_ONLY]
+      force:
+        description: "true = ponovni sken današnjega tiketa (samo če nobena tekma še ni začeta)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+# isti zaklep kot daily_settle: zagona se nikoli ne tepeta za data/*.json
+concurrency:
+  group: dailyfold-data
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Testi
+        run: python -m unittest discover tests
+
+      - name: Skeniranje
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'auto' }}
+          MIN_SCORE: ${{ github.event.inputs.min_score || '76' }}
+          FORCE: ${{ github.event.inputs.force || 'false' }}
+        run: |
+          ARGS="--mode $MODE --min-score $MIN_SCORE"
+          [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
+          python scripts/scanner.py $ARGS
+
+      - name: Shrani data/*.json
+        run: |
+          git config user.name "dailyfold-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/today.json data/history.json data/stats.json data/meta.json
+          if git diff --cached --quiet; then
+            echo "Ni sprememb."
+          else
+            git commit -m "scan: $(date -u +%Y-%m-%d_%H:%M)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi

@@ -1,0 +1,56 @@
+name: daily_settle
+
+on:
+  # schedule:
+    # vsako uro ob :45 (Edge1X2 obračunava ob :15, zato se ne zaletita)
+    # - cron: "45 * * * *"   # VKLOPI po uspešnem ročnem testu
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dailyfold-data
+  cancel-in-progress: false
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pametni preizkus brez Pythona: če ni nobenega odprtega para, se zagon konča v nekaj sekundah (0 API klicev)
+      - name: Ali so odprti pari?
+        id: chk
+        run: |
+          if grep -q '"leg_status": "PENDING"' data/history.json; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Ni odprtih tiketov – konec."; fi
+
+      - if: steps.chk.outputs.go == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - if: steps.chk.outputs.go == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Obračun (API se pokliče šele 2 uri po začetku tekme)
+        if: steps.chk.outputs.go == 'true'
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+        run: python scripts/settler.py
+
+      - name: Shrani data/*.json
+        if: steps.chk.outputs.go == 'true'
+        run: |
+          git config user.name "dailyfold-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/today.json data/history.json data/stats.json data/meta.json
+          if git diff --cached --quiet; then
+            echo "Ni sprememb."
+          else
+            git commit -m "settle: $(date -u +%Y-%m-%d_%H:%M)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
