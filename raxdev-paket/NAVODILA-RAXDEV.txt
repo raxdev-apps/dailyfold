@@ -1,0 +1,7 @@
+DAILYFOLD – PAKET ZA PREDSTAVITEV NA RAXDEV (raxdev-apps.github.io)
+Ločen repozitorij: raxdev-apps/raxdev-apps.github.io
+1. Naloži dailyfold.png kot assets/icons/apps/dailyfold.png
+2. V catalog.json za vnosom "edge1x2" dodaj vsebino catalog-dailyfold.json (pazi na vejico).
+3. Commit. Po ~1 min je kartica vidna na https://raxdev-apps.github.io/
+Prijava z Google: app "dailyfold" je v aplikaciji že nastavljen (RXCloud.init). Če RXCloud
+zahteva registracijo ID-ja aplikacije, jo je treba dodati na strani RXCloud (nisem preveril).

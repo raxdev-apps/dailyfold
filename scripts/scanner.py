@@ -18,7 +18,7 @@ from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rt_common import (CODE_BY_SPORT, DATA, LEAGUE_NAME, PICKS, SPORT, VERSION, compute_stats, count_usage, http_get, iso, load_config,  # noqa: E402
+from rt_common import (append_update, scan_update_entry, CODE_BY_SPORT, DATA, LEAGUE_NAME, PICKS, SPORT, VERSION, compute_stats, count_usage, http_get, iso, load_config,  # noqa: E402
                        local_date, log, market_from_event, market_points, now_utc, parse_iso, pick_prob, read_json, sim, stage2,
                        ticket_id, total_score, unwrap_events, usage_today, write_json)
 
@@ -333,6 +333,9 @@ def main(argv=None) -> int:
     write_json(DATA / "candidates.json", clog)
     write_json(DATA / "stats.json", compute_stats(hist["tickets"], clog["entries"]))
     write_json(DATA / "meta.json", meta)
+    fx = sum(1 for lc in leagues for m in fd.get(lc, []) if m.get("status") in ("SCHEDULED", "TIMED") and in_horizon(parse_iso(m["utcDate"]), now, cfg))
+    usage = {k: v.get(now.strftime("%Y-%m-%d"), 0) for k, v in meta.get("usage", {}).items()}
+    append_update(scan_update_entry(now, mode, t, recs, fx, len(leagues), usage))
     return 0
 
 

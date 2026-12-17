@@ -1,0 +1,18 @@
+{
+  "id": "dailyfold",
+  "name": "DailyFold",
+  "initials": "DF",
+  "category": "programi",
+  "type": "app",
+  "status": "live",
+  "version": "1.1.0",
+  "path": "https://raxdev-apps.github.io/dailyfold/",
+  "added": "2026-12-17",
+  "desc": {
+    "sl": "Dnevni nogometni tiket z 2–3 nizkimi kvotami, tržnim modelom in analizo forme. Ravni vložek 1R, forward-test, igra/spremljanje po najvišji kvoti, statistika s kalibracijo. Brezplačno.",
+    "en": "A daily football accumulator of 2–3 low-odds picks built from a market model and form analysis. Flat 1R stake, forward-test, play/track by best odds, stats with calibration. Free."
+  },
+  "accent": "#C04747",
+  "tint": "#140808",
+  "icon": "assets/icons/apps/dailyfold.png"
+}

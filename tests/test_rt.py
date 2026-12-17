@@ -273,6 +273,24 @@ class TestOddsAndCandidates(unittest.TestCase):
         self.assertEqual(st["play"]["settled"], 2)
         self.assertEqual(st["play"]["profit_r"], -0.2)
 
+    def test_update_log(self):
+        import tempfile
+        t, recs = self.run_full()
+        e = rc.scan_update_entry(NOW, "HYBRID", t, recs, 9, 3, {"propline": 4})
+        self.assertEqual(e["mode"], "scan")
+        self.assertEqual(e["candidates"], len(recs))
+        self.assertEqual(e["fixtures"], 9)
+        self.assertLessEqual(len(e["cands"]), 12)
+        with tempfile.TemporaryDirectory() as d:
+            old = rc.DATA
+            rc.DATA = Path(d)
+            try:
+                for i in range(45):
+                    rc.append_update(dict(e, at=f"2026-12-{(i % 28) + 1:02d}T10:{i:02d}:00Z"))
+                self.assertLessEqual(len(rc.read_json(Path(d) / "updates.json", {})["entries"]), 40)
+            finally:
+                rc.DATA = old
+
 
 if __name__ == "__main__":
     unittest.main()

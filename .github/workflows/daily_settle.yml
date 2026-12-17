@@ -24,7 +24,7 @@ jobs:
       - name: Ali so odprti pari?
         id: chk
         run: |
-          if grep -q '"leg_status": "PENDING"' data/history.json; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Ni odprtih tiketov – konec."; fi
+          if grep -q '"leg_status": "PENDING"' data/history.json data/candidates.json; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Ni odprtih tiketov – konec."; fi
 
       - if: steps.chk.outputs.go == 'true'
         uses: actions/setup-python@v5
