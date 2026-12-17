@@ -1,72 +1,74 @@
 {
- "updated_at": "2026-12-17T16:11:58Z",
- "settled": 0,
- "wins": 0,
- "losses": 0,
- "pending": 0,
- "no_play_days": 0,
- "profit_r": 0.0,
- "roi_pct": 0.0,
- "hit_rate_pct": 0.0,
- "max_drawdown_r": 0.0,
- "avg_odds": 0.0,
- "best_win_streak": 0,
- "worst_loss_streak": 0,
- "avg_score_win": 0.0,
- "avg_score_loss": 0.0,
- "factors": {
-  "market": {
-   "win": 0.0,
-   "loss": 0.0
-  },
-  "form": {
-   "win": 0.0,
-   "loss": 0.0
-  },
-  "goals": {
-   "win": 0.0,
-   "loss": 0.0
-  },
-  "context": {
-   "win": 0.0,
-   "loss": 0.0
-  }
- },
- "equity_curve": [
-  {
-   "date": "start",
-   "cum": 0.0
-  }
- ],
- "play": {
+  "updated_at": "2026-12-17T16:54:33Z",
   "settled": 0,
   "wins": 0,
+  "losses": 0,
+  "pending": 0,
+  "no_play_days": 1,
   "profit_r": 0.0,
   "roi_pct": 0.0,
   "hit_rate_pct": 0.0,
   "max_drawdown_r": 0.0,
+  "avg_odds": 0.0,
+  "best_win_streak": 0,
+  "worst_loss_streak": 0,
+  "avg_score_win": 0.0,
+  "avg_score_loss": 0.0,
+  "factors": {
+    "market": {
+      "win": 0.0,
+      "loss": 0.0
+    },
+    "form": {
+      "win": 0.0,
+      "loss": 0.0
+    },
+    "goals": {
+      "win": 0.0,
+      "loss": 0.0
+    },
+    "context": {
+      "win": 0.0,
+      "loss": 0.0
+    }
+  },
   "equity_curve": [
-   {
-    "date": "start",
-    "cum": 0.0
-   }
+    {
+      "date": "start",
+      "cum": 0.0
+    }
   ],
-  "pending": 0
- },
- "candidates": {
-  "logged": 0,
-  "settled": 0,
-  "wins": 0,
-  "pending": 0,
-  "hit_rate_pct": 0.0,
-  "avg_prob_pct": 0.0,
-  "avg_best_odds": 0.0,
-  "avg_fair_odds": 0.0,
-  "roi_best_pct": 0.0,
-  "roi_fair_pct": 0.0,
-  "play_share_pct": 0.0,
-  "play_settled": 0,
-  "play_hit_rate_pct": 0.0,
-  "by_stage": {}
- }
+  "play": {
+    "settled": 0,
+    "wins": 0,
+    "profit_r": 0.0,
+    "roi_pct": 0.0,
+    "hit_rate_pct": 0.0,
+    "max_drawdown_r": 0.0,
+    "equity_curve": [
+      {
+        "date": "start",
+        "cum": 0.0
+      }
+    ],
+    "pending": 0
+  },
+  "candidates": {
+    "logged": 3,
+    "settled": 0,
+    "wins": 0,
+    "pending": 3,
+    "hit_rate_pct": 0.0,
+    "avg_prob_pct": 0.0,
+    "avg_best_odds": 0.0,
+    "avg_fair_odds": 0.0,
+    "roi_best_pct": 0.0,
+    "roi_fair_pct": 0.0,
+    "play_share_pct": 33.3,
+    "play_settled": 0,
+    "play_hit_rate_pct": 0.0,
+    "by_stage": {
+      "BELOW_SCORE": 3
+    }
+  }
 }

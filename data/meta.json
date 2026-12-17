@@ -1,1 +1,15 @@
-{}
+{
+  "usage": {
+    "football_data": {
+      "2026-12-17": 8
+    },
+    "propline": {
+      "2026-12-17": 4
+    }
+  },
+  "last_run": "2026-12-17T16:53:37Z",
+  "mode": "scan",
+  "scan_mode": "HYBRID",
+  "version": "1.0.0",
+  "candidates": 3
+}

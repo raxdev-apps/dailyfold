@@ -1,1 +1,43 @@
-{"status":"EMPTY"}
+{
+  "id": "DF-20261217",
+  "date": "2026-12-17",
+  "mode": "HYBRID",
+  "generated_at": "2026-12-17T16:53:37Z",
+  "min_score": 76,
+  "filter_log": [
+    {
+      "match": "Bayern – Bremen",
+      "pick": "1X @ 1.11",
+      "score": null,
+      "reason": "Kvota 1.11 je pod 1.20"
+    },
+    {
+      "match": "Telstar – Willem II",
+      "pick": "1X @ 1.20",
+      "score": 71,
+      "reason": "Score 71 je pod pragom 76"
+    },
+    {
+      "match": "Lecce – Inter",
+      "pick": "2 @ 1.29",
+      "score": 72,
+      "reason": "Score 72 je pod pragom 76"
+    },
+    {
+      "match": "Frosinone – Lazio",
+      "pick": "X2 @ 1.36",
+      "score": 68,
+      "reason": "Score 68 je pod pragom 76"
+    }
+  ],
+  "candidates_found": 3,
+  "scored": 3,
+  "status": "NO_PLAY",
+  "stake_r": 0.0,
+  "total_odds": null,
+  "combined_prob_pct": null,
+  "avg_score": null,
+  "profit_r": 0.0,
+  "no_play_reason": "Samo 0 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
+  "legs": []
+}
