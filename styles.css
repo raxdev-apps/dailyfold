@@ -734,3 +734,32 @@ details.cand>summary{list-style:none;cursor:pointer;display:block;padding:0}deta
 
 @media (min-width:760px){.kpis2{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 a.rxp{color:var(--acc);text-decoration:none;font-weight:700}a.rxp:hover{text-decoration:underline}
+
+/* ================================================================== v1.2: preprosti prikaz »Kaj naredim danes?« */
+.verdict{display:flex;gap:16px;align-items:flex-start;margin:14px 0;border-width:2px}
+.verdict .vi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;font-weight:800;background:var(--panel2);border:1.5px solid var(--line2)}
+.verdict .vt{flex:1}
+.verdict small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.verdict h2{margin:2px 0 4px;font-size:clamp(22px,5vw,30px);line-height:1.15}
+.verdict p{margin:0;color:var(--soft);font-size:15px}
+.verdict .steps{margin:10px 0 0;padding-left:20px;color:var(--soft);font-size:14.5px;line-height:1.45}.verdict .steps li{margin:3px 0;padding:0}
+.v-play{border-color:color-mix(in srgb,var(--pos) 60%,transparent)}.v-play .vi,.v-win .vi{color:var(--pos);background:color-mix(in srgb,var(--pos) 14%,transparent);border-color:color-mix(in srgb,var(--pos) 45%,transparent)}
+.v-win{border-color:color-mix(in srgb,var(--pos) 45%,transparent)}
+.v-track{border-color:color-mix(in srgb,var(--pend) 55%,transparent)}.v-track .vi{background:color-mix(in srgb,var(--pend) 14%,transparent);border-color:color-mix(in srgb,var(--pend) 45%,transparent)}
+.v-no .vi,.v-loss .vi{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.v-loss{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.v-wait .vi{color:var(--mut)}
+.minodds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;padding:12px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line2)}
+.minodds>div{display:flex;flex-direction:column;gap:2px}.minodds span{font-size:12px;color:var(--mut)}.minodds b{font-size:22px}.minodds small{font-size:11.5px;color:var(--dim)}
+.minodds p{grid-column:1/-1;margin:0;font-size:13px;font-weight:600}
+.minodds.ok{border-color:color-mix(in srgb,var(--pos) 45%,transparent)}.minodds.ok p{color:var(--pos)}
+.minodds.lo{border-color:color-mix(in srgb,var(--pend) 45%,transparent)}.minodds.lo p{color:var(--pend)}
+.leg details.why>summary{font-size:13px}
+.leg.lg-WIN{border-color:color-mix(in srgb,var(--pos) 55%,transparent)}.leg.lg-LOSS{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+details.help.adv{margin-top:20px}details.help.adv>div{padding:4px 10px 10px}details.help.adv .card{margin:10px 0 0}
+.sys{padding:12px 14px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line2);font-size:14px;color:var(--soft);display:grid;gap:3px;margin:8px 0 6px}
+.sys.ok{border-color:color-mix(in srgb,var(--pos) 40%,transparent)}.sys.warn{border-color:color-mix(in srgb,var(--pend) 60%,transparent)}
+.guide-s ol{padding-left:20px}.guide-s li{margin:7px 0}
+@media (max-width:420px){.verdict{gap:12px}.verdict .vi{width:44px;height:44px;font-size:22px}.minodds b{font-size:19px}}
+.verdict .steps{display:block}
+.guide-s dl{display:block;margin:6px 0}.guide-s dt{margin-top:10px}.guide-s dd{margin:2px 0 0}

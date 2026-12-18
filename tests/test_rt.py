@@ -292,5 +292,32 @@ class TestOddsAndCandidates(unittest.TestCase):
                 rc.DATA = old
 
 
+
+class TestPlayLabel(unittest.TestCase):
+    """Izločen kandidat (pod pragom Score) ni nikoli »igra«, tudi če je kvota dosežena (primer Frosinone – Lazio)."""
+
+    def test_below_score_with_good_odds_is_not_play(self):
+        e = {"stage": "BELOW_SCORE", "odds_mode": "PLAY", "leg_status": "WIN", "true_prob": .7, "best_odds": 1.43, "fair_odds": 1.42, "odds": 1.43}
+        self.assertFalse(rc.is_play(e))
+        self.assertEqual(rc.cand_stats([e])["play_settled"], 0)
+
+    def test_selected_with_good_odds_is_play(self):
+        self.assertTrue(rc.is_play({"stage": "SELECTED", "odds_mode": "PLAY"}))
+        self.assertFalse(rc.is_play({"stage": "SELECTED", "odds_mode": "TRACK"}))
+        self.assertTrue(rc.is_play({"odds_mode": "PLAY"}))  # par s tiketa nima polja stage
+
+
+class TestMinScoreArg(unittest.TestCase):
+    """Workflow lahko poda prazen prag – takrat velja config.json (76)."""
+
+    def run_main(self, args):
+        with mock.patch.dict("os.environ", {"PROPLINE_API_KEY": "", "FOOTBALL_DATA_KEY": ""}):
+            return scanner.main(args)
+
+    def test_empty_and_bad_values_do_not_crash(self):
+        for args in (["--min-score", ""], ["--min-score", "abc"], ["--min-score", "80"], []):
+            self.assertEqual(self.run_main(args), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

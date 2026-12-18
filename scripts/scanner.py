@@ -22,7 +22,7 @@ from rt_common import (append_update, scan_update_entry, CODE_BY_SPORT, DATA, LE
                        local_date, log, market_from_event, market_points, now_utc, parse_iso, pick_prob, read_json, sim, stage2,
                        ticket_id, total_score, unwrap_events, usage_today, write_json)
 
-PICK_LABEL = {"1": "Zmaga {h}", "2": "Zmaga {a}", "1X": "Dvojni znak 1X ({h})", "X2": "Dvojni znak X2 ({a})"}
+PICK_LABEL = {"1": "Zmaga {h}", "2": "Zmaga {a}", "1X": "{h} ne izgubi (1X)", "X2": "{a} ne izgubi (X2)"}
 
 
 # ------------------------------------------------------------------ čisti del (brez omrežja, testiran)
@@ -268,13 +268,17 @@ def fetch_events(lc: str, pk: str, meta: dict, cap: int) -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=["auto", "HYBRID", "MARKET_ONLY"], default="auto")
-    ap.add_argument("--min-score", type=int, default=0, help="prag Score (0 = iz config.json, privzeto 76)")
+    ap.add_argument("--min-score", default="", help="prag Score (prazno ali 0 = iz config.json, privzeto 76)")
     ap.add_argument("--force", action="store_true", help="ponovni sken, če je današnji tiket brez začete tekme (zapiše se v tiket)")
     ap.add_argument("--dry-run", action="store_true", help="samo izpiši, ne zapiši datotek")
     a = ap.parse_args(argv)
 
     cfg = load_config()
-    min_score = a.min_score or cfg["min_score"]
+    try:
+        min_score = int(str(a.min_score).strip() or 0) or cfg["min_score"]
+    except ValueError:
+        log(f"Neveljaven prag Score '{a.min_score}' – uporabljam {cfg['min_score']} iz config.json.")
+        min_score = cfg["min_score"]
     pk, fk = os.environ.get("PROPLINE_API_KEY", "").strip(), os.environ.get("FOOTBALL_DATA_KEY", "").strip()
     if not pk:
         log("PROPLINE_API_KEY ni nastavljen (GitHub Secrets) – sken preskočen.")

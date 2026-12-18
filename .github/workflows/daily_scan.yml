@@ -1,17 +1,18 @@
 name: daily_scan
 
 on:
-  # schedule:
-    # Ura v UTC. Pozimi (CET = UTC+1): 08:23 in 14:29. Poleti (CEST) se vse premakne za +1 h – takrat popravi cron.
+  schedule:
+    # Ura je v UTC: pozimi 08:23 in 14:29 po slovenskem času, poleti 09:23 in 15:29 (nič ni treba popravljati).
     # DailyFold teče 15 minut za Edge1X2 (07:08 in 13:14 UTC), da si ne delita omejitve klicev.
-    # - cron: "23 7 * * *"   # VKLOPI po uspešnem ročnem testu
-    # - cron: "29 13 * * *"   # VKLOPI po uspešnem ročnem testu
+    # Drugi zagon porabi 0 klicev, če je tiket že objavljen.
+    - cron: "23 7 * * *"
+    - cron: "29 13 * * *"
   workflow_dispatch:
     inputs:
       min_score:
-        description: "Prag Score (privzeto 76)"
+        description: "Prag Score (pusti prazno = 76 iz config.json)"
         required: false
-        default: "76"
+        default: ""
       mode:
         description: "auto = HYBRID če obstaja FOOTBALL_DATA_KEY, sicer MARKET_ONLY"
         required: false
@@ -53,10 +54,11 @@ jobs:
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           MODE: ${{ github.event.inputs.mode || 'auto' }}
-          MIN_SCORE: ${{ github.event.inputs.min_score || '76' }}
+          MIN_SCORE: ${{ github.event.inputs.min_score || '' }}
           FORCE: ${{ github.event.inputs.force || 'false' }}
         run: |
-          ARGS="--mode $MODE --min-score $MIN_SCORE"
+          ARGS="--mode $MODE"
+          [ -n "$MIN_SCORE" ] && ARGS="$ARGS --min-score $MIN_SCORE"
           [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
           python scripts/scanner.py $ARGS
 
