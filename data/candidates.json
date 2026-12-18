@@ -37,8 +37,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 68 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-6"
     },
     {
       "id": "2026-12-17|998493|1X",
@@ -158,8 +158,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 68 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-6"
     },
     {
       "id": "2026-12-18|997415|1",
