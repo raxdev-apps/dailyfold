@@ -1,82 +1,126 @@
-DailyFold v1.0.0 – NAVODILA ZA NAMESTITEV IN TEST (GitHub Pages + Actions, 0 EUR/mesec)
-=====================================================================================
+DailyFold v1.2.0 – NAVODILA
+===========================
 
-V ZIPU
-  Aplikacija ima predstran (landing) in glavo z gumbi SL/EN ter vodičem ?, enako kot GoalCompound. Vsebina zavihkov je zaenkrat samo v slovenščini.
-  index.html, styles.css, app.js, sw.js, manifest.json, icons/     aplikacija (PWA, design kot GoalCompound v mat rdeči)
-  scripts/scanner.py, scripts/settler.py, scripts/rt_common.py     program v ozadju
-  config.json                                                     pravila (kvota 1.20-1.55, verjetnost >= 70 %, Score >= 76 ...)
-  data/today.json, history.json, candidates.json, stats.json, meta.json   podatke piše bot (v zipu so prazni)
-  .github/workflows/daily_scan.yml, daily_settle.yml              samodejni zagoni
-  tests/                                                          18 testov (zaženejo se pred vsakim skeniranjem)
+Aplikacija:  https://raxdev-apps.github.io/dailyfold/
+Repozitorij: https://github.com/raxdev-apps/dailyfold
 
-KAKO DELUJE KVOTA IN RAČUN IGRALCA
-  Za vsak par se zabeležijo: najvišja kvota (best_odds + stavnica), poštena kvota (1 / verjetnost brez marže) in zahtevana kvota (= poštena, rezerva v config.json: req_margin).
-  - Najvišja >= zahtevana  -> IGRA: par se šteje po najvišji kvoti.
-  - Najvišja <  zahtevana  -> SPREMLJANJE: par se šteje po pošteni kvoti (samo za statistiko).
-  Tiket je IGRA samo, če so vsi pari IGRA. Vsak kandidat (tudi zavrnjen) se shrani v data/candidates.json in se obračuna, zato so poznejše analize mogoče.
-  Zavihek Račun: ločena razdelka "Igra" (samo tiketi z dosežno zahtevano kvoto) in "Spremljanje" (vsi tipi po pošteni kvoti). Začetno stanje, vložek 1R v € in
-  lastna najnižja kvota se nastavijo v aplikaciji; shranjeno je lokalno in po prijavi z Google v oblak. Statistika prikazuje tudi "samo igrane" tiketa in analizo kandidatov.
-  Aplikacija je samo LIVE (brez DEMO): dokler ni prvega skeniranja, so zavihki prazni.
 
-KORAK 1 – Nov repozitorij
-  GitHub -> New repository -> ime: dailyfold (raxdev-apps), Public.
-  Add file -> Upload files -> povleci VSE iz zip-a (mapa .github je skrita:
-  Mac Cmd+Shift+. , Windows: Pogled -> Skriti elementi). Commit changes.
+A) NADGRADNJA (ti že imaš delujoč repozitorij in ključa) – 5 minut
+------------------------------------------------------------------
 
-KORAK 2 – Dovoljenja in objava
-  Settings -> Actions -> General -> Workflow permissions: Read and write permissions -> Save.
-  Settings -> Pages -> Deploy from a branch -> main / (root) -> Save.
+1. Razpakiraj zip dailyfold-v1.2.0.zip na računalniku.
 
-KORAK 3 – Ključa (Settings -> Secrets and variables -> Actions -> New repository secret)
-  PROPLINE_API_KEY      isti ključ kot pri Edge1X2
-  FOOTBALL_DATA_KEY     isti ključ kot pri Edge1X2 (omogoči način HYBRID: forma, goli, počitek, veto)
-  The Odds API se NE uporablja (krediti ostanejo za GoalCompound). Ključa nista nikoli v javni kodi.
-  Brez FOOTBALL_DATA_KEY deluje način MARKET_ONLY (samo tržna verjetnost), obračun rezultatov pa takrat ni mogoč.
+2. Na GitHubu odpri repozitorij dailyfold -> Add file -> Upload files.
 
-KORAK 4 – TAKOJŠNJI TEST (danes)
-  Actions -> daily_scan -> Run workflow (mode: auto, min_score: 76) -> zeleni Run workflow.
-  Po 1-2 minutah mora nastati commit "scan: ..." od dailyfold-bot, v aplikaciji pa današnji tiket (DF-LLLLMMDD)
-  ali NO PLAY z razlogom. V logu zagona vidiš: način, lige, število klicev in filter log.
-  Ponovni zagon istega dne tiketa NE spremeni (nepristranskost). Samo če je tiket NO_PLAY, ga poznejši sken lahko nadomesti.
-  Za namerni ponovni test (samo dokler nobena tekma ni začeta): Run workflow -> force: true.
+3. Povleci VSE iz razpakirane mape v okno (tudi mapo .github).
+   Mapa .github je skrita. Da jo vidiš:
+     Windows: Raziskovalec -> Pogled -> Pokaži -> Skriti elementi
+     Mac:     v Finderju pritisni Cmd + Shift + .
+   Mape data v zipu NI – namenoma. V njej so tvoji pravi podatki in jih ne smeš prepisati.
 
-KORAK 5 – Test obračuna
-  Ko se tekme iz tiketa končajo, Actions -> daily_settle -> Run workflow (ali počakaj na urni zagon ob :45).
-  Pari dobijo WIN/LOSS, tiket pa profit v R (zmaga = kvota - 1, poraz = -1). Poraz enega para tiket takoj označi LOSS.
+4. Spodaj klikni zeleni gumb Commit changes.
 
-AVTOMATSKI URNIK JE ZAENKRAT IZKLOPLJEN (v obeh workflowih so cron vrstice zakomentirane).
-  Po uspešnem ročnem testu v daily_scan.yml in daily_settle.yml odkomentiraj '# schedule:' in vrstice '# - cron'.
+5. Počakaj 1–2 minuti in odpri aplikacijo. Če vidiš staro verzijo, stran enkrat osveži
+   (na telefonu: zapri in ponovno odpri). V vodiču (gumb ? zgoraj desno) mora pisati v1.2.0.
 
-URNIK, ko ga vklopiš (ura v cron zapisu je UTC; pozimi +1 h; poleti CEST +2 h -> takrat cron premakni za 1 uro)
-  08:23  scan   (cron "23 7 * * *")    14:29  scan   (cron "29 13 * * *")
-  vsako uro ob :45  settle (cron "45 * * * *")
-  Edge1X2 teče ob 07:08, 13:14 UTC in obračunava ob :15, DailyFold je zamaknjen, da si ne delita omejitve football-data (10 klicev/min).
-  Drugi sken (14:29) se zgodi samo, če prvi ni objavil tiketa; sicer porabi 0 klicev.
+To je vse. Samodejni urnik je zdaj VKLOPLJEN – ničesar več ni treba zaganjati ročno.
 
-PORABA KLICEV
-  PropLine (kvote): 1 klic = 1 liga; samo lige, ki imajo tekme v naslednjih 28 h.
-    DailyFold: tipično 5-8 klicev/dan, najslabši primer 16.  Edge1X2: najslabši primer 16.  Skupaj najslabši primer 32/dan.
-    Edge1X2 README navaja 1.000 zahtevkov NA DAN -> to je ~3 % omejitve. Zaščita v config.json: propline_daily_cap = 24.
-    Poraba je zapisana v data/meta.json -> usage (po dnevih).
-  football-data.org: brez mesečne omejitve, 10 klicev/min. Sken 8 klicev (s presledki 6.5 s), obračun 1 klic na ligo.
-  Obračun: če ni odprtih parov -> 0 klicev; sicer šele 2 uri po začetku tekme.
 
-PRAVILA (config.json)
-  Koraka: 1) kvota 1.20-1.55, de-vig verjetnost >= 70 %, 1 par na tekmo, najboljših 12;  2) forma doma/gosti, goli, počitek.
-  Score 0-100 = trg 35 + forma 25 + goli 25 + kontekst 15. Na tiket gredo 2-3 pari s Score >= 76, sicer NO PLAY.
-  Veto: favorit je izgubil zadnji 2 tekmi, ali ima manj kot 3 dni počitka, ali premalo podatkov o formi. Samo redne lige.
-  Počitek se računa iz tekem v isti ligi (pokalnih/evropskih tekem football-data v brezplačnem paketu ne vrne).
-  De-vig: ostra stavnica (Pinnacle), sicer povprečje trga. Kvota para = mediana EU/UK stavnic (najboljša je zapisana posebej).
+B) TEST – ali vse dela
+----------------------
 
-ČE ZAGONA NI ALI JE RDEČ
-  Actions -> klikni zagon -> preberi log. Pogosti vzroki: manjka ključ, "Read and write" ni vključen, Actions so izklopljeni.
-  Poleti popravi ure v cronu (glej zgoraj).
+Test 1 – ročni pregled tekem (takoj):
+  Actions -> daily_scan -> Run workflow -> zeleni Run workflow (polj ne spreminjaj).
+  Po 1–2 minutah mora biti zagon zelen (kljukica).
+  Opomba: če je današnji tiket že objavljen, zagon samo napiše »se ne spreminja« – to je pravilno.
+
+Test 2 – aplikacija:
+  Odpri aplikacijo -> zavihek Danes. Na vrhu mora biti ena od kartic:
+    »Igraj ta tiket«      -> tiket je dober in kvote so dovolj visoke
+    »Samo spremljanje«    -> tiket je dober, kvote prenizke (ne igraj)
+    »Danes ne igraj«      -> danes ni zanesljivih tekem
+    »Še ni objavljen«     -> današnji pregled še ni bil (piše, kdaj bo)
+
+Test 3 – rezultati (naslednji dan):
+  Ko so tekme odigrane, se rezultati vpišejo sami (vsako uro ob :45).
+  Ročno: Actions -> daily_settle -> Run workflow.
+  V zavihku Zgodovina mora tiket dobiti WIN ali LOSS.
+
+Test 4 – samodejni urnik (jutri zjutraj):
+  Odpri Actions. Ob ~08:23 mora biti nov zagon daily_scan, ki ga nisi zagnal ti.
+  GitHub zna samodejne zagone zamuditi za 5–30 minut – to je normalno.
+
+
+C) KAJ SE DOGAJA SAMO OD SEBE
+-----------------------------
+
+  08:23  pregled tekem -> tiket dneva ali »Danes ne igraj«
+  14:29  drugi pregled, SAMO če zjutraj ni bilo tiketa (sicer 0 klicev)
+  vsako uro ob :45  preverjanje rezultatov (če ni odprtih tekem, 0 klicev)
+
+  Ure so pozimi. Poleti je vse eno uro kasneje (09:23, 15:29) – ničesar ni treba popravljati.
+  Objavljen tiket se nikoli ne spremeni. Zato je test pošten.
+
+
+D) KAKO UPORABLJAM APLIKACIJO (30 sekund na dan)
+------------------------------------------------
+
+  1. Odpri zavihek Danes in preberi zgornjo kartico.
+  2. Če piše »Igraj ta tiket«: pritisni Kopiraj tiket in pare vnesi pri stavnici.
+     Vsak par mora imeti kvoto VSAJ toliko, kot piše pri »Igraj samo pri kvoti vsaj«.
+     Če pri tvoji stavnici kvota ni dosežena, tega tiketa ne igraj.
+  3. Vložek je vedno 1R. Koliko € je 1R, nastaviš v zavihku Račun.
+  4. Rezultate gledaš v Zgodovini, denar v Računu, uspešnost modela v Statistiki.
+
+  Oznake:
+    IGRA          tiket z dovolj visokimi kvotami – se igra
+    SPREMLJANJE   kvote prenizke – samo zapis za statistiko
+    NO PLAY       ni tiketa, ni vložka
+    Ocena         0–100; na tiket gre samo par z oceno vsaj 76
+    1 / 2 / 1X / X2   zmaga domačih / zmaga gostov / domači ne izgubijo / gostje ne izgubijo
+
+  Statistika je zanesljiva šele po vsaj 30 obračunanih tiketih.
+
+
+E) ČE KAJ NE DELA
+-----------------
+
+  Zagon v Actions je rdeč:
+    Klikni zagon -> klikni rdeči korak -> preberi zadnje vrstice.
+    »PROPLINE_API_KEY ni nastavljen«  -> Settings -> Secrets and variables -> Actions -> dodaj ključ
+    »Permission denied« / »403« pri push -> Settings -> Actions -> General ->
+        Workflow permissions: Read and write permissions -> Save
+  V aplikaciji piše »starejše od 30 h«:
+    Actions -> preveri, ali so zagoni sploh potekali. Če je repozitorij 60 dni brez sprememb,
+    GitHub samodejne zagone izklopi – v Actions klikni Enable workflow.
+  Aplikacija kaže staro verzijo: osveži stran ali jo zapri in ponovno odpri.
+
+
+F) NOVA NAMESTITEV OD ZAČETKA (samo če delaš nov repozitorij)
+-------------------------------------------------------------
+
+  1. GitHub -> New repository -> raxdev-apps / dailyfold -> Public -> Create.
+  2. Add file -> Upload files -> povleci vse iz zipa (tudi .github) -> Commit changes.
+     Mapo data bot ustvari sam ob prvem pregledu tekem.
+  3. Settings -> Actions -> General -> Workflow permissions: Read and write permissions -> Save.
+  4. Settings -> Pages -> Deploy from a branch -> main / (root) -> Save.
+  5. Settings -> Secrets and variables -> Actions -> New repository secret:
+       PROPLINE_API_KEY    (isti kot pri Edge1X2)
+       FOOTBALL_DATA_KEY   (isti kot pri Edge1X2)
+  6. Naredi Test 1 iz poglavja B.
+
+
+G) TEHNIČNO (za radovedne)
+--------------------------
+
+  Viri: PropLine (kvote, 1 klic = 1 liga) in football-data.org (forma, rezultati).
+  The Odds API se ne uporablja (ostane za GoalCompound).
+  Poraba: tipično 5–8 PropLine klicev na dan, zaščitna meja 24 (config.json: propline_daily_cap).
+  Pravila so v config.json: kvota 1.20–1.55, verjetnost >= 70 %, ocena >= 76, 2–3 pari.
+  Ocena = trg 35 + forma 25 + goli 25 + počitek/lestvica 15.
+  »Igraj samo pri kvoti vsaj« = poštena kvota modela (1 / verjetnost brez marže stavnic).
+  Par je IGRA samo, če je na tiketu IN je najvišja najdena kvota vsaj toliko visoka.
+  Izločeni pari se tudi zapišejo in obračunajo (za statistiko), a nikoli niso »igra«.
+  Testi: python -m unittest discover tests (zaženejo se pred vsakim pregledom tekem).
 
 Stave so na papirju, samo za analizo. 18+. Model ne zagotavlja dobička.
-
-GOOGLE PRIJAVA (RAXDEV Cloud)
-  Aplikacija naloži skupno skripto https://raxdev-apps.github.io/assets/rx-cloud/rx-cloud.js (enako kot Edge1X2 in GoalCompound)
-  in prikaže gumb za prijavo v glavi ter na predstrani. Shranjujejo se samo nastavitve (jezik, filter, LIVE/DEMO), tiketi so javni.
-  Če skripta ni dosegljiva, aplikacija deluje normalno brez prijave.
-  POZOR: ID aplikacije je "dailyfold". Če RAXDEV Cloud zahteva registracijo aplikacije (dovoljeni ID-ji / domene), jo je treba tam dodati.

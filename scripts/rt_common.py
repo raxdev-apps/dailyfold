@@ -25,7 +25,7 @@ except ImportError:  # testi brez omrežja ne potrebujejo requests
 
 from bookmakers import ALLOWED, BLOCKED
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TZ = ZoneInfo("Europe/Ljubljana")
@@ -388,6 +388,12 @@ def _curve(done: list):
     return cum, dd, curve
 
 
+def is_play(e: dict) -> bool:
+    """Tip je »igran« samo, če je bil NA TIKETU in je najvišja kvota dosegla zahtevano.
+    odds_mode sam pove le, ali je kvota dosežena – izločen kandidat (npr. pod pragom Score) nikoli ni igran."""
+    return e.get("stage", "SELECTED") == "SELECTED" and e.get("odds_mode") == "PLAY"
+
+
 def cand_stats(entries: list) -> dict:
     """Analiza vseh zabeleženih kandidatov (posamezni tipi, ravni vložek 1R po uporabljeni kvoti)."""
     done = [e for e in entries if e.get("leg_status") in ("WIN", "LOSS")]
@@ -395,7 +401,7 @@ def cand_stats(entries: list) -> dict:
     w = [e for e in done if e["leg_status"] == "WIN"]
     n = len(done)
     pr = lambda key: sum((e[key] - 1) if e["leg_status"] == "WIN" else -1.0 for e in done)
-    play = [e for e in done if e.get("odds_mode") == "PLAY"]
+    play = [e for e in done if is_play(e)]
     by_stage = {}
     for e in entries:
         by_stage[e.get("stage", "?")] = by_stage.get(e.get("stage", "?"), 0) + 1
@@ -406,7 +412,7 @@ def cand_stats(entries: list) -> dict:
         "avg_best_odds": round(avg([e["best_odds"] for e in withbest]), 2), "avg_fair_odds": round(avg([e["fair_odds"] for e in done]), 2),
         "roi_best_pct": round(sum((e["best_odds"] - 1) if e["leg_status"] == "WIN" else -1.0 for e in withbest) / len(withbest) * 100, 1) if withbest else 0.0,
         "roi_fair_pct": round(pr("fair_odds") / n * 100, 1) if n else 0.0,
-        "play_share_pct": round(sum(e.get("odds_mode") == "PLAY" for e in entries) / len(entries) * 100, 1) if entries else 0.0,
+        "odds_ok_share_pct": round(sum(e.get("odds_mode") == "PLAY" for e in entries) / len(entries) * 100, 1) if entries else 0.0,
         "play_settled": len(play), "play_hit_rate_pct": round(sum(e["leg_status"] == "WIN" for e in play) / len(play) * 100, 1) if play else 0.0,
         "by_stage": by_stage,
     }

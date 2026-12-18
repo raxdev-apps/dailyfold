@@ -1,9 +1,9 @@
 name: daily_settle
 
 on:
-  # schedule:
-    # vsako uro ob :45 (Edge1X2 obračunava ob :15, zato se ne zaletita)
-    # - cron: "45 * * * *"   # VKLOPI po uspešnem ročnem testu
+  schedule:
+    # vsako uro ob :45 (Edge1X2 obračunava ob :15, zato se ne zaletita). Brez odprtih tekem porabi 0 klicev.
+    - cron: "45 * * * *"
   workflow_dispatch:
 
 permissions:

@@ -1,5 +1,5 @@
 /* DailyFold service worker: lupina najprej iz omrežja (vedno zadnja verzija), predpomnilnik za delovanje brez povezave. */
-const SHELL = "rt-shell-v2";
+const SHELL = "rt-shell-v3";
 const FILES = ["./", "index.html", "styles.css", "app.js", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.svg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== "rt-data").map(k => caches.delete(k)))).then(() => self.clients.claim())));
