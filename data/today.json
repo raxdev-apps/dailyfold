@@ -1,43 +1,49 @@
 {
-  "id": "DF-20261217",
-  "date": "2026-12-17",
+  "id": "DF-20261218",
+  "date": "2026-12-18",
   "mode": "HYBRID",
-  "generated_at": "2026-12-17T16:53:37Z",
+  "generated_at": "2026-12-18T15:19:27Z",
   "min_score": 76,
   "filter_log": [
     {
-      "match": "Bayern – Bremen",
-      "pick": "1X @ 1.11",
+      "match": "Bournemouth – Coventry City",
+      "pick": "1X @ 1.09",
       "score": null,
-      "reason": "Kvota 1.11 je pod 1.20"
+      "reason": "Kvota 1.09 je pod 1.20"
+    },
+    {
+      "match": "Leverkusen – Frankfurt",
+      "pick": "1X @ 1.15",
+      "score": null,
+      "reason": "Kvota 1.15 je pod 1.20"
+    },
+    {
+      "match": "Sevilla FC – Santander",
+      "pick": "1X @ 1.15",
+      "score": null,
+      "reason": "Kvota 1.15 je pod 1.20"
     },
     {
       "match": "Telstar – Willem II",
-      "pick": "1X @ 1.20",
-      "score": 71,
-      "reason": "Score 71 je pod pragom 76"
+      "pick": "1X @ 1.16",
+      "score": null,
+      "reason": "Kvota 1.16 je pod 1.20"
     },
     {
-      "match": "Lecce – Inter",
-      "pick": "2 @ 1.29",
-      "score": 72,
-      "reason": "Score 72 je pod pragom 76"
-    },
-    {
-      "match": "Frosinone – Lazio",
-      "pick": "X2 @ 1.36",
-      "score": 68,
-      "reason": "Score 68 je pod pragom 76"
+      "match": "Augsburg – SC Paderborn",
+      "pick": "1X @ 1.19",
+      "score": null,
+      "reason": "Kvota 1.19 je pod 1.20"
     }
   ],
-  "candidates_found": 3,
-  "scored": 3,
+  "candidates_found": 13,
+  "scored": 12,
   "status": "NO_PLAY",
   "stake_r": 0.0,
   "total_odds": null,
   "combined_prob_pct": null,
   "avg_score": null,
   "profit_r": 0.0,
-  "no_play_reason": "Samo 0 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
+  "no_play_reason": "Samo 1 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
   "legs": []
 }
