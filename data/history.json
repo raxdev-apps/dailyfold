@@ -96,9 +96,15 @@
       "id": "DF-20261219",
       "date": "2026-12-19",
       "mode": "HYBRID",
-      "generated_at": "2026-12-19T13:22:12Z",
+      "generated_at": "2026-12-19T17:43:46Z",
       "min_score": 76,
       "filter_log": [
+        {
+          "match": "PSV – Zwolle",
+          "pick": "1X @ 1.00",
+          "score": null,
+          "reason": "Kvota 1.00 je pod 1.20"
+        },
         {
           "match": "Barça – Real Sociedad",
           "pick": "1X @ 1.02",
@@ -106,16 +112,10 @@
           "reason": "Kvota 1.02 je pod 1.20"
         },
         {
-          "match": "Bournemouth – Coventry City",
+          "match": "Arsenal – Man United",
           "pick": "1X @ 1.10",
           "score": null,
           "reason": "Kvota 1.10 je pod 1.20"
-        },
-        {
-          "match": "Arsenal – Man United",
-          "pick": "1X @ 1.09",
-          "score": null,
-          "reason": "Kvota 1.09 je pod 1.20"
         },
         {
           "match": "NEC – Den Haag",
@@ -124,13 +124,13 @@
           "reason": "Kvota 1.12 je pod 1.20"
         },
         {
-          "match": "Leverkusen – Frankfurt",
-          "pick": "1X @ 1.13",
+          "match": "Rayo Vallecano – Málaga",
+          "pick": "1X @ 1.15",
           "score": null,
-          "reason": "Kvota 1.13 je pod 1.20"
+          "reason": "Kvota 1.15 je pod 1.20"
         }
       ],
-      "candidates_found": 19,
+      "candidates_found": 13,
       "scored": 12,
       "status": "NO_PLAY",
       "stake_r": 0.0,
@@ -140,7 +140,7 @@
       "profit_r": 0.0,
       "no_play_reason": "Samo 1 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
       "legs": [],
-      "attempts": 2
+      "attempts": 3
     }
   ]
 }
