@@ -11,7 +11,7 @@ const fx = (x, d = 2) => (x == null || isNaN(x) ? "—" : Number(x).toFixed(d));
 const sgn = (x, d = 2) => (x > 0 ? "+" : "") + fx(x, d);
 const cls = x => (x > 0 ? "pos" : x < 0 ? "neg" : "");
 const localDate = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-const LOC = "sl-SI";
+let LOC = "sl-SI";
 const dShort = d => new Date(d + "T12:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "numeric" });
 const dLong = d => { const s = new Date(d + "T12:00:00").toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); };
 const hm = iso => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" }); };
@@ -695,6 +695,7 @@ const LICON = {
 const FICON = ["chart", "ball", "pie", "log", "shield", "sliders"];
 function applyLang() {
   document.documentElement.lang = LANG;
+  LOC = LANG === "en" ? "en-GB" : "sl-SI";
   const fl = $("#flags"); if (fl) fl.outerHTML = flagsHTML();
   const nv = $$(".nav button span"); [tx("navT"), tx("navH"), tx("navA"), tx("navS")].forEach((v, i) => { if (nv[i]) nv[i].textContent = v; });
   $("#homeBtn").setAttribute("aria-label", tx("home"));
@@ -740,7 +741,7 @@ function renderGuide() {
   $("#guideIn").innerHTML = `<div class="guide-s"><h2 style="margin:0 0 6px">${tx("gT")}</h2>${status}${body}
     <p class="small muted" style="margin-top:16px">${tx("foot")}</p><button class="btn" data-close style="width:100%;margin-top:6px">${en ? "Got it" : "Razumem"}</button></div>`;
 }
-function setLang(l) { LANG = l; UI.lang = l; saveUI(); applyLang(); if (isLanding()) renderLanding(); }
+function setLang(l) { LANG = l; UI.lang = l; saveUI(); applyLang(); renderAll(); if (!$("#news").hidden) renderNews(); if (isLanding()) renderLanding(); enTree(document.body); }
 function phoneScreen() {
   const s = S(), t = s.today, ok = t && t.id && t.status !== "EMPTY";
   const body = !ok ? `<div class="ph-pick"><div><b>${tx("fallback")}</b></div></div>`
@@ -847,6 +848,168 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".sheet")
 $("#homeBtn").onclick = () => showLanding();
 function openGuide() { renderGuide(); $("#guide").hidden = false; try { localStorage.setItem("rt.guide1", "1"); } catch {} }
 $("#guideBtn").onclick = openGuide;
+
+/* ================================================================== ANGLEŠČINA: prevod vsega prikazanega besedila (tudi razlogov iz backenda) */
+const EN_EXACT = {
+  "NOVO": "NEW", "Danes": "Today", "Zgodovina": "History", "Račun": "Account", "Statistika": "Stats", "Vsi": "All", "Igra": "Play", "Spremljanje": "Tracking",
+  "Trg": "Market", "Forma": "Form", "Goli": "Goals", "Kont.": "Ctx.", "TRG": "MARKET", "FORMA": "FORM", "GOLI": "GOALS", "POČITEK": "REST",
+  "TRG –": "MARKET –", "FORMA –": "FORM –", "GOLI –": "GOALS –", "POČITEK –": "REST –", "Pari": "Picks", "pari": "picks", "Pas": "Band",
+  "Ocena": "Score", "Zadetki": "Hits", "Potrebno": "Needed", "Model": "Model", "Dobiček": "Profit", "Zadetnost": "Hit rate", "Vložek": "Stake",
+  "Faza": "Stage", "IGRA": "PLAY", "IGRAJ": "PLAY", "SPREMLJAJ": "TRACK", "SPREMLJANJE": "TRACKING", "SPREMLJANO ✓": "TRACKED ✓", "● IGRANO": "● PLAYED",
+  "IZLOČEN": "OUT", "SPR.": "TRK.", "igrano": "played", "spremljano": "tracked", "odprto": "open", "začeto": "started", "ali": "or", "vsaj": "at least",
+  "zadel": "won", "ni zadel": "lost", "razveljavljen": "void", "čaka": "pending", "ustrezala": "qualified", "ni ustrezala": "not qualified",
+  "Pod pragom": "Below threshold", "Na tiketu": "On ticket", "Veto": "Veto", "Ni med najboljšimi": "Not in top", "Že na odprtem tiketu": "Already on open ticket",
+  "Brez koraka 2": "No stage 2", "brez Score": "no Score", "Letos": "This year", "Ta mesec": "This month", "Ta teden": "This week",
+  "Zapri": "Close", "Razumem": "Got it", "Ne zdaj": "Not now", "Vodič": "Guide", "Novosti": "Updates", "Prikaži več": "Show more",
+  "Zgodovini": "History", "Pritisni": "Press", "Odpri zavihek": "Open the", "Če piše": "If it says", "verjetnost": "probability", "verj.": "prob.",
+  "Stava": "Bet", "VS": "VS", "Igraj": "Play", "Samo spremljanje": "Tracking only", "Danes ne igraj": "Don’t play today", "Igraj ta tiket": "Play this ticket",
+};
+const EN_PH = [
+  ["Kaj naredim danes?", "What do I do today?"], ["Današnji tiket si že odigral ✓ – najdeš ga v Računu in Statistiki.", "You already played today’s ticket ✓ – find it in Account and Stats."],
+  ["Današnji tiket si že spremljal ✓ – najdeš ga v Računu in Statistiki.", "You already tracked today’s ticket ✓ – find it in Account and Stats."],
+  ["Današnji tiket si že odigral ✓", "You already played today’s ticket ✓"], ["Današnji tiket si že spremljal ✓", "You already tracked today’s ticket ✓"],
+  ["Današnji tiket še ni objavljen", "Today’s ticket isn’t published yet"], ["Današnji tiket", "Today’s ticket"], ["Zadnji tiket", "Last ticket"],
+  ["Tiket samo za spremljanje (kvote prenizke)", "Ticket for tracking only (odds too low)"], ["Danes ne igraj – ni tiketa", "Don’t play today – no ticket"],
+  ["Odpri kandidate", "Open candidates"], ["Zgodovina posodobitev", "Update history"], ["Zadnje posodobitve, pregledane tekme in obračunani rezultati.", "Latest updates, scanned fixtures and settled results."],
+  ["Najdeni kandidati (klikni za dnevnik)", "Candidates found (tap to open)"], ["Obračunano", "Settled"], ["Odpri tiket →", "Open ticket →"],
+  ["Obračun rezultatov", "Result settlement"], ["Sken tekem", "Fixture scan"], ["Danes ni tekem s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.", "No fixtures today with odds 1.20–1.55 and at least 70% probability. The model would rather not bet than bet badly."],
+  ["Danes ni dovolj kakovostnih tekem.", "Not enough quality fixtures today."], ["Danes ni dovolj zanesljivih tekem.", "Not enough reliable fixtures today."],
+  ["Še ni zabeleženih posodobitev. Prvi sken se izvede z Actions → daily_scan → Run workflow.", "No updates recorded yet. The first scan runs via Actions → daily_scan → Run workflow."],
+  ["Kvalificirano za igro", "Qualified to play"], ["Samo za spremljanje", "Tracking only"],
+  ["Pari na današnjem tiketu z dovolj visoko kvoto. Klikni par za nasvet in analizo.", "Picks on today’s ticket with high enough odds. Tap a pick for the tip and analysis."],
+  ["Ne igraj – ti pari se samo beležijo za statistiko. Klikni par za podrobnosti.", "Don’t play – these picks are only logged for stats. Tap a pick for details."],
+  ["Danes ni parov za igro.", "No picks to play today."], ["Ni drugih kandidatov.", "No other candidates."],
+  ["Nasvet: igraj na tiketu", "Tip: play on the ticket"], ["Nasvet: samo spremljaj", "Tip: track only"],
+  ["Ta par je na današnjem tiketu. Igraj ga samo pri kvoti", "This pick is on today’s ticket. Play it only at odds"], [". Vložek tiketa je 1R.", ". Ticket stake is 1R."],
+  ["Tekma se je že začela – ni več za igro.", "The match has already started – no longer playable."],
+  ["Kvota bi bila dovolj visoka, a par ni prišel na tiket.", "The odds would be high enough, but the pick didn’t make the ticket."],
+  ["Najvišja kvota je prenizka.", "The best odds are too low."], ["Samo spremljaj za statistiko.", "Track it for stats only."],
+  ["Verjetnost modela", "Model probability"], ["Ocena (Score)", "Score"], ["Najvišja kvota", "Best odds"], ["Zahtevana kvota", "Required odds"],
+  ["Poštena kvota", "Fair odds"], ["Kvota ob stavi", "Odds at bet"], ["Ocena za igro", "Play verdict"], ["Zakaj samo spremljano:", "Why tracking only:"],
+  ["✓ Odigral sem tiket", "✓ I played the ticket"], ["👁 Samo spremljaj", "👁 Track only"], ["✓ Tiket odigran – zapisan v Račun in Statistiko", "✓ Ticket played – saved to Account and Stats"],
+  ["✓ Tiket spremljan – zapisan v Račun in Statistiko", "✓ Ticket tracked – saved to Account and Stats"], ["Odigrano ✓", "Played ✓"], ["Spremljano ✓", "Tracked ✓"],
+  ["Zapisano v Račun in Statistiko.", "Saved to Account and Stats."], ["Prijava z Googlom", "Sign in with Google"], ["Prijava z Google", "Sign in with Google"],
+  ["Da se tiket, ki ga odigraš ali spremljaš, zapiše v tvoj Račun in Statistiko (na vseh napravah), se prijavi z Google računom RAXDEV.", "To save the tickets you play or track to your Account and Stats (on all devices), sign in with your RAXDEV Google account."],
+  ["Brez prijave DailyFold še naprej sam beleži vse tikete in pare v skupni statistiki.", "Without signing in, DailyFold keeps logging every ticket and pick in its overall stats."],
+  ["Prijavi se z Googlom, da se tukaj prikažejo tudi tvoji odigrani in spremljani tiketi.", "Sign in with Google to also see your played and tracked tickets here."],
+  ["Moji tiketi (odigrani in spremljani)", "My tickets (played and tracked)"], ["Tvoji tiketi", "Your tickets"],
+  ["Še nisi odigral ali spremljal nobenega tiketa. Ko na zavihku Danes klikneš »Odigral sem tiket« ali »Samo spremljaj«, se zapiše tukaj.", "You haven’t played or tracked a ticket yet. When you tap “I played the ticket” or “Track only” on the Today tab, it appears here."],
+  ["Kopiraj tiket", "Copy ticket"], ["Kopirano ✓", "Copied ✓"], ["Kopiranje v tem oknu ni dovoljeno", "Copying isn’t allowed in this window"], ["Tiket lahko prepišeš ročno.", "You can copy the ticket by hand."],
+  ["Skupna kvota", "Total odds"], ["vložek 1R", "stake 1R"], ["Ø ocena /100", "Avg score /100"], ["Možen dobiček", "Potential profit"],
+  ["Objavljen tiket se ne spreminja – tako je test pošten.", "A published ticket never changes – that keeps the test fair."], ["Objavljeno", "Published"],
+  ["Pari na tiketu", "Picks on the ticket"], ["Igraj samo pri kvoti vsaj", "Play only at odds of at least"], ["✓ Kvota je dovolj visoka.", "✓ The odds are high enough."],
+  ["✕ Najvišja kvota je prenizka – ta par se samo spremlja.", "✕ The best odds are too low – this pick is tracked only."], ["Zakaj ta par?", "Why this pick?"],
+  ["Ocena = trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Na tiket gredo samo pari z oceno vsaj", "Score = market (up to 35) + form (up to 25) + goals (up to 25) + rest and table (up to 15). Only picks scoring at least"],
+  ["Najbližje izločene tekme", "Closest rejected fixtures"], ["Tekme, ki so izpadle že pri tržnem filtru (kvota ali verjetnost)", "Fixtures rejected by the market filter (odds or probability)"],
+  ["Še ni objavljen", "Not published yet"], ["Tiket je zadel", "The ticket won"], ["Tiket ni zadel", "The ticket lost"], ["Tiket je razveljavljen", "The ticket is void"],
+  ["Tekme niso bile odigrane, vložek se vrne.", "The matches weren’t played, the stake is returned."], ["Izguba 1R. Ravni vložek pomeni, da en poraz ne spremeni načrta.", "Loss of 1R. A flat stake means one loss doesn’t change the plan."],
+  ["Še ni tiketa", "No ticket yet"], ["Ta dan ni bilo tiketa", "There was no ticket that day"], ["Rezultat", "Result"],
+  ["Model je našel tiket, a stavnice ne ponujajo dovolj visokih kvot. Ne igraj ga – rezultat se zabeleži za statistiko. Če pri svoji stavnici najdeš kvote vsaj toliko kot »Igraj samo pri kvoti vsaj«, ga lahko igraš.", "The model found a ticket, but bookmakers don’t offer high enough odds. Don’t play it – the result is logged for stats. If your bookmaker offers at least the “Play only at odds of at least” price, you can play it."],
+  ["Pri stavnici vnesi pare. Vsak mora imeti kvoto", "Enter the picks at your bookmaker. Each must have odds of"], ["toliko, kot piše pri »Igraj samo pri kvoti vsaj«.", "the “Play only at odds of at least” value."],
+  ["(tvoj znesek nastaviš v zavihku Račun). Če katera kvota ni dosežena, tiketa ne igraj.", "(set your amount in the Account tab). If any price isn’t reached, don’t play the ticket."],
+  ["Zgodovina tiketov", "Ticket history"], ["Vsak dan je zapisan – tudi dnevi brez tiketa. Klikni tiket za pare in rezultate.", "Every day is recorded – even days without a ticket. Tap a ticket for picks and results."],
+  ["Zadeti", "Won"], ["Nezadeti", "Lost"], ["Odprti", "Open"], ["Brez tiketa", "No ticket"], ["Za ta filter še ni tiketov.", "No tickets for this filter yet."],
+  ["brez tiketa – premalo zanesljivih tekem", "no ticket – too few reliable fixtures"], ["Ø ocena", "avg score"],
+  ["Vložek je vedno 1R. »Igra« = tiketi z dovolj visokimi kvotami, »Spremljanje« = ostali.", "The stake is always 1R. “Play” = tickets with high enough odds, “Tracking” = the rest."],
+  ["Do vsaj 30 obračunanih tiketov so številke samo okvirne.", "Until at least 30 settled tickets, the numbers are only indicative."],
+  ["Skupni rezultat vseh tiketov (1R na tiket)", "Overall result of all tickets (1R per ticket)"], ["Rezultat igranih tiketov (zahtevana kvota dosežena)", "Result of played tickets (required odds reached)"],
+  ["Rezultat spremljanih tiketov (po pošteni kvoti)", "Result of tracked tickets (at fair odds)"], ["Krivulja se pojavi po prvem obračunanem tiketu.", "The curve appears after the first settled ticket."],
+  ["Obračunanih (W / L)", "Settled (W / L)"], ["Obračunanih", "Settled"], ["Povpr. kvota", "Avg odds"], ["Potrebna zadetnost", "Break-even hit rate"],
+  ["Kalibracija tiketov", "Ticket calibration"], ["Obračunani tiketi (W / L)", "Settled tickets (W / L)"], ["Odprti tiketi (PENDING)", "Open tickets (PENDING)"],
+  ["Najdaljši niz zmag", "Longest win streak"], ["Najdaljši niz porazov", "Longest losing streak"], ["Ø ocena: zadeti proti nezadetim", "Avg score: won vs lost"],
+  ["Ali višja ocena res pogosteje zadene?", "Does a higher score really win more often?"], ["Ø ocena zadetih", "Avg score (won)"], ["Ø ocena nezadetih", "Avg score (lost)"],
+  ["WIN pari", "WIN picks"], ["LOSS pari", "LOSS picks"], ["Ø točk po dejavniku", "Avg points per factor"], ["Zadetnost po oceni", "Hit rate by score"],
+  ["Vsi pregledani pari: dejanska zadetnost proti napovedi modela in proti zadetnosti, ki je potrebna za dobiček.", "All scanned picks: actual hit rate vs the model’s forecast and vs the hit rate needed for profit."],
+  ["Uspešnost po pasovih kvot", "Performance by odds band"], ["Zeleno = zadetnost je višja od potrebne za dobiček.", "Green = hit rate is above what’s needed for profit."],
+  ["Še ni obračunanih parov z oceno.", "No settled picks with a score yet."], ["Še ni obračunanih kandidatov.", "No settled candidates yet."],
+  ["Vsi pregledani pari", "All scanned picks"], ["Zabeleženih tipov", "Logged picks"], ["Zadetnost kandidatov", "Candidate hit rate"], ["napovedano", "forecast"],
+  ["Ø najvišja / poštena kvota", "Avg best / fair odds"], ["ROI po najvišji kvoti", "ROI at best odds"], ["ROI po pošteni kvoti", "ROI at fair odds"],
+  ["Delež parov z dovolj visoko kvoto", "Share of picks with high enough odds"], ["Seznam parov (igrano in spremljano)", "Pick list (played and tracked)"],
+  ["Klikni vrstico za kvote in vir", "Tap a row for odds and source"], ["W / L (igra)", "W / L (play)"], ["Zadetnost (igra)", "Hit rate (play)"], ["Igra R", "Play R"], ["Spremljanje R", "Tracking R"],
+  ["Igrano", "Played"], ["Spremljano", "Tracked"], ["V tem obdobju še ni zabeleženih tipov.", "No picks logged in this period yet."],
+  ["stave so na papirju, samo za analizo", "paper bets, for analysis only"], ["Moj račun", "My account"],
+  ["Koliko bi imel, če bi igral samo tikete z oznako IGRA (vsi pari z dovolj visoko kvoto).", "What you’d have if you played only PLAY tickets (all picks with high enough odds)."],
+  ["Vsi tiketi, tudi tisti za spremljanje – samo za primerjavo.", "All tickets, including tracking ones – for comparison only."], ["Spodaj nastavi začetno stanje in koliko € je 1R.", "Set your starting balance and how many € 1R is below."],
+  ["Stanje računa", "Account balance"], ["Navidezno stanje", "Virtual balance"], ["začetno", "starting"], ["obračunanih", "settled"], ["odprtih", "open"], ["vložek", "stake"], ["/ tiket", "/ ticket"],
+  ["Igra: tiketi", "Play: tickets"], ["Spremljanje: tiketi", "Tracking: tickets"], ["pod zahtevano", "below required"], ["kvota", "odds"],
+  ["Še ni tiketa z oznako IGRA.", "No PLAY ticket yet."], ["Še ni tiketov.", "No tickets yet."], ["RAXDEV račun", "RAXDEV account"], ["Prijavljen:", "Signed in:"],
+  ["En račun za vse RAXDEV aplikacije.", "One account for all RAXDEV apps."],
+  ["Račun igralca (stanje, vložek, najnižja kvota) se shrani v oblak in je na voljo na vseh tvojih napravah. Brez prijave vse deluje, podatki ostanejo samo na tej napravi.", "Your player account (balance, stake, minimum odds) is saved to the cloud and available on all your devices. Everything works without signing in, but data stays on this device only."],
+  ["Nastavitve računa", "Account settings"], ["Začetno stanje (€)", "Starting balance (€)"], ["Vložek na tiket – koliko € je 1R", "Stake per ticket – how many € is 1R"],
+  ["Moja najnižja kvota na par (pusti 0, če ne veš)", "My minimum odds per pick (leave 0 if unsure)"],
+  ["Nastavitve se shranijo na tej napravi. Če se prijaviš z Google, so na voljo na vseh tvojih napravah.", "Settings are saved on this device. Sign in with Google to have them on all your devices."],
+  ["Zadnja posodobitev:", "Last update:"], ["naslednji pregled", "next check"], ["Naslednji samodejni pregled:", "Next automatic check:"], ["Čaka na prvi pregled tekem", "Waiting for the first fixture check"],
+  ["starejše od 30 h – preveri Actions", "older than 30 h – check Actions"], ["rezultati se preverijo vsako uro", "results are checked hourly"], ["odprt tiket", "open ticket"], ["odprtih tiketov", "open tickets"],
+  ["Prvi pregled tekem bo", "The first fixture check is"], ["Takrat se tukaj pojavi tiket ali »Danes ne igraj«.", "The ticket or “Don’t play today” will appear here then."],
+  ["Model bo tekme pregledal", "The model will check fixtures"], ["Spodaj je zadnji objavljeni tiket.", "The last published ticket is below."], ["Model bo ob", "At"], ["pogledal še enkrat – morda se pojavi tiket.", "the model will check again – a ticket may appear."],
+  ["Stanje sistema", "System status"], ["Rezultati se preverijo vsako uro ob :45.", "Results are checked every hour at :45."], ["Način:", "Mode:"],
+  ["Kaj pomenijo oznake", "Labels"], ["Kako uporabljam (30 sekund na dan)", "How to use it (30 seconds a day)"], ["Kdaj se kaj zgodi", "When does what happen"],
+  ["Model tekme pregleda ob", "The model checks fixtures at"], ["Drugi pregled se zgodi samo, če prvi ni našel tiketa. Objavljen tiket se nikoli ne spremeni.", "The second check runs only if the first found no ticket. A published ticket never changes."],
+  [". Zgornja kartica ti pove, kaj narediti:", ". The top card tells you what to do:"], [": pritisni", ": press"], ["in pare vnesi pri stavnici. Vsak par mora imeti kvoto vsaj toliko, kot piše pri »Igraj samo pri kvoti vsaj«.", "and enter the picks at your bookmaker. Every pick must have odds of at least the “Play only at odds of at least” value."],
+  ["Rezultati se vpišejo sami. Poglej jih v", "Results appear on their own. See them in"], [", svoj denar pa v zavihku", ", and your money in the"],
+  ["Tiket je dober in kvote so dovolj visoke. Vložek 1R.", "The ticket is good and the odds are high enough. Stake 1R."], ["Tiket je dober, kvote pa prenizke. Ne igraj – samo zapiše se za statistiko.", "Good ticket, but odds too low. Don’t play – it’s only logged for stats."],
+  ["Danes ni zanesljivih tekem. Ni tiketa, ni vložka.", "No reliable fixtures today. No ticket, no stake."],
+  ["0–100, kako zanesljiv je par (trg, forma, goli, počitek). Na tiket gre samo par z oceno vsaj", "0–100, how reliable the pick is (market, form, goals, rest). Only picks scoring at least"],
+  ["Ena enota = tvoj stalni vložek na tiket (nastaviš ga v zavihku Račun).", "One unit = your fixed stake per ticket (set it in the Account tab)."],
+  ["Zmaga domačih / zmaga gostov / domači ne izgubijo / gostje ne izgubijo.", "Home win / away win / home team doesn’t lose / away team doesn’t lose."],
+  ["Odprt / Zadet / Nezadet / Razveljavljen", "Open / Won / Lost / Void"], ["Čaka na rezultat / zmaga / poraz / tekma ni bila odigrana (vložek nazaj).", "Waiting for result / won / lost / match not played (stake back)."],
+  ["Naslednji pregled tekem:", "Next fixture check:"], ["Zadnja posodobitev", "Last update"], ["še ni bilo", "none yet"],
+  ["Stave so na papirju, samo za analizo. 18+. Model ne zagotavlja dobička.", "Paper bets, for analysis only. 18+. The model does not guarantee profit."],
+  ["Kvota, po kateri je par zabeležen: najvišja najdena kvota, če doseže zahtevano, sicer poštena kvota (1/p).", "Odds the pick is logged at: the best odds found if they reach the required odds, otherwise fair odds (1/p)."],
+  ["Najvišja kvota, ki jo je model našel pri EU/UK stavnicah, in ime stavnice.", "The best odds the model found at EU/UK bookmakers, and the bookmaker’s name."],
+  ["Najnižja kvota, pri kateri se par še splača igrati (poštena kvota modela). Nižja kvota = samo spremljanje.", "The lowest odds at which the pick is still worth playing (the model’s fair odds). Lower = tracking only."],
+  ["Verjetnost izida po modelu: tržna verjetnost brez marže, popravljena s formo, goli in počitkom.", "Outcome probability per the model: vig-free market probability, adjusted for form, goals and rest."],
+  ["Poštena kvota = 1 / verjetnost modela. Pod njo stava dolgoročno izgublja.", "Fair odds = 1 / model probability. Below it a bet loses in the long run."],
+  ["Ocena 0–100: trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Na tiket gre par z oceno vsaj 76.", "Score 0–100: market (up to 35) + form (up to 25) + goals (up to 25) + rest and table (up to 15). A pick needs at least 76 to make the ticket."],
+  ["Kaj se je s parom zgodilo pri sestavi tiketa: na tiketu, pod pragom ocene, veto (utrujenost ali niz porazov) …", "What happened to the pick when the ticket was built: on the ticket, below the score threshold, veto (fatigue or losing streak) …"],
+  ["Ali je par ustrezal pogojem za igro: na tiketu in kvota ≥ zahtevana.", "Whether the pick met play criteria: on the ticket and odds ≥ required."], ["Končni rezultat tekme.", "Final score of the match."],
+  ["Premalo parov za tiket (NO PLAY)", "Too few picks for a ticket (NO PLAY)"], ["kvota prenizka", "odds too low"], ["kvota bi bila dovolj visoka", "odds would be high enough"],
+  ["Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)", "Not in the top 12 by market probability (no stage 2)"],
+  ["VETO: favorit je izgubil zadnji 2 tekmi zapored", "VETO: the favourite lost its last 2 matches in a row"], ["VETO: favorit ima premalo počitka", "VETO: the favourite has too little rest"],
+  ["Več brezplačnih aplikacij in iger · RX portal →", "More free apps and games · RX portal →"], ["(poštena)", "(fair)"], ["Ø", "Avg"],
+];
+const EN_RX = [
+  [/^Score (\d+) je pod pragom (\d+)/, "Score $1 is below the $2 threshold"], [/Score (\d+) je pod pragom (\d+)/g, "Score $1 is below the $2 threshold"],
+  [/Kvota ([\d.]+) je pod ([\d.]+)/g, "Odds $1 are below $2"], [/Kvota ([\d.]+) je nad ([\d.]+)/g, "Odds $1 are above $2"],
+  [/Samo (\d+) par\(ov\) s Score ≥ (\d+) \(potrebna sta vsaj (\d+)\)/g, "Only $1 pick(s) with Score ≥ $2 (at least $3 needed)"],
+  [/Pregledanih je bilo (\d+) (?:tekma|tekem), a (?:nobena ni dosegla|le ena je dosegla|le (\d+) so dosegle) oceno (\d+) ali več\. Za tiket sta potrebna vsaj 2 para\./g,
+    (m, n, k, s) => `${n} fixtures were checked, but ${m.includes("nobena") ? "none" : m.includes("le ena") ? "only one" : "only " + k} reached a score of ${s} or more. A ticket needs at least 2 picks.`],
+  [/(\d+) pari · skupna kvota/g, "$1 picks · total odds"], [/· prva tekma /g, "· first match "], [/Skupna kvota · (\d+) pari ·/g, "Total odds · $1 picks ·"],
+  [/Igraj tiket · (\d+) pari @/g, "Play ticket · $1 picks @"], [/(\d+) za igro · /g, "$1 to play · "], [/(\d+) samo za spremljanje/g, "$1 tracking only"],
+  [/Kvalificirano za igro \((\d+)\)/g, "Qualified to play ($1)"], [/Samo za spremljanje \((\d+)\)/g, "Tracking only ($1)"],
+  [/Igrano \((\d+)\)/g, "Played ($1)"], [/Spremljano \((\d+)\)/g, "Tracked ($1)"], [/Igra \((\d+)\)/g, "Play ($1)"], [/Spremljanje \((\d+)\)/g, "Tracking ($1)"], [/Vsi \((\d+)\)/g, "All ($1)"],
+  [/^(Vsi|Zadeti|Nezadeti|Odprti|Brez tiketa) · (\d+)$/, (m, a, n) => ({ Vsi: "All", Zadeti: "Won", Nezadeti: "Lost", Odprti: "Open", "Brez tiketa": "No ticket" }[a] + " · " + n)],
+  [/(\d+) igranih · (\d+) spremljanih · zadetost/g, "$1 played · $2 tracked · hit rate"],
+  [/obračunanih (\d+) parov/g, "$1 picks settled"], [/(\d+) kandidatov/g, "$1 candidates"], [/način (\w+)/g, "mode $1"], [/pregledanih (\d+) lig/g, "$1 leagues checked"], [/\((\d+) tekem\)/g, "($1 fixtures)"],
+  [/(\d+) obračunanih · (\d+) odprtih · (\d+) NO PLAY/g, "$1 settled · $2 open · $3 NO PLAY"], [/(\d+) W · (\d+) L · (\d+) odprtih/g, "$1 W · $2 L · $3 open"],
+  [/(\d+) \/ (\d+) · (\d+) odprtih/g, "$1 / $2 · $3 open"], [/(\d+) obračunanih/g, "$1 settled"], [/začetno ([\d.,\s]+) €/g, "starting $1 €"], [/vložek ([\d.,]+) € \/ tiket/g, "stake $1 € / ticket"],
+  [/\bdanes ob /g, "today at "], [/\bjutri ob /g, "tomorrow at "], [/^danes /, "today "], [/^jutri /, "tomorrow "], [/\bdanes (\d)/g, "today $1"], [/\bjutri (\d)/g, "tomorrow $1"], [/(^| )(\d+) pari @/g, "$1$2 picks @"], [/(\d+) pari · Ø ocena/g, "$1 picks · avg score"],
+  [/^(.+) ne izgubi( \[[12X]+\])?/, "$1 doesn’t lose$2"], [/· (.+?) ne izgubi ·/g, "· $1 doesn’t lose ·"], [/(^|· )Zmaga (.+?)( ·| \[|$)/g, "$1$2 win$3"],
+  [/Dvojni znak (1X|X2) \((.+)\)/g, "Double chance $1 ($2)"], [/(\d+)d počitka/g, "$1d rest"], [/Score (\d+) · (Pod pragom|Veto|NO PLAY|Na tiketu|Brez koraka 2|Ni med najboljšimi)/g,
+    (m, s, st) => `Score ${s} · ${EN_EXACT[st] || st}`], [/^(Pod pragom|Veto|NO PLAY|Brez koraka 2|Ni med najboljšimi|Na tiketu) · /, (m, st) => (EN_EXACT[st] || st) + " · "],
+  [/zadel · /g, "won · "], [/^ni won · /, "lost · "], [/Prijavljen: /g, "Signed in: "],
+];
+const EN_PH_SORTED = EN_PH.slice().sort((a, b) => b[0].length - a[0].length);
+function enText(v) {
+  if (LANG !== "en" || !v || !/[A-Za-zčšžČŠŽ]/.test(v)) return v;
+  const lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0], core = v.trim();
+  if (EN_EXACT[core]) return lead + EN_EXACT[core] + trail;
+  let s = v;
+  for (const [a, b] of EN_PH_SORTED) if (a.length >= 30 && s.includes(a)) s = s.split(a).join(b);
+  for (const [re, r] of EN_RX) s = s.replace(re, r);
+  for (const [a, b] of EN_PH_SORTED) if (s.includes(a)) s = s.split(a).join(b);
+  const c2 = s.trim(); if (EN_EXACT[c2]) s = lead + EN_EXACT[c2] + trail;
+  return s;
+}
+function enTree(root) {
+  if (LANG !== "en" || !root) return;
+  if (root.nodeType === 3) { const nv = enText(root.nodeValue); if (nv !== root.nodeValue) root.nodeValue = nv; return; }
+  if (root.nodeType !== 1 || root.closest?.("script,style")) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const nv = enText(n.nodeValue); if (nv !== n.nodeValue) n.nodeValue = nv; }
+  [root, ...root.querySelectorAll("[aria-label],[title]")].forEach(el => ["aria-label", "title"].forEach(a => { const v = el.getAttribute?.(a); if (v) { const t = enText(v); if (t !== v) el.setAttribute(a, t); } }));
+}
+new MutationObserver(ms => { if (LANG !== "en") return; for (const m of ms) m.addedNodes.forEach(enTree); }).observe(document.body, { childList: true, subtree: true });
 
 /* ---- RAXDEV Cloud: prijava z Google (skupna skripta vseh RAXDEV aplikacij) ---- */
 function authMount() { try { if (window.RXCloud && [...document.querySelectorAll("[data-rx-login]")].some(el => !el.__rxc)) RXCloud.mount(); } catch {} }
