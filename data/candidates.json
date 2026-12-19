@@ -280,8 +280,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 70 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "1-4"
     },
     {
       "id": "2026-12-18|997369|1X",
@@ -320,8 +320,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 62 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "4-1"
     },
     {
       "id": "2026-12-18|997413|1X",
@@ -360,8 +360,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 69 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-1"
     },
     {
       "id": "2026-12-18|997410|1X",
@@ -400,8 +400,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 61 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-2"
     },
     {
       "id": "2026-12-18|989504|1X",
@@ -441,8 +441,8 @@
       "stage": "POOL",
       "reason": "Premalo parov za tiket (NO PLAY)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "3-0"
     },
     {
       "id": "2026-12-18|989503|1",
@@ -481,8 +481,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 66 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-1"
     },
     {
       "id": "2026-12-18|997366|1X",
@@ -673,8 +673,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 68 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "1-4"
     },
     {
       "id": "2026-12-19|997413|1X",
@@ -713,8 +713,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 71 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-1"
     },
     {
       "id": "2026-12-19|997410|1X",
@@ -743,8 +743,8 @@
       "stage": "NOT_SCORED",
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-2"
     },
     {
       "id": "2026-12-19|989504|1X",
@@ -784,8 +784,8 @@
       "stage": "POOL",
       "reason": "Premalo parov za tiket (NO PLAY)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "3-0"
     },
     {
       "id": "2026-12-19|989503|1",
@@ -824,8 +824,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 69 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-1"
     },
     {
       "id": "2026-12-19|997366|1X",
