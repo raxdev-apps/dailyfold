@@ -77,8 +77,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 71 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-0"
     },
     {
       "id": "2026-12-17|997370|2",
@@ -118,8 +118,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 72 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-5"
     },
     {
       "id": "2026-12-18|997371|X2",
@@ -198,8 +198,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 64 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-0"
     },
     {
       "id": "2026-12-18|997370|2",
@@ -239,8 +239,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 74 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-5"
     },
     {
       "id": "2026-12-18|989502|1X",
