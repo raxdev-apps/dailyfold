@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T09:37:17Z",
+  "updated_at": "2026-12-19T13:23:10Z",
   "settled": 0,
   "wins": 0,
   "losses": 0,
@@ -54,24 +54,24 @@
     "pending": 0
   },
   "candidates": {
-    "logged": 30,
+    "logged": 36,
     "settled": 6,
     "wins": 6,
-    "pending": 24,
+    "pending": 30,
     "hit_rate_pct": 100.0,
     "avg_prob_pct": 73.5,
     "avg_best_odds": 1.36,
     "avg_fair_odds": 1.36,
     "roi_best_pct": 35.7,
     "roi_fair_pct": 36.0,
-    "odds_ok_share_pct": 43.3,
+    "odds_ok_share_pct": 47.2,
     "play_settled": 0,
     "play_hit_rate_pct": 0.0,
     "by_stage": {
-      "BELOW_SCORE": 22,
+      "BELOW_SCORE": 24,
       "POOL": 2,
-      "VETO": 3,
-      "NOT_SCORED": 3
+      "VETO": 2,
+      "NOT_SCORED": 8
     }
   }
 }
