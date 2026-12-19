@@ -763,3 +763,94 @@ details.help.adv{margin-top:20px}details.help.adv>div{padding:4px 10px 10px}deta
 @media (max-width:420px){.verdict{gap:12px}.verdict .vi{width:44px;height:44px;font-size:22px}.minodds b{font-size:19px}}
 .verdict .steps{display:block}
 .guide-s dl{display:block;margin:6px 0}.guide-s dt{margin-top:10px}.guide-s dd{margin:2px 0 0}
+
+/* ================================================================== v1.3: kandidati (IGRAJ / SPREMLJAJ), NOVO, moji tiketi, GoalCompound vrstice, razlage */
+:root{--play:#22C55E;--trk:#6EA8FE}
+.newb{display:inline-block;font:800 10px var(--mono);letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:var(--grad);color:var(--onacc);vertical-align:2px;animation:newp 1.6s ease-in-out infinite}
+@keyframes newp{50%{opacity:.55}}
+/* okno posodobitev: blok »Danes« */
+.nw-today{display:grid;gap:7px;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border-radius:18px;border:2px solid var(--line2);background:var(--panel2);color:inherit;font:inherit;cursor:pointer;transition:border-color .2s}
+.nw-today:hover{border-color:var(--acc)}
+.nw-today.play{border-color:var(--play);background:color-mix(in srgb,var(--play) 9%,var(--panel2))}
+.nw-today-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nw-today-h small{display:block;font:800 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.nw-today.play .nw-today-h small{color:var(--play)}
+.nw-today-h b{font-size:16px}
+.nw-today-h .btn{flex:none;pointer-events:none}.nw-today-h .btn svg{width:14px;height:14px}
+.nw-today-l{display:flex;justify-content:space-between;gap:10px;font-size:13px}.nw-today-l b{color:var(--pend)}
+/* sekciji kandidatov */
+.csec{margin:22px 0 0}
+.csec-h{display:flex;align-items:center;gap:9px;margin:0;font-size:17px;font-weight:800}
+.csec-h i{width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.csec-h.play{color:var(--play)}.csec-h.track{color:var(--trk)}
+.csec-p{margin:2px 0 10px}
+.cr-empty{padding:14px 16px;border:1.5px dashed var(--line2);border-radius:16px}
+.cr{margin:0 0 10px;border:1.5px solid var(--line2);border-left:4px solid var(--trk);border-radius:16px;background:var(--card);overflow:hidden}
+.cr.cr-play{border-color:color-mix(in srgb,var(--play) 55%,transparent);border-left-color:var(--play);background:linear-gradient(90deg,color-mix(in srgb,var(--play) 10%,var(--card)),var(--card) 70%)}
+.cr summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.cr summary::-webkit-details-marker{display:none}
+.cr-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cr-top{display:flex;align-items:center;gap:7px;min-width:0}
+.cr-lg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-t{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;flex:none}
+.cr-r .chip{font-size:10.5px;padding:2px 8px}
+.cr-ch{color:var(--mut);font-size:18px;transition:transform .2s;flex:none}
+.cr[open] .cr-ch{transform:rotate(180deg)}
+.tagc{display:inline-block;font:800 10px var(--mono);letter-spacing:.08em;padding:3px 7px;border-radius:6px;flex:none}
+.tagc.play{background:var(--play);color:#06210F}
+.tagc.track,.tagc.trk{border:1.5px solid var(--trk);color:var(--trk)}
+.tagc.trk{border-color:var(--line2);color:var(--mut)}
+.cr-body{padding:4px 14px 16px;border-top:1.5px solid var(--line)}
+.cr-tip{margin:12px 0;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;border:1.5px solid}
+.cr-tip.play{border-color:color-mix(in srgb,var(--play) 45%,transparent);background:color-mix(in srgb,var(--play) 8%,transparent)}
+.cr-tip.track{border-color:color-mix(in srgb,var(--trk) 45%,transparent);background:color-mix(in srgb,var(--trk) 8%,transparent)}
+.cr-tip-h{font:800 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.cr-tip.play .cr-tip-h{color:var(--play)}.cr-tip.track .cr-tip-h{color:var(--trk)}
+.cr-body .teams{margin:6px 0 10px}
+.gm{display:grid;grid-template-columns:1fr;column-gap:28px}
+@media (min-width:640px){.gm{grid-template-columns:1fr 1fr}}
+.gm-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.gm-r b{text-align:right}
+.gm-r b.pos,.gl b.pos{color:var(--play)}.gm-r b.neg{color:var(--bad)}.gm-r b.pend{color:var(--pend)}
+/* tiket: označi odigrano / spremljano */
+.markbtns{display:flex;gap:8px;margin-top:10px}.markbtns .btn{flex:1;height:46px}
+.mydone{margin-top:10px;padding:11px 14px;border-radius:14px;font-weight:700;font-size:14px;border:1.5px solid}
+.mydone.play{color:var(--play);border-color:color-mix(in srgb,var(--play) 45%,transparent);background:color-mix(in srgb,var(--play) 8%,transparent)}
+.mydone.track{color:var(--trk);border-color:color-mix(in srgb,var(--trk) 45%,transparent);background:color-mix(in srgb,var(--trk) 8%,transparent)}
+/* moji tiketi */
+.mycard{border-color:color-mix(in srgb,var(--acc) 50%,transparent);margin-bottom:14px}
+.mynote{margin:4px 0 14px;padding:10px 14px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line)}
+.mylist{margin-top:10px}
+.myr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.myr-r{display:flex;align-items:center;gap:8px;flex:none}.myr-r .chip{font-size:10.5px;padding:2px 8px}
+/* razlage */
+.tipl{position:relative;background:none;border:0;padding:0;color:var(--mut);font:inherit;text-align:left;cursor:help;text-decoration:underline dotted var(--dim);text-underline-offset:3px}
+.tipl .tp{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:260px;max-width:78vw;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--solid);color:var(--soft);font-size:12px;line-height:1.5;text-decoration:none;box-shadow:var(--shadow);font-weight:500}
+.tipl.open .tp{display:block}
+@media (hover:hover){.tipl:hover .tp{display:block}}
+/* Statistika: vrstice v slogu GoalCompound */
+.glsec{margin-top:14px}
+.glsec-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 0 8px;border-bottom:1.5px solid var(--line2)}
+.glsec-h b i{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:8px}
+.glsec-h.play>b{color:var(--play)}.glsec-h.trk>b{color:var(--trk)}
+.gl{border-bottom:1.5px solid var(--line);border-left:3px solid transparent}
+.gl.gl-play{border-left-color:var(--play);background:linear-gradient(90deg,color-mix(in srgb,var(--play) 13%,transparent),transparent 70%)}
+.gl summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 10px;cursor:pointer}
+.gl summary::-webkit-details-marker{display:none}
+.gl .av{flex:none}
+.gl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gl-t{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl.gl-play .gl-t{color:var(--play)}
+.gl-s{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-s b.pos{color:var(--play)}.gl-s b.neg{color:var(--bad)}
+.gl-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.gl-r .tagc.play{border-radius:99px;padding:3px 9px}.gl-r .tagc.trk{border-radius:99px;padding:2px 8px}
+.pm::before{content:"+";font:700 18px var(--mono);color:var(--mut)}
+.gl[open] .pm::before{content:"−"}
+.gl-g{display:grid;grid-template-columns:1fr;column-gap:28px;padding:2px 12px 10px}
+@media (min-width:640px){.gl-g{grid-template-columns:1fr 1fr}}
+.gl-why{padding:0 12px 12px;font-size:12px;color:var(--mut)}.gl-why b{color:var(--soft)}
+details.cr>summary,details.gl>summary{color:var(--txt);font-weight:400;font-size:inherit}
+details.cr>summary::before,details.cr>summary::after,details.gl>summary::before,details.gl>summary::after{display:none!important;content:none}
+.gl.gl-play .gl-t{color:var(--play)}
