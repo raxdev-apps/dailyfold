@@ -2,7 +2,7 @@
   "id": "DF-20261219",
   "date": "2026-12-19",
   "mode": "HYBRID",
-  "generated_at": "2026-12-19T09:36:23Z",
+  "generated_at": "2026-12-19T13:22:12Z",
   "min_score": 76,
   "filter_log": [
     {
@@ -13,15 +13,15 @@
     },
     {
       "match": "Bournemouth – Coventry City",
+      "pick": "1X @ 1.10",
+      "score": null,
+      "reason": "Kvota 1.10 je pod 1.20"
+    },
+    {
+      "match": "Arsenal – Man United",
       "pick": "1X @ 1.09",
       "score": null,
       "reason": "Kvota 1.09 je pod 1.20"
-    },
-    {
-      "match": "Sevilla FC – Santander",
-      "pick": "1X @ 1.11",
-      "score": null,
-      "reason": "Kvota 1.11 je pod 1.20"
     },
     {
       "match": "NEC – Den Haag",
@@ -36,7 +36,7 @@
       "reason": "Kvota 1.13 je pod 1.20"
     }
   ],
-  "candidates_found": 14,
+  "candidates_found": 19,
   "scored": 12,
   "status": "NO_PLAY",
   "stake_r": 0.0,
@@ -45,5 +45,6 @@
   "avg_score": null,
   "profit_r": 0.0,
   "no_play_reason": "Samo 1 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
-  "legs": []
+  "legs": [],
+  "attempts": 2
 }
