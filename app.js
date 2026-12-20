@@ -80,22 +80,27 @@ const EMPTY = { today: { status: "EMPTY" }, history: { tickets: [] }, stats: nul
 const isDemo = () => false;
 const S = () => LIVE || EMPTY;
 
-/* ================================================================== STATISTIKA (ista logika kot scripts/settler.py) */
+/* ================================================================== STATISTIKA (ista logika kot scripts/rt_common.py: 1R na single) */
 const FMAX = { market: 35, form: 25, goals: 25, context: 15 };
-function computeStats(tickets) {
-  const done = tickets.filter(t => t.status === "WIN" || t.status === "LOSS").sort((a, b) => a.date.localeCompare(b.date));
-  const w = done.filter(t => t.status === "WIN"), l = done.filter(t => t.status === "LOSS");
+const isSD = t => t?.kind === "singles";                              // dan s singli (od v2.0.0); stari dnevi so tiketi
+const gPlay = g => (g.odds_mode ?? g.mode) === "PLAY";
+const dayLegs = tickets => tickets.filter(isSD).flatMap(t => (t.legs || []).map(g => ({ ...g, _date: t.date })));
+const inSk = (g, mode) => mode === "all" || (mode === "play") === gPlay(g);
+function computeStats(tickets, mode = "all") {
+  const sg = dayLegs(tickets).filter(g => inSk(g, mode)).sort((a, b) => (a.kickoff || "").localeCompare(b.kickoff || ""));
+  const done = sg.filter(g => g.leg_status === "WIN" || g.leg_status === "LOSS");
+  const w = done.filter(g => g.leg_status === "WIN"), l = done.filter(g => g.leg_status === "LOSS");
   let cum = 0, peak = 0, dd = 0; const curve = [{ date: "start", cum: 0 }];
-  done.forEach(t => { cum += t.profit_r; peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum); curve.push({ date: t.date, cum: +cum.toFixed(2), id: t.id }); });
-  let bw = 0, bl = 0, cw = 0, cl = 0; done.forEach(t => { if (t.status === "WIN") { cw++; cl = 0; } else { cl++; cw = 0; } bw = Math.max(bw, cw); bl = Math.max(bl, cl); });
+  done.forEach(g => { cum += g.leg_status === "WIN" ? g.odds - 1 : -1; peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum); curve.push({ date: g._date, cum: +cum.toFixed(2) }); });
+  let bw = 0, bl = 0, cw = 0, cl = 0; done.forEach(g => { if (g.leg_status === "WIN") { cw++; cl = 0; } else { cl++; cw = 0; } bw = Math.max(bw, cw); bl = Math.max(bl, cl); });
   const avg = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
-  const legs = (arr, k) => avg(arr.flatMap(t => t.legs).map(g => g.breakdown?.[k]).filter(v => v != null));
-  const factors = {}; Object.keys(FMAX).forEach(k => { factors[k] = { win: +legs(w, k).toFixed(1), loss: +legs(l, k).toFixed(1) }; });
+  const fac = (arr, k) => avg(arr.map(g => g.breakdown?.[k]).filter(v => v != null));
+  const factors = {}; Object.keys(FMAX).forEach(k => { factors[k] = { win: +fac(w, k).toFixed(1), loss: +fac(l, k).toFixed(1) }; });
   return {
-    settled: done.length, wins: w.length, losses: l.length, pending: tickets.filter(t => t.status === "PENDING").length, no_play_days: tickets.filter(t => t.status === "NO_PLAY").length,
+    settled: done.length, wins: w.length, losses: l.length, pending: sg.filter(g => g.leg_status === "PENDING").length, no_play_days: tickets.filter(t => t.status === "NO_PLAY").length,
     profit_r: +cum.toFixed(2), roi_pct: done.length ? +(cum / done.length * 100).toFixed(1) : 0, hit_rate_pct: done.length ? +(w.length / done.length * 100).toFixed(1) : 0,
-    max_drawdown_r: +dd.toFixed(2), avg_odds: +avg(done.map(t => t.total_odds)).toFixed(2), best_win_streak: bw, worst_loss_streak: bl,
-    avg_score_win: +avg(w.map(t => t.avg_score)).toFixed(1), avg_score_loss: +avg(l.map(t => t.avg_score)).toFixed(1), factors, equity_curve: curve,
+    max_drawdown_r: +dd.toFixed(2), avg_odds: +avg(done.map(g => g.odds)).toFixed(2), best_win_streak: bw, worst_loss_streak: bl,
+    avg_score_win: +avg(w.map(g => g.score).filter(v => v != null)).toFixed(1), avg_score_loss: +avg(l.map(g => g.score).filter(v => v != null)).toFixed(1), factors, equity_curve: curve,
   };
 }
 
@@ -110,15 +115,15 @@ function newsEntries() {
   if (!m.last_run) return [];
   const c = (s.cands || []).filter(x => t && x.scan_date === t.date).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 12)
     .map(r => ({ id: r.id, home: r.home_team, away: r.away_team, league: r.league, kickoff: r.kickoff, k: r.pick_code, odds: r.odds, mode: r.odds_mode, score: r.score, stage: r.stage }));
-  return [{ at: m.last_run, mode: m.mode || "scan", scan_mode: m.scan_mode, candidates: m.candidates ?? c.length, status: t?.status, play: t?.play, total_odds: t?.total_odds, legs: t?.legs?.length || 0, avg_score: t?.avg_score, reason: t?.no_play_reason, cands: c, results: [] }];
+  return [{ at: m.last_run, mode: m.mode || "scan", scan_mode: m.scan_mode, candidates: m.candidates ?? c.length, status: t?.status, play: t?.play, kind: t?.kind, n_play: t?.n_play, n_track: t?.n_track, legs: t?.legs?.length || 0, avg_score: t?.avg_score, reason: t?.no_play_reason, cands: c, results: [] }];
 }
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
-   dokler ni tiketa; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "1.7.0";
+   dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
+const APP_VERSION = "2.0.0";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
-/* naslednji pregled tekem: danes ni tiketa -> naslednja ura; tiket (ali oba poskusa) že je -> jutri zjutraj */
+/* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
 function nextScan(now = new Date()) {
   const t = S().today, today = t && t.date === localDate() ? t : null;
   let from = now;
@@ -139,12 +144,12 @@ function updBanner() {
   if (!at) return `<div class="upd" data-news role="button" tabindex="0"><span class="liveDot"></span><div><b>Čaka na prvi pregled tekem</b><div class="small muted">Naslednji samodejni pregled: ${esc(nextScanTxt())}</div></div><span class="upd-go">${GO_ARROW}</span></div>`;
   const dt = new Date(at), old = Date.now() - dt.getTime() > 30 * 3600e3;
   const when = dt.toLocaleString(LOC, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-  const open = s.history.tickets.filter(t => t.status === "PENDING").length;
-  const sub = [`naslednji pregled ${nextScanTxt()}`, open ? `${open} ${open === 1 ? "odprt tiket" : "odprtih tiketov"} · rezultati se preverijo vsako uro` : null].filter(Boolean).join(" · ");
+  const open = dayLegs(s.history.tickets).filter(g => g.leg_status === "PENDING").length;
+  const sub = [`naslednji pregled ${nextScanTxt()}`, open ? `${open} ${plural(open, "odprt single", "odprta singla", "odprti singli", "odprtih singlov")} · rezultati se preverijo vsako uro` : null].filter(Boolean).join(" · ");
   return `<div class="upd${old ? " old" : ""}" data-news role="button" tabindex="0"><span class="liveDot ${old ? "" : "live"}"></span><div><b>Zadnja posodobitev: ${esc(when)}</b>${isNewScan() && !old ? ` <span class="newb">NOVO</span>` : ""}${old ? ` <span class="chip warn">starejše od 30 h – preveri Actions</span>` : ""}
     <div class="small muted">${esc(sub)}</div></div><span class="upd-go">${GO_ARROW}</span></div>`;
 }
-/* NOVO: nov sken (nov tiket ali novi kandidati), ki ga uporabnik še ni odprl */
+/* NOVO: nov sken (novi singli ali kandidati), ki ga uporabnik še ni odprl */
 const LS_SEEN = "rt.seen1";
 const scanAt = () => S().today?.generated_at || "";
 const isNewScan = () => { try { return !!scanAt() && localStorage.getItem(LS_SEEN) !== scanAt(); } catch { return false; } };
@@ -152,17 +157,17 @@ function newsToday() {
   const t = S().today;
   if (!t || !t.id || t.status === "EMPTY") return "";
   const stale = t.date !== localDate(), my = mine(t.id), cands = todayCands(t);
-  const legs = t.status === "PENDING" ? t.legs || [] : [];
-  const nTrack = cands.length - (t.play ? legs.length : 0);
-  const head = stale ? "Današnji tiket še ni objavljen"
-    : my ? `Današnji tiket si že ${my.kind === "play" ? "odigral" : "spremljal"} ✓`
-    : t.status === "PENDING" && t.play ? `Igraj tiket · ${legs.length} pari @ ${fx(t.total_odds)}`
-    : t.status === "PENDING" ? "Tiket samo za spremljanje (kvote prenizke)"
-    : t.status === "NO_PLAY" ? "Danes ne igraj – ni tiketa" : `Tiket ${t.status}`;
-  return `<button class="nw-today${t.status === "PENDING" && t.play && !my && !stale ? " play" : ""}" data-gocands="${t.status === "PENDING" && t.play ? "play" : "track"}">
-    <span class="nw-today-h"><span><small>${stale ? "Zadnji tiket" : "Danes"}</small><b>${esc(head)}</b></span><span class="btn sm">Odpri kandidate ${GO_ARROW}</span></span>
-    ${!stale && t.play && !my ? legs.map(g => `<span class="nw-today-l"><span>${esc(g.home_team)} – ${esc(g.away_team)}</span><b class="mono">${esc(g.pick_code)} @ ${fx(g.best_odds ?? g.odds)}</b></span>`).join("") : ""}
-    ${!stale ? (() => { const sq = cands.filter(c => isQual(c) && sOk(c)).length; return `${sq ? `<span class="nw-sgl">● ${sq} ${plural(sq, "single", "singla", "singli", "singlov")} za igro (Score ${MS()}+)</span>` : ""}<span class="small muted">${t.play && legs.length ? `${legs.length} za igro · ` : ""}${Math.max(0, nTrack)} samo za spremljanje</span>`; })() : ""}
+  const legs = t.status === "PENDING" ? t.legs || [] : [], pl = legs.filter(gPlay);
+  const nTrack = cands.length - pl.length;
+  const head = stale ? "Današnji singli še niso objavljeni"
+    : my ? `Današnje single si že ${my.kind === "play" ? "odigral" : "spremljal"} ✓`
+    : pl.length ? `Igraj ${pl.length} ${plural(pl.length, "single", "singla", "single", "singlov")} · 1R vsak`
+    : legs.length ? "Singli samo za spremljanje (kvote prenizke)"
+    : t.status === "NO_PLAY" ? "Danes ne igraj – ni kvalificiranih singlov" : `Singli dneva · ${t.status}`;
+  return `<button class="nw-today${pl.length && !my && !stale ? " play" : ""}" data-gocands="${pl.length ? "play" : "track"}">
+    <span class="nw-today-h"><span><small>${stale ? "Zadnji singli" : "Danes"}</small><b>${esc(head)}</b></span><span class="btn sm">Odpri kandidate ${GO_ARROW}</span></span>
+    ${!stale && !my ? pl.map(g => `<span class="nw-today-l"><span>${esc(g.home_team)} – ${esc(g.away_team)}</span><b class="mono">${esc(g.pick_code)} @ ${fx(g.best_odds ?? g.odds)}</b></span>`).join("") : ""}
+    ${!stale ? `<span class="small muted">${pl.length ? `${pl.length} za igro · ` : ""}${Math.max(0, nTrack)} samo za spremljanje</span>` : ""}
   </button><div class="nw-h" style="margin:4px 0 2px">Zgodovina posodobitev</div>`;
 }
 function renderNews() {
@@ -171,12 +176,12 @@ function renderNews() {
     const scan = e.mode !== "settle";
     const meta = [scan ? "Sken tekem" : "Obračun rezultatov", scan && e.scan_mode ? `način ${e.scan_mode}` : null, scan && e.leagues != null ? `pregledanih ${e.leagues} lig${e.fixtures != null ? ` (${e.fixtures} tekem)` : ""}` : null,
       scan && e.candidates != null ? `${e.candidates} kandidatov` : null, !scan ? `obračunanih ${e.settled || 0} parov${e.settled_candidates ? ` · ${e.settled_candidates} kandidatov` : ""}` : null].filter(Boolean).join(" · ");
-    const st = scan ? `<div class="nw-st">${statusChip(e.status || "NO_PLAY")}${e.status === "PENDING" ? ` <span class="chip ${e.play ? "ok" : "pend"}">${e.play ? "IGRA" : "SPREMLJANJE"}</span> <b class="mono">${fx(e.total_odds)}</b> <span class="small muted">· ${e.legs} pari · Ø Score ${esc(e.avg_score)}</span>` : ` <span class="small muted">${esc(e.reason || "Danes ni dovolj kakovostnih tekem.")}</span>`}</div>` : "";
+    const st = scan ? `<div class="nw-st">${statusChip(e.status || "NO_PLAY")}${e.status === "PENDING" ? ` <span class="chip ${e.play ? "ok" : "pend"}">${e.play ? "IGRA" : "SPREMLJANJE"}</span> ${e.kind === "singles" ? `<span class="small muted">${e.n_play || 0} ${plural(e.n_play || 0, "single", "singla", "singli", "singlov")} za igro · ${e.n_track || 0} spremljanje · Ø Score ${esc(e.avg_score)}</span>` : `<b class="mono">${fx(e.total_odds)}</b> <span class="small muted">· ${e.legs} pari (tiket) · Ø Score ${esc(e.avg_score)}</span>`}` : ` <span class="small muted">${esc(e.reason || "Danes ni dovolj kakovostnih tekem.")}</span>`}</div>` : "";
     const cands = (e.cands || []).length ? `<div class="nw-h">Najdeni kandidati (klikni za dnevnik)</div>${e.cands.map(c => { const q = c.stage !== "VETO" && c.score != null && c.score >= MS() && ["SELECTED", "POOL", "NOT_TOP", "DUP"].includes(c.stage), ok = (c.mode ?? c.odds_mode) === "PLAY";
-      const st = isPlay(c) ? pill("st play", "● " + LL("NA TIKETU", "ON TICKET")) : q && ok ? pill("st single", "● " + LL("ZA SINGLE", "SINGLE")) : q ? pill("st chk", LL("KVOTA PRENIZKA", "ODDS TOO LOW")) : c.stage === "BELOW_SCORE" && c.score >= 70 ? pill("st near", LL("BLIZU PRAGA", "NEAR MISS")) : pill("st out", LL("IZLOČEN", "OUT"));
-      return `<button class="nw-c${isPlay(c) || (q && ok) ? " p" : ""}" data-ncand="${esc(c.id)}"><span class="mono k">${esc(c.k)}</span><span class="m"><b>${esc(c.home)} – ${esc(c.away)}</b><small>${esc(c.league)} · ${esc(hm(c.kickoff))}</small><span class="pills">${st}${scPill(c.score)}</span></span>${pill("odd", "@ " + fx(c.odds))}</button>`; }).join("")}` : "";
+      const st = isPlay(c) ? pill("st play", "● " + LL("ZA SINGLE", "SINGLE")) : q && ok ? pill("st single", LL("KVALIFICIRAN", "QUALIFIED")) : q ? pill("st chk", LL("KVOTA PRENIZKA", "ODDS TOO LOW")) : c.stage === "BELOW_SCORE" && c.score >= 70 ? pill("st near", LL("BLIZU PRAGA", "NEAR MISS")) : pill("st out", LL("IZLOČEN", "OUT"));
+      return `<button class="nw-c${isPlay(c) ? " p" : ""}" data-ncand="${esc(c.id)}"><span class="mono k">${esc(c.k)}</span><span class="m"><b>${esc(c.home)} – ${esc(c.away)}</b><small>${esc(c.league)} · ${esc(hm(c.kickoff))}</small><span class="pills">${st}${scPill(c.score)}</span></span>${pill("odd", "@ " + fx(c.odds))}</button>`; }).join("")}` : "";
     const res = (e.results || []).length ? `<div class="nw-h">Obračunano</div>${e.results.map(r => `<div class="nw-r ${esc(r.result)}"><span class="mono ic">${r.result === "WIN" ? "✓" : r.result === "LOSS" ? "✗" : "–"}</span><span class="m"><b>${esc(r.home)} – ${esc(r.away)}</b><small>${esc(r.ticket_id)} · ${esc(r.k)}${r.odds ? " @ " + fx(r.odds) : ""}</small></span>${pill("fs " + (r.result === "WIN" ? "won" : r.result === "LOSS" ? "lost" : ""), esc(r.score || "–"))}${r.odds && (r.result === "WIN" || r.result === "LOSS") ? pill("res " + (r.result === "WIN" ? "won" : "lost"), (r.result === "WIN" ? sgn(r.odds - 1) : "−1.00") + " R") : ""}</div>`).join("")}` : "";
-    return `<div class="nw-e"><div class="row"><b>${esc(fmtDT(e.at))}</b>${i === 0 && scan && e.status ? `<button class="nw-link" data-gotab="today">Odpri tiket →</button>` : ""}</div><div class="small muted">${esc(meta)}</div>${st}${cands}${res}</div>`;
+    return `<div class="nw-e"><div class="row"><b>${esc(fmtDT(e.at))}</b>${i === 0 && scan && e.status ? `<button class="nw-link" data-gotab="today">Odpri single →</button>` : ""}</div><div class="small muted">${esc(meta)}</div>${st}${cands}${res}</div>`;
   }).join("") : `<div class="empty"><p class="muted small">Še ni zabeleženih posodobitev. Prvi sken se izvede z Actions → daily_scan → Run workflow.</p></div>`;
   $("#newsIn").innerHTML = `<div class="nw-top"><div><h2 style="margin:0">Novosti</h2><p class="sub" style="margin:4px 0 0">Zadnje posodobitve, pregledane tekme in obračunani rezultati.${m.version ? ` <span class="mono">v${esc(m.version)}</span>` : ""}</p></div><button class="btn ghost sm" data-close>Zapri</button></div>${newsToday()}<div class="nw-list">${body}</div>`;
 }
@@ -195,7 +200,7 @@ function goCands(sec, candId) {
 
 /* preprosto ime izbire: 1 = zmaga domačih, 2 = zmaga gostov, 1X / X2 = ekipa ne izgubi */
 const pickPlain = (code, h, a) => ({ "1": `Zmaga ${h}`, "2": `Zmaga ${a}`, "1X": `${h} ne izgubi`, "X2": `${a} ne izgubi` }[code] || code);
-const minOdds = g => g.req_odds ?? g.fair_odds ?? (g.true_prob ? 1 / g.true_prob : null);
+const minOdds = g => { const r = g.req_odds ?? g.fair_odds ?? (g.true_prob ? 1 / g.true_prob : null); return r == null ? null : Math.max(r, g.min_odds || 0); };
 const LEG_TXT = { WIN: "zadel", LOSS: "ni zadel", VOID: "razveljavljen", PENDING: "čaka" };
 function legCard(g, i) {
   const bd = g.breakdown || {}, side = g.pick_code === "1" || g.pick_code === "1X" ? "H" : "A", p = Math.round(g.true_prob * 100);
@@ -212,10 +217,10 @@ function legCard(g, i) {
     </div>
     <div class="minodds ${ok ? "ok" : "lo"}"><div><span>Igraj samo pri kvoti vsaj</span><b class="mono">${fx(minOdds(g))}</b></div>
       <div><span>Najvišja najdena kvota</span><b class="mono">${g.best_odds != null ? fx(g.best_odds) : "—"}</b>${g.best_book ? `<small>${esc(g.best_book)}</small>` : ""}</div>
-      <p>${ok ? "✓ Kvota je dovolj visoka." : "✕ Najvišja kvota je prenizka – ta par se samo spremlja."}</p></div>
+      <p>${ok ? "✓ Kvota je dovolj visoka – single za igro, vložek 1R." : "✕ Najvišja kvota je prenizka – ta single se samo spremlja."}</p></div>
     <details class="why"><summary>Zakaj ta par? (ocena ${esc(g.score)}/100)</summary><div><div class="bars">${bars}</div>
     ${(g.badges || []).length ? `<div class="badges">${g.badges.map(b => `<span>${esc(b)}</span>`).join("")}</div>` : ""}
-    <p class="small muted" style="margin:8px 0 0">Ocena = trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Na tiket gredo samo pari z oceno vsaj ${esc(S().today?.min_score || 70)}.</p></div></details>
+    <p class="small muted" style="margin:8px 0 0">Ocena = trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Single je samo par z oceno vsaj ${esc(MS())}.</p></div></details>
   </article>`;
 }
 function filterLog(t) {
@@ -225,8 +230,8 @@ function filterLog(t) {
     ${f.map(x => `<div class="item"><span class="x">✕</span><div><b>${esc(x.match)}</b> <span class="mono small muted">${esc(x.pick || "")}</span><div class="why2">${esc(x.reason)}</div></div>${x.score != null ? `<span class="sc">${esc(x.score)}</span>` : ""}</div>`).join("")}</div>`;
 }
 
-const STAGE = { SELECTED: "Na tiketu", VETO: "Veto", BELOW_SCORE: "Pod pragom", NOT_TOP: "Ni med najboljšimi", DUP: "Že na odprtem tiketu", NOT_SCORED: "Brez koraka 2", POOL: "NO PLAY" };
-// "Igra" samo, ko je par res NA TIKETU in je kvota dosežena. odds_mode sam pove le, ali je najvišja kvota >= poštene.
+const STAGE = { SELECTED: "Kvalificiran single", VETO: "Veto", BELOW_SCORE: "Pod pragom", NOT_TOP: "Ni med najboljšimi (stari tiket)", DUP: "Že med odprtimi singli", NOT_SCORED: "Brez koraka 2", POOL: "NO PLAY (stari tiket)" };
+// "Igra" samo, ko je par KVALIFICIRAN (SELECTED) in je kvota dosežena. odds_mode sam pove le, ali je najvišja kvota >= zahtevane.
 const isPlay = c => (c.stage === "SELECTED" || c.stage == null) && (c.odds_mode ?? c.mode) === "PLAY";
 const oddsNote = c => (c.odds_mode ?? c.mode) === "PLAY" ? "kvota bi bila dovolj visoka" : "kvota prenizka";
 function candLog(t) {
@@ -235,32 +240,41 @@ function candLog(t) {
   const sorted = c.slice().sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || b.true_prob - a.true_prob);
   return `<div class="card list flog cand">${ch("log", "Vse pregledane tekme", `<span class="chip">${c.length}</span>`)}
     ${sorted.map(e => `<div class="item"><span class="x ${isPlay(e) ? "p" : ""}">${isPlay(e) ? "✓" : e.stage === "SELECTED" ? "·" : "✕"}</span><div><b>${esc(e.home_team)} – ${esc(e.away_team)}</b> <span class="mono small muted">${esc(e.pick_code)} · najv. ${fx(e.best_odds)} · najmanj ${fx(minOdds(e))}</span>
-      <div class="why2">${esc(STAGE[e.stage] || e.stage)}${e.reason ? " · " + esc(e.reason) : ""} · ${e.stage === "SELECTED" ? (isPlay(e) ? "igra" : "spremljanje") : "izločen (" + oddsNote(e) + ")"}${e.leg_status !== "PENDING" ? " · " + esc(LEG_TXT[e.leg_status] || e.leg_status) + " " + esc(e.final_score || "") : ""}</div></div>${e.score != null ? `<span class="sc">${esc(e.score)}</span>` : ""}</div>`).join("")}</div>`;
+      <div class="why2">${esc(STAGE[e.stage] || e.stage)}${e.reason ? " · " + esc(e.reason) : ""} · ${e.stage === "SELECTED" ? (isPlay(e) ? "single za igro" : "spremljanje") : "izločen (" + oddsNote(e) + ")"}${e.leg_status !== "PENDING" ? " · " + esc(LEG_TXT[e.leg_status] || e.leg_status) + " " + esc(e.final_score || "") : ""}</div></div>${e.score != null ? `<span class="sc">${esc(e.score)}</span>` : ""}</div>`).join("")}</div>`;
 }
 const details = t => { const a = filterLog(t); return a ? `<details class="help adv"><summary>Tekme, ki so izpadle že pri tržnem filtru (kvota ali verjetnost)</summary><div>${a}</div></details>` : ""; };
 
 /* glavna kartica »Kaj naredim danes?« */
 function noPlayPlain(t) {
-  const n = +(/Samo (\d+)/.exec(t.no_play_reason || "")?.[1] ?? -1), ms = t.min_score || 70;
-  if (!t.candidates_found) return "Danes ni tekem s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.";
-  if (n >= 0) return `Pregledanih je bilo ${t.candidates_found} ${t.candidates_found === 1 ? "tekma" : "tekem"}, a ${n === 0 ? "nobena ni dosegla" : n === 1 ? "le ena je dosegla" : `le ${n} so dosegle`} oceno ${ms} ali več. Za tiket sta potrebna vsaj 2 para.`;
+  const n = +(/Samo (\d+)/.exec(t.no_play_reason || "")?.[1] ?? -1), ms = t.min_score || MS();
+  if (!t.candidates_found) return `Danes ni tekem s kvoto ${fx(t.min_odds || 1.20)}–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
+  if (isSD(t)) return `Pregledanih je bilo ${t.candidates_found} ${plural(t.candidates_found, "tekma", "tekmi", "tekme", "tekem")}, a nobena ni dosegla ocene ${ms} ali več. Brez kvalificiranega para ni singla.`;
+  if (n >= 0) return `Pregledanih je bilo ${t.candidates_found} ${t.candidates_found === 1 ? "tekma" : "tekem"}, a ${n === 0 ? "nobena ni dosegla" : n === 1 ? "le ena je dosegla" : `le ${n} so dosegle`} oceno ${ms} ali več. (Stari sistem: za tiket sta bila potrebna vsaj 2 para.)`;
   return t.no_play_reason || "Danes ni dovolj zanesljivih tekem.";
 }
 function verdict(t, stale) {
-  const V = (cls, ic, h, p, extra = "") => `<div class="card verdict ${cls}"><div class="vi">${ic}</div><div class="vt"><small>${stale ? "Današnji tiket" : "Kaj naredim danes?"}</small><h2>${h}</h2><p>${p}</p>${extra}</div></div>`;
-  if (stale) return V("v-wait", "⏳", "Še ni objavljen", `Model bo tekme pregledal ${esc(nextScanTxt())}. Spodaj je zadnji objavljeni tiket.`);
+  const V = (cls, ic, h, p, extra = "") => `<div class="card verdict ${cls}"><div class="vi">${ic}</div><div class="vt"><small>${stale ? "Današnji singli" : "Kaj naredim danes?"}</small><h2>${h}</h2><p>${p}</p>${extra}</div></div>`;
+  if (stale) return V("v-wait", "⏳", "Še niso objavljeni", `Model bo tekme pregledal ${esc(nextScanTxt())}. Spodaj so zadnji objavljeni singli.`);
   if (t.status === "NO_PLAY") return V("v-no", "⛔", "Danes ne igraj", esc(noPlayPlain(t)), (() => { const n = nextScan();
-      return t.date === localDate() && localDate(n) === localDate() ? `<p class="small muted" style="margin-top:8px">Model bo ob ${esc(hhmm(n))} pogledal še enkrat – morda se pojavi tiket.</p>` : ""; })());
-  if (t.status === "WIN") return V("v-win", "✓", "Tiket je zadel", `Dobiček ${sgn(t.profit_r)}R pri vložku 1R.`);
-  if (t.status === "LOSS") return V("v-loss", "✕", "Tiket ni zadel", "Izguba 1R. Ravni vložek pomeni, da en poraz ne spremeni načrta.");
-  if (t.status === "VOID") return V("v-no", "–", "Tiket je razveljavljen", "Tekme niso bile odigrane, vložek se vrne.");
-  const first = t.legs.map(g => g.kickoff).sort()[0];
-  if (t.play) return V("v-play", "✓", "Igraj ta tiket", `${t.legs.length} pari · skupna kvota <b class="mono">${fx(t.total_odds)}</b> · prva tekma ${esc(dayHm(first))}`,
-    `<ol class="steps"><li>Pritisni <b>Kopiraj tiket</b>.</li><li>Pri stavnici vnesi pare. Vsak mora imeti kvoto <b>vsaj</b> toliko, kot piše pri »Igraj samo pri kvoti vsaj«.</li><li>Vložek <b>1R</b> (tvoj znesek nastaviš v zavihku Račun). Če katera kvota ni dosežena, tiketa ne igraj.</li></ol>`);
-  return V("v-track", "👀", "Samo spremljanje", `Model je našel tiket, a stavnice ne ponujajo dovolj visokih kvot. Ne igraj ga – rezultat se zabeleži za statistiko. Če pri svoji stavnici najdeš kvote vsaj toliko kot »Igraj samo pri kvoti vsaj«, ga lahko igraš.`);
+      return t.date === localDate() && localDate(n) === localDate() ? `<p class="small muted" style="margin-top:8px">Model bo ob ${esc(hhmm(n))} pogledal še enkrat – morda se pojavi single.</p>` : ""; })());
+  if (!isSD(t)) {                                                     // stari tiket (pred v2.0.0)
+    if (t.status === "WIN") return V("v-win", "✓", "Tiket je zadel", `Dobiček ${sgn(t.profit_r)}R pri vložku 1R.`);
+    if (t.status === "LOSS") return V("v-loss", "✕", "Tiket ni zadel", "Izguba 1R.");
+    return V("v-no", "–", "Stari tiket", "Od 21. 12. 2026 DailyFold igra samo single.");
+  }
+  const legs = t.legs || [], pl = legs.filter(gPlay), tr = legs.length - pl.length;
+  const pd = pl.filter(g => g.leg_status === "WIN" || g.leg_status === "LOSS"), pw = pd.filter(g => g.leg_status === "WIN").length;
+  if (t.status !== "PENDING") {
+    if (!pl.length) return V("v-no", "👀", `Samo spremljanje · ${sgn(t.track_r || 0)}R`, `Ta dan ni bilo singla za igro – ${legs.length} ${plural(legs.length, "kvalificiran par je bil", "kvalificirana para sta bila", "kvalificirani pari so bili", "kvalificiranih parov je bilo")} samo spremljan${legs.length === 1 ? "" : "ih"} (kvote prenizke).`);
+    return V(t.profit_r >= 0 ? "v-win" : "v-loss", t.profit_r >= 0 ? "✓" : "✕", `Singli dneva · ${sgn(t.profit_r)}R`, `${pw} od ${pd.length} igranih singlov je zadelo. Vsak single je 1R, zato en poraz ne spremeni načrta.`);
+  }
+  const first = (pl.length ? pl : legs).map(g => g.kickoff).sort()[0];
+  if (pl.length) return V("v-play", "✓", `Igraj ${pl.length} ${plural(pl.length, "single", "singla", "single", "singlov")}`, `Vsak single posebej po <b>1R</b> · prva tekma ${esc(dayHm(first))}${tr ? ` · ${tr} samo za spremljanje` : ""}`,
+    `<ol class="steps"><li>Pritisni <b>Kopiraj single</b>.</li><li>Pri stavnici vsak par vnesi <b>posebej</b> (single, ne kombinacija). Kvota mora biti <b>vsaj</b> toliko, kot piše pri »Igraj samo pri kvoti vsaj« (nikoli pod ${fx(t.min_odds || 1.25)}).</li><li>Vložek <b>1R na single</b> (znesek nastaviš v zavihku Račun). Če kvota pri tvoji stavnici ni dosežena, tega singla ne igraj.</li></ol>`);
+  return V("v-track", "👀", "Samo spremljanje", `Model je našel ${legs.length} ${plural(legs.length, "kvalificiran par", "kvalificirana para", "kvalificirane pare", "kvalificiranih parov")}, a stavnice ne ponujajo dovolj visokih kvot. Ne igraj – rezultat se zabeleži za statistiko. Če pri svoji stavnici najdeš kvoto vsaj »Igraj samo pri kvoti vsaj«, single lahko igraš.`);
 }
 
-/* ================================================================== MOJI TIKETI (osebno, samo s prijavo z Google) */
+/* ================================================================== MOJI DNEVI S SINGLI (osebno, samo s prijavo z Google) */
 const LS_MY = "rt.my1";
 let MY = (() => { try { return Object.assign({ t: {} }, JSON.parse(localStorage.getItem(LS_MY)) || {}); } catch { return { t: {} }; } })();
 const saveMy = () => { try { localStorage.setItem(LS_MY, JSON.stringify(MY)); } catch {} };
@@ -269,7 +283,7 @@ const mine = id => MY.t?.[id] || null;
 function markTicket(t, kind) {
   if (window.RXCloud && !rxUser()) { openLoginSheet(); return; }
   if (mine(t.id)) return;
-  MY.t[t.id] = { kind, at: new Date().toISOString(), odds: t.total_odds, legs: t.legs.length, date: t.date };
+  MY.t[t.id] = { kind, at: new Date().toISOString(), legs: (t.legs || []).filter(gPlay).length || (t.legs || []).length, date: t.date, singles: isSD(t) };
   saveMy();
   toast(kind === "play" ? "Odigrano ✓" : "Spremljano ✓", "Zapisano v Račun in Statistiko.");
   renderAll();
@@ -278,43 +292,43 @@ function openLoginSheet() {
   let g = $("#loginSheet");
   if (!g) { g = document.createElement("div"); g.className = "sheet"; g.id = "loginSheet"; g.setAttribute("role", "dialog"); document.body.appendChild(g); }
   g.innerHTML = `<div class="in" style="max-width:460px"><h2 style="margin:0 0 8px">Prijava z Googlom</h2>
-    <p>Da se tiket, ki ga odigraš ali spremljaš, zapiše v tvoj Račun in Statistiko (na vseh napravah), se prijavi z Google računom RAXDEV.</p>
-    <p class="small muted">Brez prijave DailyFold še naprej sam beleži vse tikete in pare v skupni statistiki.</p>
+    <p>Da se singli, ki jih odigraš ali spremljaš, zapišejo v tvoj Račun in Statistiko (na vseh napravah), se prijavi z Google računom RAXDEV.</p>
+    <p class="small muted">Brez prijave DailyFold še naprej sam beleži vse single in pare v skupni statistiki.</p>
     <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn ghost sm" data-close>Ne zdaj</button><button class="btn sm" id="loginGo">Prijava z Googlom</button></div></div>`;
   g.hidden = false;
   $("#loginGo").onclick = () => { g.hidden = true; try { window.RXCloud?.signIn?.(); } catch {} };
 }
-/* rezultat mojega tiketa iz javne zgodovine */
+/* rezultat mojega dne (singli) iz javne zgodovine */
 function myRows() {
   const all = S().history.tickets.concat(S().today?.id ? [S().today] : []);
   const byId = new Map(all.map(t => [t.id, t]));
   return Object.entries(MY.t || {}).map(([id, m]) => {
     const t = byId.get(id), st = t?.status || "PENDING", o = m.odds || t?.total_odds || 0;
-    const R = st === "WIN" ? o - 1 : st === "LOSS" ? -1 : 0;
+    const R = st === "PENDING" ? 0 : isSD(t) ? (t.profit_r || 0) : st === "WIN" ? o - 1 : st === "LOSS" ? -1 : 0;
     return { id, m, t, st, o, R };
   }).sort((a, b) => (b.m.date || "").localeCompare(a.m.date || ""));
 }
-function myCard(title = "Tvoji tiketi") {
-  if (!rxUser()) return window.RXCloud ? `<div class="mynote small muted">Prijavi se z Googlom, da se tukaj prikažejo tudi tvoji odigrani in spremljani tiketi.</div>` : "";
+function myCard(title = "Tvoji singli") {
+  if (!rxUser()) return window.RXCloud ? `<div class="mynote small muted">Prijavi se z Googlom, da se tukaj prikažejo tudi tvoji odigrani in spremljani singli.</div>` : "";
   const rows = myRows(), done = rows.filter(r => r.st === "WIN" || r.st === "LOSS"), pl = done.filter(r => r.m.kind === "play");
   const R = pl.reduce((a, r) => a + r.R, 0), w = pl.filter(r => r.st === "WIN").length;
   return `<div class="card mycard"><div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:8px"><div><div class="lbl3" style="color:var(--acc)">${title}</div><div class="bigR mono ${cls(R)}" style="font-size:30px">${sgn(R)}R</div></div>
     <span class="mono small muted">${rows.filter(r => r.m.kind === "play").length} igranih · ${rows.filter(r => r.m.kind === "track").length} spremljanih · zadetost ${pl.length ? fx(w / pl.length * 100, 0) : "—"} %</span></div>
-    ${rows.length ? `<div class="mylist">${rows.slice(0, 10).map(r => `<div class="myr"><span><b class="mono">${esc(r.id)}</b> <span class="small muted">${esc(dShort(r.m.date || r.t?.date || localDate()))} · ${r.m.legs || r.t?.legs?.length || 0} pari @ ${fx(r.o)}</span></span>
+    ${rows.length ? `<div class="mylist">${rows.slice(0, 10).map(r => `<div class="myr"><span><b class="mono">${esc(r.id)}</b> <span class="small muted">${esc(dShort(r.m.date || r.t?.date || localDate()))} · ${r.m.singles || isSD(r.t) ? `${r.m.legs || 0} ${plural(r.m.legs || 0, "single", "singla", "singli", "singlov")} po 1R` : `tiket · ${r.m.legs || r.t?.legs?.length || 0} pari @ ${fx(r.o)}`}</span></span>
       <span class="myr-r"><span class="mono small muted">${r.m.kind === "play" ? "igrano" : "spremljano"}</span> ${statusChip(r.st)} <b class="mono ${r.st === "PENDING" ? "pend" : cls(r.R)}">${r.st === "PENDING" ? "…" : sgn(r.R) + "R"}</b></span></div>`).join("")}</div>`
-      : `<p class="small muted" style="margin:8px 0 0">Še nisi odigral ali spremljal nobenega tiketa. Ko na zavihku Danes klikneš »Odigral sem tiket« ali »Samo spremljaj«, se zapiše tukaj.</p>`}</div>`;
+      : `<p class="small muted" style="margin:8px 0 0">Še nisi odigral ali spremljal nobenega singla. Ko na zavihku Danes klikneš »Odigral sem single« ali »Samo spremljaj«, se zapiše tukaj.</p>`}</div>`;
 }
 
 /* ================================================================== RAZLAGE (miška ali dotik) */
 const TIP = {
-  odds: "Kvota, po kateri je par zabeležen: najvišja najdena kvota, če doseže zahtevano, sicer poštena kvota (1/p).",
+  odds: "Kvota, po kateri je single zabeležen: najvišja najdena kvota, če doseže zahtevano (in vsaj 1.25), sicer poštena kvota (1/p).",
   best: "Najvišja kvota, ki jo je model našel pri EU/UK stavnicah, in ime stavnice.",
-  req: "Najnižja kvota, pri kateri se par še splača igrati (poštena kvota modela). Nižja kvota = samo spremljanje.",
+  req: "Najnižja kvota, pri kateri se single še igra: poštena kvota modela, a nikoli pod 1.25. Nižja kvota = samo spremljanje.",
   prob: "Verjetnost izida po modelu: tržna verjetnost brez marže, popravljena s formo, goli in počitkom.",
   fair: "Poštena kvota = 1 / verjetnost modela. Pod njo stava dolgoročno izgublja.",
-  score: "Ocena 0–100: trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Na tiket gre par z oceno vsaj 70 (največ 3 pari z najvišjo oceno).",
-  stage: "Kaj se je s parom zgodilo pri sestavi tiketa: na tiketu, pod pragom ocene, veto (utrujenost ali niz porazov) …",
-  verdict: "Ali je par ustrezal pogojem za igro: na tiketu in kvota ≥ zahtevana.",
+  score: "Ocena 0–100: trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Single je vsak par z oceno vsaj 70 (brez veta).",
+  stage: "Kaj se je s parom zgodilo: kvalificiran single, pod pragom ocene, veto (utrujenost ali niz porazov) …",
+  verdict: "Ali je par ustrezal pogojem za igro: kvalificiran single in kvota ≥ zahtevana (najmanj 1.25).",
   result: "Končni rezultat tekme.",
 };
 const tipL = (label, key) => `<button type="button" class="tipl" data-tipl>${esc(label)}<span class="tp">${esc(TIP[key] || key)}</span></button>`;
@@ -363,14 +377,14 @@ function whyPlain(c, ms, t) {
       `It lost the most points on <b>${FNAME[weak][1]}</b> (${fx(bd[weak], 1)} of ${FMAX[weak]}): ${FWHY[weak][1]}.`);
   if (started(c) && (!c.leg_status || c.leg_status === "PENDING")) out.push(L("Tekma se je že začela, zato ni več za igro.", "The match has already started, so it can’t be played any more."));
   const st = c.stage || "SELECTED";
-  if (st === "SELECTED") out.push(L("Par je <b>na današnjem tiketu</b>, vendar je tiket samo za spremljanje: vsaj en par na tiketu pri stavnicah nima dovolj visoke kvote. Zato tiketa ne igraš, rezultat pa se zapiše za statistiko.",
-    "This pick is <b>on today’s ticket</b>, but the ticket is tracking only: at least one pick on it has no bookmaker offering high enough odds. So the ticket isn’t played – it is only recorded for stats."));
-  else if (st === "POOL") out.push(L(`Par je dosegel oceno <b>${sc}</b> in je <b>kvalificiran</b> (prag ${ms}). Tiket pa potrebuje vsaj 2 taka para, danes ${qN <= 1 ? "pa je bil to edini" : `jih je bilo le ${qN}`}. Zato danes ni tiketa (NO PLAY) – en sam par se ne igra.`,
-    `This pick scored <b>${sc}</b> and is <b>qualified</b> (threshold ${ms}). But a ticket needs at least 2 such picks and today ${qN <= 1 ? "this was the only one" : `there were only ${qN}`}. So there is no ticket today (NO PLAY) – a single pick isn’t played.`));
-  else if (st === "NOT_TOP") out.push(L(`Par je dosegel prag (ocena <b>${sc}</b>), a na tiket gredo največ 3 najboljši pari. Ta je bil po oceni za njimi.`, `This pick passed the threshold (score <b>${sc}</b>), but a ticket takes at most the 3 best picks and this one ranked below them.`));
-  else if (st === "DUP") out.push(L("Ta tekma je že na drugem odprtem tiketu, zato je ne dodamo še enkrat.", "This match is already on another open ticket, so it isn’t added again."));
-  else if (st === "BELOW_SCORE") out.push(L(`Ocena <b>${sc}</b> je pod pragom <b>${ms}</b> – manjka ${ms - sc} ${ms - sc === 1 ? "točka" : ms - sc === 2 ? "točki" : ms - sc <= 4 ? "točke" : "točk"}. Na tiket gredo samo pari, ki so po vseh štirih postavkah skupaj dovolj zanesljivi.`,
-    `Score <b>${sc}</b> is below the <b>${ms}</b> threshold – ${ms - sc} point${ms - sc === 1 ? "" : "s"} short. Only picks that are reliable enough across all four factors make the ticket.`), weakTxt);
+  if (st === "SELECTED") out.push(L(`Par je <b>kvalificiran single</b> (ocena <b>${sc}</b>, prag ${ms}), a najvišja kvota pri stavnicah ne doseže zahtevane (ali je pod ${fx(c.min_odds || 1.25)}). Zato ga ne igraš – rezultat se samo zapiše za statistiko.`,
+    `This pick is a <b>qualified single</b> (score <b>${sc}</b>, threshold ${ms}), but the best bookmaker odds don’t reach the required odds (or are below ${fx(c.min_odds || 1.25)}). So it isn’t played – it is only recorded for stats.`));
+  else if (st === "POOL") out.push(L(`(Stari sistem s tiketi.) Par je dosegel oceno <b>${sc}</b> in je bil <b>kvalificiran</b> (prag ${ms}), a tiket je potreboval vsaj 2 taka para. Od 21. 12. 2026 bi bil tak par single.`,
+    `(Old ticket system.) This pick scored <b>${sc}</b> and was <b>qualified</b> (threshold ${ms}), but a ticket needed at least 2 such picks. Since 21 Dec 2026 it would be a single.`));
+  else if (st === "NOT_TOP") out.push(L(`(Stari sistem s tiketi.) Par je dosegel prag (ocena <b>${sc}</b>), a na tiket so šli največ 3 najboljši pari.`, `(Old ticket system.) This pick passed the threshold (score <b>${sc}</b>), but a ticket took at most the 3 best picks.`));
+  else if (st === "DUP") out.push(L("Ta tekma je že med odprtimi singli prejšnjega pregleda, zato je ne dodamo še enkrat.", "This match is already among the open singles from an earlier scan, so it isn’t added again."));
+  else if (st === "BELOW_SCORE") out.push(L(`Ocena <b>${sc}</b> je pod pragom <b>${ms}</b> – manjka ${ms - sc} ${ms - sc === 1 ? "točka" : ms - sc === 2 ? "točki" : ms - sc <= 4 ? "točke" : "točk"}. Single so samo pari, ki so po vseh štirih postavkah skupaj dovolj zanesljivi.`,
+    `Score <b>${sc}</b> is below the <b>${ms}</b> threshold – ${ms - sc} point${ms - sc === 1 ? "" : "s"} short. Only picks that are reliable enough across all four factors become singles.`), weakTxt);
   else if (st === "VETO") out.push(L(`<b>Veto</b>: ${esc((c.reason || "").replace(/^VETO:\s*/, ""))}. Veto pomeni, da model para ne igra ne glede na oceno, ker je to pogost znak presenečenja.`,
     `<b>Veto</b>: ${esc(enText((c.reason || "").replace(/^VETO:\s*/, "")))}. A veto means the model skips the pick whatever its score, because this is a common sign of an upset.`), weakTxt);
   else if (st === "NOT_SCORED") out.push(L("Par je prestal prvo sito (kvota in verjetnost), a ni bil med 12 najbolj verjetnimi po trgu, zato zanj ocena sploh ni bila izračunana. Model podrobno oceni samo najmočnejše kandidate.",
@@ -389,10 +403,10 @@ function candDetail(c, cat, minScore, dayT) {
   const bars = Object.keys(FMAX).map(k => bd[k] == null ? `<div class="na">${names[k]} –<i></i></div>` : `<div>${names[k]} <b>${fx(bd[k], 1)}</b><i><s style="width:${Math.min(100, bd[k] / FMAX[k] * 100)}%"></s></i></div>`).join("");
   const ok = (c.odds_mode ?? c.mode) === "PLAY", p = c.true_prob ? Math.round(c.true_prob * 100) : null;
   const tip = cat === "play"
-    ? `<b>${esc(pickPlain(c.pick_code, c.home_team, c.away_team))} [${esc(c.pick_code)}] @ ${fx(c.best_odds ?? c.odds)}</b>${c.best_book ? ` · ${esc(c.best_book)}` : ""}<br>${dayT && dayT.date !== localDate() ? `Ta par je bil na tiketu za igro (kvota dosežena, ocena ${esc(c.score ?? "—")}).${c.leg_status && c.leg_status !== "PENDING" ? ` Izid: <b>${esc(LEG_TXT[c.leg_status] || c.leg_status)}${c.final_score ? " " + esc(c.final_score) : ""}</b>.` : ""}` : `Ta par je na današnjem tiketu. Igraj ga samo pri kvoti <b class="mono">≥ ${fx(minOdds(c))}</b>. Vložek tiketa je 1R.`}`
+    ? `<b>${esc(pickPlain(c.pick_code, c.home_team, c.away_team))} [${esc(c.pick_code)}] @ ${fx(c.best_odds ?? c.odds)}</b>${c.best_book ? ` · ${esc(c.best_book)}` : ""}<br>${dayT && dayT.date !== localDate() ? `Ta par je bil single za igro (kvota dosežena, ocena ${esc(c.score ?? "—")}, vložek 1R).${c.leg_status && c.leg_status !== "PENDING" ? ` Izid: <b>${esc(LEG_TXT[c.leg_status] || c.leg_status)}${c.final_score ? " " + esc(c.final_score) : ""}</b>.` : ""}` : `Današnji single za igro. Igraj ga posebej (ne v kombinaciji) samo pri kvoti <b class="mono">≥ ${fx(minOdds(c))}</b>. Vložek 1R.`}`
     : whyPlain(c, minScore, dayT || S().today);
   return `<div class="cr-body">
-    <div class="cr-tip ${cat}"><div class="cr-tip-h">${cat === "play" ? "Nasvet: igraj na tiketu" : cat === "q" ? "Zakaj ne igraš, čeprav je kvalificiran?" : "Zakaj je izpadel?"}</div><div class="cr-why">${tip}</div>${cat !== "play" && c.reason ? `<div class="small muted" style="margin-top:6px">Tehnično: ${esc(c.reason)}</div>` : ""}</div>
+    <div class="cr-tip ${cat}"><div class="cr-tip-h">${cat === "play" ? "Nasvet: igraj kot single (1R)" : cat === "q" ? "Zakaj ne igraš, čeprav je kvalificiran?" : "Zakaj je izpadel?"}</div><div class="cr-why">${tip}</div>${cat !== "play" && c.reason ? `<div class="small muted" style="margin-top:6px">Tehnično: ${esc(c.reason)}</div>` : ""}</div>
     <div class="teams">${team(c.home_team, c.pick_code === "1" || c.pick_code === "1X")}<span class="vs">VS</span>${team(c.away_team, c.pick_code === "2" || c.pick_code === "X2")}</div>
     <div class="gm">
       ${gm(tipL("Verjetnost modela", "prob"), p != null ? p + " %" : "—", p != null && p >= 70 ? "pos" : "")}
@@ -415,32 +429,33 @@ function candRow(c, cat, minScore, dayT) {
     <span class="cr-ch">⌄</span></summary>${candDetail(c, cat, minScore, dayT)}</details>`;
 }
 function candSections(t) {
-  const ms = t?.min_score || 70, m = t?.id ? mine(t.id) : null;
-  const ticketLive = t && t.status === "PENDING" && t.legs?.length;
-  const playLegs = ticketLive && t.play && !m ? t.legs : [];
+  const ms = t?.min_score || MS(), m = t?.id ? mine(t.id) : null;
+  const live = t && t.status === "PENDING" && isSD(t) && t.legs?.length;
+  const playLegs = live ? t.legs.filter(gPlay) : [];
   const legKeys = new Set((t?.legs || []).map(g => g.event_id + "|" + g.pick_code));
   const track = [
-    ...(ticketLive && !t.play && !m ? t.legs : []),
+    ...(live ? t.legs.filter(g => !gPlay(g)) : []),
     ...todayCands(t).filter(c => !legKeys.has(c.event_id + "|" + c.pick_code)),
   ];
   const byScore = (a, b) => Number(started(a)) - Number(started(b)) || (b.score ?? -1) - (a.score ?? -1) || (a.kickoff || "").localeCompare(b.kickoff || "");
   const G = { q: [], near: [], out: [] };
   track.forEach(c => G[grpOf(c, ms)].push(c));
-  Object.values(G).forEach(l => l.sort(byScore));
+  Object.values(G).forEach(l => l.sort(byScore)); playLegs.sort(byScore);
   const sec = (cat, list, h, p) => `<section class="csec" id="sec-${cat}"><h3 class="csec-h ${cat}"><i></i>${h} (${list.length})</h3><p class="small muted csec-p">${p}</p>
-    ${list.length ? list.map(c => candRow(c, cat, ms)).join("") : `<div class="cr-empty small muted">${cat === "play" ? (m ? `Današnji tiket si že ${m.kind === "play" ? "odigral" : "spremljal"} ✓ – najdeš ga v Računu in Statistiki.` : "Danes ni parov za igro.") : "Ni drugih kandidatov."}</div>`}</section>`;
+    ${m && cat === "play" ? `<div class="cr-empty small muted">Današnje single si že ${m.kind === "play" ? "odigral" : "spremljal"} ✓ – najdeš jih v Računu in Statistiki.</div>` : ""}
+    ${list.length ? list.map(c => candRow(c, cat, ms)).join("") : `<div class="cr-empty small muted">${cat === "play" ? "Danes ni singlov za igro." : "Ni drugih kandidatov."}</div>`}</section>`;
   const sub = (cat, list, h, p) => list.length ? `<div class="csub ${cat}"><h4 class="csub-h"><i></i>${h} · ${list.length}</h4><p class="small muted csec-p">${p}</p>${list.map(c => candRow(c, cat, ms)).join("")}</div>` : "";
-  return sec("play", playLegs, "Kvalificirano za igro", "Pari na današnjem tiketu z dovolj visoko kvoto. Klikni par za nasvet in analizo.")
+  return sec("play", playLegs, "Singli za igro", `Kvalificirani pari (Score ${ms}+) z dovolj visoko kvoto (vsaj zahtevana in vsaj ${fx(t?.min_odds || 1.25)}). Vsak posebej po 1R. Klikni par za nasvet in analizo.`)
     + `<section class="csec" id="sec-track"><h3 class="csec-h track"><i></i>Samo za spremljanje (${track.length})</h3><p class="small muted csec-p">Ne igraj – ti pari se samo beležijo za statistiko. Klikni par in izveš, zakaj ni za igro.</p>
-    ${track.length ? sub("q", G.q, "Kvalificirani za tiket", `Ocena ${ms} ali več – a danes niso za igro.`)
+    ${track.length ? sub("q", G.q, "Kvalificirani – kvota prenizka", `Ocena ${ms} ali več, a najvišja kvota ne doseže zahtevane ali je pod ${fx(t?.min_odds || 1.25)}.`)
       + sub("near", G.near, "Blizu praga", `Ocena ${Math.min(70, ms - 1)}–${ms - 1}: zgrešili so za nekaj točk.`)
       + sub("out", G.out, "Izločeni", "Prenizka ocena, veto ali brez izračunane ocene.") : `<div class="cr-empty small muted">Ni drugih kandidatov.</div>`}</section>`;
 }
 
 /* ================================================================== ZAVIHEK: DANES */
 /* ================================================================== SINGLI KVALIFICIRANIH (Score ≥ prag)
-   Neodvisno od tiketa: vsak kvalificiran par je single po 1R. Kvota dosežena (odds_mode PLAY) = »za single«,
-   sicer »kvota prenizka – samo spremljaj«. Obračun po najvišji najdeni kvoti (c.odds), ista sled kot pri parih. */
+   Od v2.0.0 edini način igre: vsak kvalificiran par je single po 1R. Kvota dosežena (odds_mode PLAY) = »za igro«,
+   sicer »kvota prenizka – samo spremljaj«. Obračun po najvišji najdeni kvoti (c.odds). */
 const MS = () => S().today?.min_score || 70;
 const isQual = c => c.stage !== "VETO" && c.score != null && c.score >= MS() && grpOf(c, MS()) === "q";
 const sOk = c => (c.odds_mode ?? c.mode) === "PLAY";
@@ -465,56 +480,44 @@ function singleRow(c) {
     <small>${esc(c.league)} · ${esc(dayHm(c.kickoff))} · ${esc(c.pick_code)} = ${esc(pickPlain(c.pick_code, c.home_team, c.away_team))}</small>
     <span class="pills">${st}${scPill(c.score)}${fs}</span></span><span class="sgl-r">${right}</span></button>`;
 }
-function singlesToday(t) {
-  const qs = todayCands(t).filter(isQual).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-  const all = allPicks().filter(isQual), tot = sStats(all), okT = sStats(all.filter(sOk));
-  const nOk = qs.filter(sOk).length;
-  return `<div class="card sgday" id="sec-singles"><div class="sgd-h"><div><div class="lbl3">${LL("Single dneva", "Singles of the day")} · Score ${MS()}+</div>
-      <h3>${qs.length ? (nOk ? LL(`${nOk} ${plural(nOk, "single", "singla", "singli", "singlov")} za igro`, `${nOk} single${nOk === 1 ? "" : "s"} to play`) : LL("Kvalificirani, a kvote prenizke", "Qualified, but odds too low")) : LL("Danes ni kvalificiranih singlov", "No qualified singles today")}</h3>
-      <p class="small muted">${LL("Neodvisno od tiketa: vsak par z oceno " + MS() + "+ beležimo kot single po 1R – tako vidimo, ali se singli dolgoročno splačajo.", "Independent of the ticket: every pick scoring " + MS() + "+ is logged as a 1R single – so we see whether singles pay off long-term.")}</p></div>
-      <button class="sgd-sum" data-gotab="stat" title="${LL("Odpri statistiko singlov", "Open singles stats")}"><b class="mono ${cls(okT.R)}">${okT.n ? sgn(okT.R) + "R" : "—"}</b><span>${LL("singli za igro", "playable singles")} · ${okT.n ? `${okT.w}/${okT.l} · ${fx(okT.hit, 0)} %` : LL("še brez obračuna", "none settled yet")}</span></button></div>
-    ${qs.length ? `<div class="sgl-l">${qs.map(singleRow).join("")}</div>` : ""}
-    <p class="small muted" style="margin:10px 0 0">${LL(`Skupaj vsi kvalificirani: ${tot.n} obračunanih, ${tot.n ? fx(tot.hit, 0) + " % zadetih" : "—"} · potrebno ${tot.need ? fx(tot.need, 0) + " %" : "—"}.`, `All qualified: ${tot.n} settled, ${tot.n ? fx(tot.hit, 0) + "% won" : "—"} · needed ${tot.need ? fx(tot.need, 0) + "%" : "—"}.`)}</p></div>`;
-}
 function renderToday() {
   const el = $("#tab-today"), s = S(), t = s.today;
   let html = updBanner();
   if (!t || t.status === "EMPTY" || !t.id) {
-    el.innerHTML = html + `<div class="card verdict v-wait"><div class="vi">⏳</div><div class="vt"><small>Današnji tiket</small><h2>Še ni tiketa</h2><p>Prvi pregled tekem bo ${esc(nextScanTxt())}. Takrat se tukaj pojavi tiket ali »Danes ne igraj«.</p></div></div>`;
+    el.innerHTML = html + `<div class="card verdict v-wait"><div class="vi">⏳</div><div class="vt"><small>Današnji singli</small><h2>Še ni singlov</h2><p>Prvi pregled tekem bo ${esc(nextScanTxt())}. Takrat se tukaj pojavijo singli dneva ali »Danes ne igraj«.</p></div></div>`;
     return;
   }
   const stale = t.date !== localDate();
   html += verdict(t, stale);
-  if (!stale) html += singlesToday(t);
-  if (stale) html += `<h3 class="sec">Zadnji tiket · ${esc(dLong(t.date))}</h3>${t.status !== "PENDING" ? verdict(t, false).replace("Kaj naredim danes?", "Rezultat").replace("Danes ne igraj", "Ta dan ni bilo tiketa") : ""}`;
-  if (t.status === "NO_PLAY") { el.innerHTML = html + (stale ? "" : candSections(t)) + details(t); return; }
-  const my = mine(t.id), canMark = !stale && t.status === "PENDING" && !my;
-  const win = t.total_odds - 1;
+  if (stale) html += `<h3 class="sec">Zadnji singli · ${esc(dLong(t.date))}</h3>`;
+  if (t.status === "NO_PLAY" || !isSD(t)) { el.innerHTML = html + (stale ? "" : candSections(t)) + details(t); return; }
+  const legs = t.legs || [], pl = legs.filter(gPlay), my = mine(t.id), canMark = !stale && t.status === "PENDING" && !my;
+  const avgP = legs.length ? Math.round(avgA(legs.map(g => g.true_prob || 0)) * 100) : 0;
+  const pot = pl.reduce((a, g) => a + (g.odds - 1), 0), done = t.status !== "PENDING";
   html += `<div class="dgrid"><div class="dcol dcol-a"><div class="card act tkt">
-    <div class="top2"><span class="tid">${esc(t.id)}</span>${t.play != null ? `<span class="chip ${t.play ? "ok" : "pend"}">${t.play ? "IGRA" : "SPREMLJANJE"}</span>` : ""}${statusChip(t.status)}</div>
+    <div class="top2"><span class="tid">${esc(t.id)}</span><span class="chip ${pl.length ? "ok" : "pend"}">${pl.length ? "IGRA" : "SPREMLJANJE"}</span>${statusChip(t.status)}</div>
     <div class="hero2">
-      <div><span class="bigN num" id="bigOdds">${fx(t.total_odds)}</span><div class="sub2">Skupna kvota · ${t.legs.length} pari · <span class="stake">vložek 1R</span></div></div>
-      <div class="ring" style="--p:${Math.round(t.combined_prob_pct)}"><div><b>${fx(t.combined_prob_pct, 1)}%</b><span>verjetnost</span></div></div>
+      <div><span class="bigN num" id="bigOdds">${pl.length}</span><div class="sub2">${plural(pl.length, "single", "singla", "singli", "singlov")} za igro · ${legs.length - pl.length} spremljanje · <span class="stake">1R na single</span></div></div>
+      <div class="ring" style="--p:${avgP}"><div><b>${avgP}%</b><span>Ø verjetnost</span></div></div>
     </div>
     <div class="grid3">
       <div class="kpi"><b>${esc(t.avg_score)}</b><span>Ø ocena /100</span></div>
-      <div class="kpi"><b>${t.legs.length}</b><span>Pari</span></div>
-      <div class="kpi"><b class="pos">+${fx(win)}R</b><span>Možen dobiček</span></div>
+      <div class="kpi"><b>${pl.length}R</b><span>Skupni vložek</span></div>
+      ${done ? `<div class="kpi"><b class="${cls(t.profit_r)}">${sgn(t.profit_r)}R</b><span>Rezultat dneva</span></div>` : `<div class="kpi"><b class="pos">+${fx(pot)}R</b><span>Če vsi zadenejo</span></div>`}
     </div>
-    <button class="btn lg" id="copyBtn"><span id="copyIc" style="display:inline-flex">${ICON.copy}</span><span id="copyTx">Kopiraj tiket</span></button>
-    ${my ? `<div class="mydone ${my.kind}">✓ ${my.kind === "play" ? "Tiket odigran" : "Tiket spremljan"} – zapisan v Račun in Statistiko</div>`
-      : canMark ? `<div class="markbtns">${t.play ? `<button class="btn obs" data-mark="play">✓ Odigral sem tiket</button>` : ""}<button class="btn ghost" data-mark="track">👁 Samo spremljaj</button></div>` : ""}
+    ${pl.length ? `<button class="btn lg" id="copyBtn"><span id="copyIc" style="display:inline-flex">${ICON.copy}</span><span id="copyTx">Kopiraj single</span></button>` : ""}
+    ${my ? `<div class="mydone ${my.kind}">✓ ${my.kind === "play" ? "Singli odigrani" : "Singli spremljani"} – zapisano v Račun in Statistiko</div>`
+      : canMark ? `<div class="markbtns">${pl.length ? `<button class="btn obs" data-mark="play">✓ Odigral sem single</button>` : ""}<button class="btn ghost" data-mark="track">👁 Samo spremljaj</button></div>` : ""}
   </div>
-  <p class="muted small" style="margin-top:14px">Objavljeno ${esc(new Date(t.generated_at).toLocaleString(LOC, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}. Objavljen tiket se ne spreminja – tako je test pošten.</p></div>
-  <div class="dcol dcol-b">${stale ? `<h3 class="sec">Pari na tiketu</h3><div class="picks">${t.legs.map((g, i) => legCard(g, i)).join("")}</div>` : candSections(t)}</div></div>${details(t)}`;
+  <p class="muted small" style="margin-top:14px">Objavljeno ${esc(new Date(t.generated_at).toLocaleString(LOC, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}. Objavljeni singli se ne spreminjajo – tako je test pošten.</p></div>
+  <div class="dcol dcol-b">${stale ? `<h3 class="sec">Singli dneva</h3><div class="picks">${legs.slice().sort((a, b) => Number(gPlay(b)) - Number(gPlay(a))).map((g, i) => legCard(g, i)).join("")}</div>` : candSections(t)}</div></div>${details(t)}`;
   el.innerHTML = html;
   $$("[data-mark]", el).forEach(b => b.onclick = () => markTicket(t, b.dataset.mark));
-  $("#copyBtn").onclick = async () => {
-    const txt = [`DailyFold ${t.id}`, ...t.legs.map(g => `${g.home_team} – ${g.away_team} (${dayHm(g.kickoff)}): ${pickPlain(g.pick_code, g.home_team, g.away_team)} [${g.pick_code}] · kvota vsaj ${fx(minOdds(g))}`),
-      `Skupna kvota: ${fx(t.total_odds)} · vložek 1R`].join("\n");
-    const b = $("#copyBtn");
-    try { await navigator.clipboard.writeText(txt); $("#copyTx").textContent = "Kopirano ✓"; b.classList.add("ok"); setTimeout(() => { $("#copyTx").textContent = "Kopiraj tiket"; b.classList.remove("ok"); }, 1700); }
-    catch { toast("Kopiranje v tem oknu ni dovoljeno", "Tiket lahko prepišeš ročno."); }
+  const cb = $("#copyBtn");
+  if (cb) cb.onclick = async () => {
+    const txt = [`DailyFold ${t.id} · single po 1R`, ...pl.map(g => `${g.home_team} – ${g.away_team} (${dayHm(g.kickoff)}): ${pickPlain(g.pick_code, g.home_team, g.away_team)} [${g.pick_code}] · kvota vsaj ${fx(minOdds(g))} · 1R`)].join("\n");
+    try { await navigator.clipboard.writeText(txt); $("#copyTx").textContent = "Kopirano ✓"; cb.classList.add("ok"); setTimeout(() => { $("#copyTx").textContent = "Kopiraj single"; cb.classList.remove("ok"); }, 1700); }
+    catch { toast("Kopiranje v tem oknu ni dovoljeno", "Single lahko prepišeš ročno."); }
   };
 }
 
@@ -525,12 +528,12 @@ const MODES = [["play", "Igrani", "Played"], ["track", "Spremljani", "Tracked"],
 const modeOf = () => (["play", "track", "all"].includes(UI.sk) ? UI.sk : "all");
 const LL = (sl, en) => (LANG === "en" ? en : sl);
 function modeSeg() {
-  const m = modeOf(), s = S(), real = s.history.tickets.filter(t => t.status !== "NO_PLAY");
-  const n = { play: real.filter(t => t.play).length, track: real.filter(t => !t.play).length, all: s.history.tickets.length };
-  const hint = { play: LL("Samo tiketi z oznako IGRA (kvote dovolj visoke) in pari na njih.", "Only PLAY tickets (odds high enough) and their picks."),
-    track: LL("Tiketi za spremljanje in vsi pari, ki niso bili za igro.", "Tracking tickets and every pick that wasn’t played."),
-    all: LL("Vse skupaj: igrani, spremljani in dnevi brez tiketa.", "Everything: played, tracked and days without a ticket.") }[m];
-  return `<div class="mseg" role="tablist">${MODES.map(([k, sl, en]) => `<button role="tab" class="${k === m ? "on " + k : ""}" data-mode="${k}"><b>${LL(sl, en)}</b><span>${n[k]} ${LL("tiketov", "tickets")}</span></button>`).join("")}</div><p class="small muted mseg-p">${hint}</p>`;
+  const m = modeOf(), s = S(), L = dayLegs(s.history.tickets);
+  const n = { play: L.filter(gPlay).length, track: L.filter(g => !gPlay(g)).length, all: L.length };
+  const hint = { play: LL("Samo singli za igro (kvota dosežena, 1R vsak).", "Only played singles (odds reached, 1R each)."),
+    track: LL("Kvalificirani singli s prenizko kvoto in vsi pari, ki niso bili za igro.", "Qualified singles with odds too low and every pick that wasn’t played."),
+    all: LL("Vse skupaj: igrani in spremljani singli ter dnevi brez singlov.", "Everything: played and tracked singles and days without singles.") }[m];
+  return `<div class="mseg" role="tablist">${MODES.map(([k, sl, en]) => `<button role="tab" class="${k === m ? "on " + k : ""}" data-mode="${k}"><b>${LL(sl, en)}</b><span>${n[k]} ${LL("singlov", "singles")}</span></button>`).join("")}</div><p class="small muted mseg-p">${hint}</p>`;
 }
 function bindMode(el) { $$("[data-mode]", el).forEach(b => b.onclick = () => { UI.sk = b.dataset.mode; UI.lim = 30; saveUI(); renderHist(); renderStat(); }); }
 
@@ -549,26 +552,29 @@ function calendar(mode) {
   const first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate(), lead = (first.getDay() + 6) % 7, td = localDate();
   const wd = LANG === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Po", "To", "Sr", "Če", "Pe", "So", "Ne"];
   let cells = "", tw = 0, tl = 0, tR = 0, pw = 0, pl = 0, np = 0;
+  const dayL = t => isSD(t) ? (t.legs || []).filter(g => inSk(g, mode)) : [];
   for (let i = 0; i < lead; i++) cells += `<div class="cd cd-x"></div>`;
   for (let dn = 1; dn <= days; dn++) {
-    const d = `${Y}-${String(M).padStart(2, "0")}-${String(dn).padStart(2, "0")}`, x = dayInfo(d, mode), t = x.rel;
-    const st = t ? t.status : x.t ? "OTHER" : x.picks.length ? "PICKS" : "NONE";
-    if (t?.status === "WIN") { tw++; tR += t.profit_r; } else if (t?.status === "LOSS") { tl++; tR += t.profit_r; } else if (t?.status === "NO_PLAY") np++;
+    const d = `${Y}-${String(M).padStart(2, "0")}-${String(dn).padStart(2, "0")}`, x = dayInfo(d, mode), T = x.t, L = dayL(T);
+    const sd = L.filter(g => g.leg_status === "WIN" || g.leg_status === "LOSS"), R = sd.reduce((a, g) => a + legR(g), 0), op = L.filter(g => g.leg_status === "PENDING").length;
+    const st = !T ? (x.picks.length ? "PICKS" : "NONE") : T.status === "NO_PLAY" ? "NO_PLAY" : !L.length ? "OTHER" : op ? "PENDING" : R > 0 ? "WIN" : R < 0 ? "LOSS" : "VOID";
+    const t = st === "OTHER" || st === "PICKS" || st === "NONE" ? null : T;
+    tw += sd.filter(g => g.leg_status === "WIN").length; tl += sd.filter(g => g.leg_status === "LOSS").length; tR += R; if (st === "NO_PLAY") np++;
     pw += x.w; pl += x.l;
-    const big = !t ? (x.t && mode !== "all" ? `<em>${x.t.status === "NO_PLAY" ? "NP" : x.t.play ? LL("igra", "play") : LL("spr.", "trk.")}</em>` : "")
-      : t.status === "NO_PLAY" ? `<em>NP</em>` : t.status === "PENDING" ? `<em class="pend">${fx(t.total_odds)}</em>` : t.status === "VOID" ? `<em>void</em>` : `<em class="${cls(t.profit_r)}">${sgn(t.profit_r)}</em>`;
+    const big = st === "NO_PLAY" ? `<em>NP</em>` : st === "PENDING" ? `<em class="pend">${L.length}×</em>` : st === "VOID" ? `<em>void</em>` : t ? `<em class="${cls(R)}">${sgn(R)}</em>`
+      : T && !isSD(T) && T.status !== "NO_PLAY" ? `<em>${LL("tiket", "ticket")}</em>` : "";
     const n = x.w + x.l, bar = n ? `<i class="cbar"><s style="width:${x.w / n * 100}%"></s></i>` : "";
     const clickable = x.t || x.picks.length;
-    cells += `<${clickable ? "button" : "div"} class="cd s-${st}${d === td ? " today" : ""}${t && t.status !== "NO_PLAY" && mode === "all" ? (t.play ? " k-play" : " k-trk") : ""}"${clickable ? ` data-day="${d}" aria-label="${esc(dLong(d))}"` : ""}>
+    cells += `<${clickable ? "button" : "div"} class="cd s-${st}${d === td ? " today" : ""}${t && st !== "NO_PLAY" && mode === "all" ? (L.some(gPlay) ? " k-play" : " k-trk") : ""}"${clickable ? ` data-day="${d}" aria-label="${esc(dLong(d))}"` : ""}>
       <span class="cdn">${dn}</span>${big}${n ? `<span class="cpk">${x.w}/${n}</span>` : x.open ? `<span class="cpk">${x.open}…</span>` : ""}${bar}</${clickable ? "button" : "div"}>`;
   }
   const mName = first.toLocaleDateString(LOC, { month: "long", year: "numeric" });
   const prev = new Date(Y, M - 2, 1), next = new Date(Y, M, 1), canNext = localDate(next).slice(0, 7) <= td.slice(0, 7);
   return `<div class="card calc"><div class="cal-h"><button class="ib cnav" data-cm="${localDate(prev).slice(0, 7)}" aria-label="${LL("Prejšnji mesec", "Previous month")}">‹</button>
-      <div><b class="cal-m">${esc(mName)}</b><div class="small muted mono">${LL("tiketi", "tickets")} ${tw}W · ${tl}L · <b class="${cls(tR)}">${sgn(tR)}R</b> · ${LL("pari", "picks")} ${pw}/${pw + pl}${np && mode === "all" ? ` · ${np} NO PLAY` : ""}</div></div>
+      <div><b class="cal-m">${esc(mName)}</b><div class="small muted mono">${LL("singli", "singles")} ${tw}W · ${tl}L · <b class="${cls(tR)}">${sgn(tR)}R</b> · ${LL("vsi pari", "all picks")} ${pw}/${pw + pl}${np && mode === "all" ? ` · ${np} NO PLAY` : ""}</div></div>
       <button class="ib cnav" data-cm="${localDate(next).slice(0, 7)}" ${canNext ? "" : "disabled"} aria-label="${LL("Naslednji mesec", "Next month")}">›</button></div>
     <div class="cgrid">${wd.map(w => `<div class="cwd">${w}</div>`).join("")}${cells}</div>
-    <div class="clegend"><span><i class="lg-w"></i>${LL("zadet", "won")}</span><span><i class="lg-l"></i>${LL("nezadet", "lost")}</span><span><i class="lg-p"></i>${LL("odprt", "open")}</span><span><i class="lg-n"></i>${LL("brez tiketa", "no ticket")}</span><span class="mono">3/5 = ${LL("zadeti pari", "picks won")}</span></div>
+    <div class="clegend"><span><i class="lg-w"></i>${LL("zadet", "won")}</span><span><i class="lg-l"></i>${LL("nezadet", "lost")}</span><span><i class="lg-p"></i>${LL("odprt", "open")}</span><span><i class="lg-n"></i>${LL("brez singlov", "no singles")}</span><span class="mono">+0.6 = R ${LL("singlov dneva", "of the day’s singles")} · 3/5 = ${LL("zadeti pari", "picks won")}</span></div>
     <p class="small muted" style="margin:8px 0 0">${LL("Klikni dan za razlago: kaj je model izbral, zakaj in kako se je izšlo.", "Tap a day for the story: what the model picked, why, and how it went.")}</p></div>`;
 }
 function bindCal(el) {
@@ -585,14 +591,27 @@ function openDay(d) {
 }
 const plural = (n, a, b, c, d) => (n === 1 ? a : n === 2 ? b : n <= 4 ? c : d);
 function dayStory(d) {
-  const t = dayTicket(d), picks = dayPicks(d), ms = t?.min_score || 70, en = LANG === "en";
+  const t = dayTicket(d), picks = dayPicks(d), ms = t?.min_score || MS(), en = LANG === "en";
   const head = `<div class="nw-top"><div><small class="muted">${LL("Razlaga dneva", "Day explained")}</small><h2 style="margin:2px 0 0">${esc(dLong(d))}</h2></div><button class="btn ghost sm" data-close>${LL("Zapri", "Close")}</button></div>`;
   if (!t && !picks.length) return head + `<p>${LL("Za ta dan ni podatkov – pregled tekem se ni izvedel.", "No data for this day – the match check didn’t run.")}</p>`;
   const P = [];
-  /* 1) kaj se je zgodilo s tiketom */
+  /* 1) kaj se je zgodilo s singli (ali s starim tiketom) */
   let ic = "–", cl = "v-no", h = "";
-  if (!t) h = LL("Ni zapisa o tiketu", "No ticket record");
-  else if (t.status === "NO_PLAY") { h = LL("Ni bilo tiketa (NO PLAY)", "No ticket (NO PLAY)"); ic = "⛔"; P.push(en ? enText(noPlayPlain(t)) : noPlayPlain(t)); }
+  if (!t) h = LL("Ni zapisa o dnevu", "No record for this day");
+  else if (t.status === "NO_PLAY") { h = LL("Ni bilo singlov (NO PLAY)", "No singles (NO PLAY)"); ic = "⛔"; P.push(en ? enText(noPlayPlain(t)) : noPlayPlain(t)); }
+  else if (isSD(t)) {
+    const L = t.legs || [], pl = L.filter(gPlay), tr = L.filter(g => !gPlay(g));
+    const pd = pl.filter(g => g.leg_status === "WIN" || g.leg_status === "LOSS"), pw = pd.filter(g => g.leg_status === "WIN").length;
+    if (t.status === "PENDING") { ic = "⏳"; cl = "v-wait"; h = LL("Singli čakajo na rezultate", "Singles waiting for results"); }
+    else if (pl.length) { ic = t.profit_r >= 0 ? "✓" : "✕"; cl = t.profit_r >= 0 ? "v-win" : "v-loss"; h = LL(`Singli za igro · ${sgn(t.profit_r)}R`, `Played singles · ${sgn(t.profit_r)}R`); }
+    else h = LL(`Samo spremljanje · ${sgn(t.track_r || 0)}R`, `Tracking only · ${sgn(t.track_r || 0)}R`);
+    P.push(LL(`Model je ta dan kvalificiral <b>${L.length}</b> ${plural(L.length, "single", "singla", "single", "singlov")} (ocena ${ms}+): <b>${pl.length}</b> za igro (kvota dosežena, 1R vsak) in ${tr.length} samo za spremljanje (kvota prenizka).`,
+      `The model qualified <b>${L.length}</b> single${L.length === 1 ? "" : "s"} that day (score ${ms}+): <b>${pl.length}</b> to play (odds reached, 1R each) and ${tr.length} tracking only (odds too low).`));
+    if (pd.length) P.push(LL(`Igrani singli: ${pw} zadetih, ${pd.length - pw} nezadetih → <b class="${cls(t.profit_r)}">${sgn(t.profit_r)}R</b>.`, `Played singles: ${pw} won, ${pd.length - pw} lost → <b class="${cls(t.profit_r)}">${sgn(t.profit_r)}R</b>.`));
+    const lost = pl.filter(g => g.leg_status === "LOSS");
+    if (lost.length) P.push(LL(`Ni zadel: ${lost.map(g => `<b>${esc(g.home_team)} – ${esc(g.away_team)}</b> (${esc(pickPlain(g.pick_code, g.home_team, g.away_team))}, rezultat ${esc(g.final_score || "—")}, model je dal ${Math.round(g.true_prob * 100)} %)`).join(", ")}. Tudi par s 75 % verjetnostjo izgubi vsako četrto tekmo – zato ravni vložek 1R.`,
+      `Lost: ${lost.map(g => `<b>${esc(g.home_team)} – ${esc(g.away_team)}</b> (${esc(enText(pickPlain(g.pick_code, g.home_team, g.away_team)))}, result ${esc(g.final_score || "—")}, model gave ${Math.round(g.true_prob * 100)}%)`).join(", ")}. Even a 75% pick loses one match in four – hence the flat 1R stake.`));
+  }
   else {
     const kind = t.play ? LL("za igro", "to play") : LL("samo za spremljanje", "tracking only");
     const lowL = t.legs.filter(g => g.odds_mode !== "PLAY");
@@ -626,29 +645,32 @@ function dayStory(d) {
   }
   /* 3) seznam */
   const legKeys = new Set((t?.legs || []).map(g => g.event_id + "|" + g.pick_code));
-  const playL = t && t.status !== "NO_PLAY" && t.play ? picks.filter(c => legKeys.has(c.event_id + "|" + c.pick_code)) : [];
+  const playL = isSD(t) ? picks.filter(isPlay) : t && t.status !== "NO_PLAY" && t.play ? picks.filter(c => legKeys.has(c.event_id + "|" + c.pick_code)) : [];
   const rest = picks.filter(c => !playL.includes(c)), R = { q: [], near: [], out: [] };
   rest.forEach(c => R[grpOf(c, ms)].push(c));
   const by = (a, b) => (b.score ?? -1) - (a.score ?? -1);
   const sub = (cat, list, title) => list.length ? `<div class="csub ${cat}"><h4 class="csub-h"><i></i>${title} · ${list.length}</h4>${list.sort(by).map(c => candRow(c, cat, ms, t || { date: d })).join("")}</div>` : "";
   return head + `<div class="card verdict ${cl}" style="margin-top:12px"><div class="vi">${ic}</div><div class="vt"><h2 style="font-size:22px">${h}</h2>${P.map(x => `<p>${x}</p>`).join("")}</div></div>
-    ${sub("play", playL, LL("Igrano na tiketu", "Played on the ticket"))}${sub("q", R.q, LL("Kvalificirani", "Qualified"))}${sub("near", R.near, LL("Blizu praga", "Near miss"))}${sub("out", R.out, LL("Izločeni", "Dropped"))}
+    ${sub("play", playL, isSD(t) ? LL("Singli za igro", "Played singles") : LL("Igrano na tiketu", "Played on the ticket"))}${sub("q", R.q, LL("Kvalificirani", "Qualified"))}${sub("near", R.near, LL("Blizu praga", "Near miss"))}${sub("out", R.out, LL("Izločeni", "Dropped"))}
     <p class="small muted" style="margin-top:12px">${LL("Klikni par za podrobno razlago.", "Tap a pick for the full explanation.")}</p>`;
 }
 
 function renderHist() {
   const el = $("#tab-hist"), s = S(), all = s.history.tickets.slice().sort((a, b) => b.date.localeCompare(a.date));
-  const mode = modeOf(), inMode = t => mode === "all" || (t.status !== "NO_PLAY" && (mode === "play") === !!t.play);
+  const mode = modeOf(), mL = t => (t.legs || []).filter(g => inSk(g, mode));
+  const inMode = t => mode === "all" || (isSD(t) ? mL(t).length > 0 : t.status !== "NO_PLAY" && (mode === "play") === !!t.play);
   const allM = all.filter(inMode), f = UI.filt || "Vsi", list = f === "Vsi" ? allM : allM.filter(t => t.status === f);
   const cnt = k => (k === "Vsi" ? allM.length : allM.filter(t => t.status === k).length);
-  const row = t => `<details class="item tk2 ${t.status}"><summary><div class="hd"><div><span class="tid">${esc(t.id)}</span> ${statusChip(t.status)}${t.play != null && t.status !== "NO_PLAY" ? ` <span class="chip ${t.play ? "ok" : "pend"}">${t.play ? "IGRA" : "SPR."}</span>` : ""}<div class="dt">${esc(dShort(t.date))} · ${t.legs.length ? t.legs.length + " pari · Ø ocena " + esc(t.avg_score) : "brez tiketa – premalo zanesljivih tekem"}</div></div>
-      <div><div class="od">${t.total_odds ? fx(t.total_odds) : "—"}</div><div class="pr ${t.status === "PENDING" ? "pend" : t.status === "NO_PLAY" ? "nonec" : cls(t.profit_r)}">${t.status === "PENDING" ? "…" : t.status === "NO_PLAY" ? "0.00R" : sgn(t.profit_r) + "R"}</div></div></div></summary>
-    ${t.legs.length ? `<div class="legs">${t.legs.map(g => `<div class="lgr ${esc(g.leg_status)}"><i></i><div><b>${esc(g.home_team)} – ${esc(g.away_team)}</b><small>${esc(g.league)} · ${esc(pickPlain(g.pick_code, g.home_team, g.away_team))} (${esc(g.pick_code)}) · ocena ${esc(g.score)}</small></div><span class="o">${fx(g.odds)}</span><span class="fs">${esc(g.final_score || "–")}</span></div>`).join("")}</div>` : ""}</details>`;
-  el.innerHTML = `${demoStrip()}<h2>Zgodovina</h2><p class="sub">Vsak dan je zapisan – tudi dnevi brez tiketa. Klikni dan v koledarju za razlago.</p>
+  const dayR = t => isSD(t) ? mL(t).reduce((a, g) => a + legR(g), 0) : t.profit_r;
+  const row = t => { const L = isSD(t) ? mL(t) : t.legs || [], np = L.filter(gPlay).length, R = dayR(t);
+    return `<details class="item tk2 ${t.status}"><summary><div class="hd"><div><span class="tid">${esc(t.id)}</span> ${statusChip(t.status)}${t.status !== "NO_PLAY" && (t.legs || []).length ? ` <span class="chip ${(isSD(t) ? np : t.play) ? "ok" : "pend"}">${(isSD(t) ? np : t.play) ? "IGRA" : "SPR."}</span>` : ""}<div class="dt">${esc(dShort(t.date))} · ${!(t.legs || []).length ? "brez singlov – premalo zanesljivih tekem" : isSD(t) ? `${L.length} ${plural(L.length, "single", "singla", "singli", "singlov")} · ${np} za igro · Ø ocena ${esc(t.avg_score)}` : `stari tiket · ${t.legs.length} pari · Ø ocena ${esc(t.avg_score)}`}</div></div>
+      <div><div class="od">${isSD(t) ? (np ? np + "R" : "—") : t.total_odds ? fx(t.total_odds) : "—"}</div><div class="pr ${t.status === "PENDING" ? "pend" : t.status === "NO_PLAY" ? "nonec" : cls(R)}">${t.status === "PENDING" ? "…" : t.status === "NO_PLAY" ? "0.00R" : sgn(R) + "R"}</div></div></div></summary>
+    ${L.length ? `<div class="legs">${L.map(g => `<div class="lgr ${esc(g.leg_status)}"><i></i><div><b>${esc(g.home_team)} – ${esc(g.away_team)}</b><small>${esc(g.league)} · ${esc(pickPlain(g.pick_code, g.home_team, g.away_team))} (${esc(g.pick_code)}) · ocena ${esc(g.score)}${isSD(t) ? ` · ${gPlay(g) ? "igra 1R" : "spremljano"}` : ""}</small></div><span class="o">${fx(g.odds)}</span><span class="fs">${esc(g.final_score || "–")}</span></div>`).join("")}</div>` : ""}</details>`; };
+  el.innerHTML = `${demoStrip()}<h2>Zgodovina</h2><p class="sub">Vsak dan je zapisan – tudi dnevi brez singlov. Klikni dan v koledarju za razlago. Do 20. 12. 2026 je DailyFold igral tikete, od 21. 12. igra samo single po 1R.</p>
     ${modeSeg()}${calendar(mode)}
-    <h3 class="sec">${LL("Seznam tiketov", "Ticket list")}</h3>
-    <div class="perTabs">${[["Vsi", "Vsi"], ["WIN", "Zadeti"], ["LOSS", "Nezadeti"], ["PENDING", "Odprti"], ...(mode === "all" ? [["NO_PLAY", "Brez tiketa"]] : [])].map(([k, l]) => `<button class="perTab${k === f ? " on" : ""}" data-f="${k}">${l} · ${cnt(k)}</button>`).join("")}</div>
-    <div class="card list" style="padding-top:6px;padding-bottom:6px">${list.length ? list.map(row).join("") : `<div class="empty"><p class="muted small">Za ta filter še ni tiketov.</p></div>`}</div>`;
+    <h3 class="sec">${LL("Dnevi s singli", "Days with singles")}</h3>
+    <div class="perTabs">${[["Vsi", "Vsi"], ["WIN", "V plusu"], ["LOSS", "V minusu"], ["PENDING", "Odprti"], ...(mode === "all" ? [["NO_PLAY", "Brez singlov"]] : [])].map(([k, l]) => `<button class="perTab${k === f ? " on" : ""}" data-f="${k}">${l} · ${cnt(k)}</button>`).join("")}</div>
+    <div class="card list" style="padding-top:6px;padding-bottom:6px">${list.length ? list.map(row).join("") : `<div class="empty"><p class="muted small">Za ta filter še ni dni.</p></div>`}</div>`;
   $$(".perTab", el).forEach(b => b.onclick = () => { UI.filt = b.dataset.f; saveUI(); renderHist(); });
   bindSrc(el); bindMode(el); bindCal(el);
 }
@@ -656,7 +678,7 @@ function renderHist() {
 /* ================================================================== ZAVIHEK: STATISTIKA */
 let eqN = 0;
 function equity(c) {
-  if (c.length < 2) return `<p class="muted small" style="margin:14px 0 4px;text-align:center">Krivulja se pojavi po prvem obračunanem tiketu.</p>`;
+  if (c.length < 2) return `<p class="muted small" style="margin:14px 0 4px;text-align:center">Krivulja se pojavi po prvem obračunanem singlu.</p>`;
   const id = "eq" + (++eqN), W = matchMedia("(min-width:900px)").matches ? 1040 : 600, H = 200, P = 36, vals = c.map(x => x.cum), mn = Math.min(0, ...vals), mx = Math.max(0, ...vals), rg = mx - mn || 1;
   const X = i => P + (i / (c.length - 1)) * (W - P - 10), Y = v => 14 + (mx - v) / rg * (H - 40);
   const d = vals.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
@@ -771,7 +793,7 @@ function renderSingles() {
   const sp = UI.sp || "all", mode = modeOf();
   const base = allPicks().filter(c => inPer(c.scan_date, sp) && (mode === "all" || isPlay(c) === (mode === "play")));
   const list = sgFilter(base, SG.grp, SG.val), st = sgStats(list);
-  const tk = computeStats(S().history.tickets.filter(t => inPer(t.date, sp) && (mode === "all" || (t.status !== "NO_PLAY" && (mode === "play") === !!t.play))));
+  const tk = computeStats(S().history.tickets.filter(t => inPer(t.date, sp)), "play");
   const by = (keyf, defs) => defs.map(([l, f]) => [l, sgStats(list.filter(f))]);
   const scoreB = by(c => c.score, [["< 60", c => c.score != null && c.score < 60], ["60–69", c => c.score >= 60 && c.score < 70], ["70–75", c => c.score >= 70 && c.score < 76], ["76+", c => c.score >= 76], [LL("brez ocene", "no score"), c => c.score == null]]);
   const pickB = ["1", "2", "1X", "X2"].map(k => [k === "1" ? LL("1 · zmaga domačih", "1 · home win") : k === "2" ? LL("2 · zmaga gostov", "2 · away win") : k === "1X" ? LL("1X · domači ne izgubijo", "1X · home doesn’t lose") : LL("X2 · gostje ne izgubijo", "X2 · away doesn’t lose"), sgStats(list.filter(c => c.pick_code === k))]);
@@ -790,7 +812,7 @@ function renderSingles() {
     : `<p class="small muted">${LL(`Za predlog je potrebnih vsaj ${MIN} obračunanih parov v posamezni skupini. Zdaj jih je skupaj ${doneAll}.`, `A suggestion needs at least ${MIN} settled picks per group. There are ${doneAll} in total now.`)}</p>`;
   const segB = (key, opts) => `<div class="seg sgseg">${opts.map(([k, sl, en]) => `<button class="${SG[key] === k ? "on" : ""}" data-sg="${key}:${k}">${LL(sl, en)}</button>`).join("")}</div>`;
   $("#sgIn").innerHTML = `<div class="nw-top"><div><small class="muted">${LL("Simulacija", "Simulation")}</small><h2 style="margin:2px 0 0">${LL("Kaj če bi igral single?", "What if you played singles?")}</h2></div><button class="btn ghost sm" data-close>${LL("Zapri", "Close")}</button></div>
-    <p class="sub" style="margin-top:8px">${LL("Namesto enega tiketa na dan: vsak zabeležen par posebej, vložek <b>1R na par</b>. Rezultati so iz istih parov, ki jih aplikacija že beleži – brez dodatnih klicev.", "Instead of one ticket a day: every logged pick on its own, <b>1R per pick</b>. Results come from the picks the app already logs – no extra calls.")}</p>
+    <p class="sub" style="margin-top:8px">${LL("Vsak zabeležen par posebej (tudi tisti pod pragom), vložek <b>1R na par</b>. Tako preverjaš, ali bi drugačen filter deloval bolje od singlov modela. Brez dodatnih klicev.", "Every logged pick on its own (including those below the threshold), <b>1R per pick</b>. This checks whether a different filter would beat the model’s singles. No extra calls.")}</p>
     ${modeSeg()}
     <div class="sgctl"><div><span class="small muted">${LL("Kateri pari", "Which picks")}</span>${segB("grp", SGRP)}</div>
       <div><span class="small muted">${LL("Kvota", "Odds")}</span>${segB("odds", [["best", "Najvišja", "Best"], ["median", "Povprečna", "Typical"]])}</div>
@@ -798,7 +820,7 @@ function renderSingles() {
     <div class="card act sperf"><div class="row" style="align-items:flex-end;flex-wrap:wrap"><div><div class="lbl3">${LL("Singli · 1R na par", "Singles · 1R per pick")}</div><div class="bigR mono ${cls(st.R)}">${sgn(st.R)}R</div></div>
       <span class="mono muted small">${st.n} ${LL("obračunanih", "settled")} · ${st.open} ${LL("odprtih", "open")}</span></div>
       <div class="eqwrap">${equity(st.curve)}</div>
-      <div class="tiles">${[[LL("Zadetnost", "Hit rate"), st.n ? fx(st.hit, 1) + " %" : "—"], ["ROI", st.n ? sgn(st.roi, 1) + " %" : "—"], [LL("Povpr. kvota", "Avg odds"), st.ao ? fx(st.ao) : "—"], [LL("Potrebna zadetnost", "Needed hit rate"), st.need ? fx(st.need, 1) + " %" : "—"], [LL("Tiketi v istem obdobju", "Tickets, same period"), (tk.settled ? sgn(tk.profit_r) + "R" : "—") + ` <small>(${tk.settled})</small>`]].map(([k, v]) => `<div class="tile"><b class="mono">${v}</b><span>${k}</span></div>`).join("")}</div></div>
+      <div class="tiles">${[[LL("Zadetnost", "Hit rate"), st.n ? fx(st.hit, 1) + " %" : "—"], ["ROI", st.n ? sgn(st.roi, 1) + " %" : "—"], [LL("Povpr. kvota", "Avg odds"), st.ao ? fx(st.ao) : "—"], [LL("Potrebna zadetnost", "Needed hit rate"), st.need ? fx(st.need, 1) + " %" : "—"], [LL("Igrani singli modela (isto obdobje)", "Model’s played singles (same period)"), (tk.settled ? sgn(tk.profit_r) + "R" : "—") + ` <small>(${tk.settled})</small>`]].map(([k, v]) => `<div class="tile"><b class="mono">${v}</b><span>${k}</span></div>`).join("")}</div></div>
     <div class="card sgnote"><h4 class="h4">${LL("Najbolj obetaven filter do zdaj", "Most promising filter so far")}</h4>${sugg}
       <p class="small muted" style="margin:8px 0 0">${LL("To je samo hipoteza iz preteklih parov – ker je izbrana naknadno, je skoraj vedno preveč optimistična. Pravo preverjanje je, da filter od danes naprej spremljaš na novih dneh.", "This is only a hypothesis from past picks – chosen after the fact, it is almost always too optimistic. The real test is to track the filter on new days from now on.")}</p></div>
     <div class="g2">${sgTbl(LL("Po oceni", "By score"), scoreB)}${sgTbl(LL("Po vrsti stave", "By bet type"), pickB)}</div>
@@ -840,86 +862,52 @@ function singlesHero(sp) {
       <span class="mono muted small">${ok.n} ${LL("obračunanih", "settled")} · ${ok.open} ${LL("odprtih", "open")}</span></div>
     <div class="hitrow"><div class="row"><span class="small"><b>${LL("Zadetost", "Hit rate")} ${ok.n ? fx(ok.hit, 1) + " %" : "—"}</b> · ${LL("potrebno", "needed")} ${ok.need ? fx(ok.need, 1) + " %" : "—"} · ${LL("cilj", "goal")} ${goal} %</span>
       <span class="small ${ok.n && ok.hit >= ok.need ? "pos" : ok.n ? "neg" : "muted"}"><b>${ok.n ? (ok.hit >= ok.need ? LL("nad pragom ✓", "above break-even ✓") : LL("pod pragom", "below break-even")) : LL("čaka na prve rezultate", "waiting for first results")}</b></span></div>${bar(ok.n ? ok.hit : 0, ok.need || 76)}</div>
-    <div class="eqwrap">${equity(ok.curve).replace("obračunanem tiketu", LL("obračunanem singlu", "settled single"))}</div>
+    <div class="eqwrap">${equity(ok.curve)}</div>
     <div class="tiles">${tile(`${ok.w} / ${ok.l}`, "W / L")}${tile(ok.n ? sgn(ok.roi, 1) + " %" : "—", "ROI", ok.n ? cls(ok.roi) : "")}${tile(ok.ao ? fx(ok.ao) : "—", LL("Ø kvota", "Avg odds"))}${tile(ok.n ? "−" + fx(ok.dd) + "R" : "—", "Max drawdown", ok.dd ? "neg" : "")}${tile(ok.open, LL("Odprti", "Open"))}</div>
     <div class="sgsplit">${sub(LL("● Za igro (kvota dosežena)", "● Playable (odds reached)"), ok, "g-pl")}${sub(LL("Kvota prenizka (samo spremljano)", "Odds too low (tracked only)"), low, "g-tr")}${sub(LL("Vsi kvalificirani skupaj", "All qualified together"), all, "")}${sub(LL(`Za primerjavo: blizu praga (Score ${nearLo}–${MS() - 1})`, `For comparison: near miss (Score ${nearLo}–${MS() - 1})`), near, "g-nr")}</div>
     <p class="small muted" style="margin:10px 0 0">${LL("Za zanesljivo oceno potrebujemo vsaj 100 obračunanih singlov. Pri Ø kvoti ~1.30 je za dobiček potrebnih okoli 77 % zadetkov – 80 %+ dolgoročno pomeni stabilen plus.", "A reliable verdict needs at least 100 settled singles. At avg odds ~1.30 about 77% hits are needed to profit – 80%+ long-term means a steady plus.")}</p></div>`;
 }
-/* ---- Simulacija tiketov z 2 / 3 / 5 pari: isti dnevi, isti kvalificirani pari (Score ≥ prag, brez veta), razvrščeni po Score ---- */
-function ticketSim(sp, n) {
-  const days = new Map();
-  allPicks().filter(c => inPer(c.scan_date, sp) && c.stage !== "VETO" && c.score != null && c.score >= MS()).forEach(c => {
-    const d = days.get(c.scan_date) || new Map(), p = d.get(c.event_id);
-    if (!p || c.score > p.score) d.set(c.event_id, c);                       // ena izbira na tekmo
-    days.set(c.scan_date, d);
-  });
-  let w = 0, l = 0, open = 0, R = 0, odds = [];
-  [...days.entries()].sort().forEach(([, d]) => {
-    const legs = [...d.values()].sort((a, b) => (b.score - a.score) || ((b.true_prob || 0) - (a.true_prob || 0))).slice(0, n);
-    if (legs.length < 2) return;                                             // premalo parov = ni tiketa
-    const o = legs.reduce((x, c) => x * c.odds, 1);
-    if (legs.some(c => c.leg_status === "LOSS")) { l++; R -= 1; odds.push(o); }
-    else if (legs.every(c => c.leg_status === "WIN" || c.leg_status === "VOID")) {
-      const ow = legs.reduce((x, c) => x * (c.leg_status === "VOID" ? 1 : c.odds), 1); w++; R += ow - 1; odds.push(ow);
-    } else open++;
-  });
-  const t = w + l, ao = odds.length ? odds.reduce((a, b) => a + b, 0) / odds.length : 0;
-  return { n, w, l, t, open, R, roi: t ? R / t * 100 : 0, hit: t ? w / t * 100 : 0, ao, need: ao ? 100 / ao : 0 };
-}
-function simCard(sp) {
-  const rows = [2, 3, 5].map(n => ticketSim(sp, n));
-  return `<div class="card"><p class="small muted" style="margin-top:0">${LL(`Kako bi se iste dni odrezal tiket z največ 2, 3 ali 5 pari (pari s Score ${MS()}+, razvrščeni po Score, vsaj 2 para na tiket, 1R na tiket). Zdaj igramo največ 3 pare.`, `How a ticket with at most 2, 3 or 5 picks would have done on the same days (Score ${MS()}+ picks ranked by Score, at least 2 per ticket, 1R per ticket). We currently play at most 3.`)}</p>
-    <div class="tblwrap"><table><tr><th>${LL("Pari", "Picks")}</th><th>${LL("Tiketi W / L", "Tickets W / L")}</th><th>${LL("Zadetost", "Hit rate")}</th><th>${LL("Potrebno", "Needed")}</th><th>${LL("Ø kvota", "Avg odds")}</th><th>R</th><th>ROI</th></tr>
-    ${rows.map(r => `<tr${r.n === 3 ? ' class="cur"' : ""}><td><b>${LL("do", "up to")} ${r.n}</b>${r.n === 3 ? ` <span class="pill st play">${LL("ZDAJ", "NOW")}</span>` : ""}</td><td class="mono">${r.w} / ${r.l}${r.open ? ` <span class="muted">(+${r.open})</span>` : ""}</td>
-      <td class="mono">${r.t ? fx(r.hit, 0) + " %" : "—"}</td><td class="mono muted">${r.need ? fx(r.need, 0) + " %" : "—"}</td><td class="mono">${r.ao ? fx(r.ao) : "—"}</td>
-      <td class="mono ${cls(r.R)}"><b>${r.t ? sgn(r.R) : "—"}</b></td><td class="mono ${cls(r.roi)}">${r.t ? sgn(r.roi, 1) + " %" : "—"}</td></tr>`).join("")}</table></div>
-    <p class="small muted" style="margin:10px 0 0">${LL("Več parov = višja kvota, a redkejši zadetek in daljši nizi porazov. Odločimo se po ~1 mesecu podatkov.", "More picks = higher odds but rarer wins and longer losing streaks. We decide after ~1 month of data.")}</p></div>`;
-}
 function renderStat() {
   const el = $("#tab-stat"), s = S(), sp = UI.sp || "all", sk = modeOf(), lim = UI.lim || 30;
-  const perT = s.history.tickets.filter(t => inPer(t.date, sp)), real = perT.filter(t => t.status !== "NO_PLAY");
-  const tk = perT.filter(t => sk === "all" || (t.status !== "NO_PLAY" && (sk === "play") === !!t.play));
+  const perT = s.history.tickets.filter(t => inPer(t.date, sp));
   const cdAll = (s.cands || []).filter(c => inPer(c.scan_date, sp));
   const cd = cdAll.filter(c => sk === "all" || isPlay(c) === (sk === "play"));
   const done = cd.filter(c => c.leg_status === "WIN" || c.leg_status === "LOSS");
-  const st = computeStats(tk);
-  const kn = { all: perT.length, play: real.filter(t => t.play).length, track: real.filter(t => !t.play).length };
-  const kl = { all: "Vsi", play: "Igra", track: "Spremljanje" };
-  const head = { all: "Skupni rezultat vseh tiketov (1R na tiket)", play: "Rezultat igranih tiketov (kvote dosežene)", track: "Rezultat spremljanih tiketov (po pošteni kvoti)" }[sk];
+  const st = computeStats(perT, sk);
+  const head = { all: "Vsi singli skupaj (1R na single)", play: "Igrani singli (kvota dosežena, 1R)", track: "Spremljani singli (po pošteni kvoti)" }[sk];
   const fnames = { market: "Trg", form: "Forma", goals: "Goli", context: "Kont." };
   const fac = Object.keys(FMAX).map(k => { const f = st.factors[k] || { win: 0, loss: 0 }; return `<div class="f"><span>${fnames[k]}</span><div class="trk2"><s class="w" style="width:${f.win / FMAX[k] * 100}%"></s><s class="l" style="width:${f.loss / FMAX[k] * 100}%"></s></div><span style="color:var(--pos)">${f.win ? fx(f.win, 1) : "–"}</span><span style="color:var(--bad)">${f.loss ? fx(f.loss, 1) : "–"}</span></div>`; }).join("");
   const be = st.avg_odds ? 100 / st.avg_odds : 0;
   const tiles = [["Obračunanih", st.settled], ["Zadetnost", st.settled ? fx(st.hit_rate_pct, 1) + " %" : "—"], ["ROI", st.settled ? sgn(st.roi_pct, 1) + " %" : "—"], ["Povpr. kvota", st.avg_odds ? fx(st.avg_odds) : "—"], ["Potrebna zadetnost", be ? fx(be, 1) + " %" : "—"]]
     .map(([k, v]) => `<div class="tile"><b class="mono">${v}</b><span>${k}</span></div>`).join("");
   const scoreRows = bandRows(done, c => c.score, [["< 70", -1, 70], ["70–75", 70, 76], ["76–81", 76, 82], ["82+", 82, 101]]);
-  const oddsRows = bandRows(done, c => c.odds, [["1.20–1.29", 1.2, 1.3], ["1.30–1.39", 1.3, 1.4], ["1.40–1.55", 1.4, 1.56]]);
+  const oddsRows = bandRows(done, c => c.odds, [["< 1.25", 1, 1.25], ["1.25–1.29", 1.25, 1.3], ["1.30–1.39", 1.3, 1.4], ["1.40–1.55", 1.4, 1.56]]);
   const cw = done.filter(c => c.leg_status === "WIN").length, n = done.length;
   const roiOf = k => (n ? done.reduce((a, c) => a + (c.leg_status === "WIN" ? c[k] - 1 : -1), 0) / n * 100 : 0);
   const pl = cdAll.filter(c => isPlay(c) && (c.leg_status === "WIN" || c.leg_status === "LOSS")), tr = cdAll.filter(c => !isPlay(c) && (c.leg_status === "WIN" || c.leg_status === "LOSS"));
   const plR = pl.reduce((a, c) => a + legR(c), 0), trR = tr.reduce((a, c) => a + legR(c), 0), plW = pl.filter(c => c.leg_status === "WIN").length;
   const rows = cd.slice().sort((a, b) => (b.kickoff || "").localeCompare(a.kickoff || ""));
-  el.innerHTML = `<h2>Statistika</h2><p class="sub">Vložek je vedno 1R. Zgoraj je dolgoročna sled singlov, spodaj odpri oddelek, ki te zanima.${s.history.tickets.filter(t => t.status === "WIN" || t.status === "LOSS").length < 30 ? ` <b>Do vsaj 30 obračunanih tiketov so številke samo okvirne.</b>` : ""}</p>
+  el.innerHTML = `<h2>Statistika</h2><p class="sub">Vložek je vedno 1R na single. Zgoraj je dolgoročna sled singlov, spodaj odpri oddelek, ki te zanima.${computeStats(s.history.tickets, "play").settled < 100 ? ` <b>Do vsaj 100 obračunanih singlov so številke samo okvirne.</b>` : ""}</p>
     <div class="sfilt"><div class="perTabs">${PERS.map(([k, l]) => `<button class="perTab${k === sp ? " on" : ""}" data-sp="${k}">${l}</button>`).join("")}</div></div>
     ${singlesHero(sp)}
-    ${myCard("Tvoji tiketi")}
-    <div class="accNav">${[["tiketi", LL("Tiketi in koledar", "Tickets & calendar")], ["sim", LL("Simulacija 2 / 3 / 5 parov", "Simulation 2 / 3 / 5 picks")], ["kalib", LL("Kalibracija", "Calibration")], ["pari", LL("Vsi pregledani pari", "All scanned picks")], ["seznam", LL("Seznam parov", "Pick list")]].map(([k, l]) => `<button type="button" class="accChip${SACC.has(k) ? " on" : ""}" data-accgo="${k}">${l}</button>`).join("")}</div>
-    ${accO("tiketi", LL("Tiketi (1R na tiket) in koledar", "Tickets (1R each) & calendar"), `${st.settled} · ${sgn(st.profit_r)}R`)}
+    ${myCard("Tvoji singli")}
+    <div class="accNav">${[["tiketi", LL("Singli in koledar", "Singles & calendar")], ["kalib", LL("Kalibracija", "Calibration")], ["pari", LL("Vsi pregledani pari", "All scanned picks")], ["seznam", LL("Seznam parov", "Pick list")]].map(([k, l]) => `<button type="button" class="accChip${SACC.has(k) ? " on" : ""}" data-accgo="${k}">${l}</button>`).join("")}</div>
+    ${accO("tiketi", LL("Singli (1R na single) in koledar", "Singles (1R each) & calendar"), `${st.settled} · ${sgn(st.profit_r)}R`)}
     ${modeSeg()}
     <div class="card act sperf">
       <div class="row" style="align-items:flex-end;flex-wrap:wrap"><div><div class="lbl3">${head}</div><div class="bigR mono ${cls(st.profit_r)}">${sgn(st.profit_r)}R</div></div><span class="mono muted small">${st.settled} obračunanih · ${st.pending} odprtih · ${st.no_play_days} NO PLAY</span></div>
       <div class="eqwrap">${equity(st.equity_curve)}</div><div class="tiles">${tiles}</div>
     </div>
     <h3 class="sec">${LL("Koledar", "Calendar")}</h3>${calendar(sk)}
-    ${accC}${accO("sim", LL("Simulacija tiketov: 2 / 3 / 5 parov", "Ticket simulation: 2 / 3 / 5 picks"))}${simCard(sp)}
     ${accC}${accO("kalib", LL("Kalibracija: ocena, kvote, dejavniki", "Calibration: score, odds, factors"))}
     <div class="g2">
-      <div class="card"><h4 class="h4">Kalibracija tiketov</h4>
-        <div class="cal" style="padding:0"><div class="r"><span>Obračunani tiketi (W / L)</span><b><span class="pos">${st.wins}</span> / <span class="neg">${st.losses}</span></b></div>
-        <div class="r"><span>Odprti tiketi (PENDING)</span><b class="pend">${st.pending}</b></div><div class="r"><span>Najdaljši niz zmag</span><b class="pos">${st.best_win_streak}</b></div>
+      <div class="card"><h4 class="h4">Kalibracija singlov</h4>
+        <div class="cal" style="padding:0"><div class="r"><span>Obračunani singli (W / L)</span><b><span class="pos">${st.wins}</span> / <span class="neg">${st.losses}</span></b></div>
+        <div class="r"><span>Odprti singli (PENDING)</span><b class="pend">${st.pending}</b></div><div class="r"><span>Najdaljši niz zmag</span><b class="pos">${st.best_win_streak}</b></div>
         <div class="r"><span>Najdaljši niz porazov</span><b class="neg">${st.worst_loss_streak}</b></div><div class="r"><span>Max drawdown</span><b class="neg">${st.max_drawdown_r ? "−" + fx(st.max_drawdown_r) + "R" : "0.00R"}</b></div></div></div>
       <div class="card"><h4 class="h4">Ø ocena: zadeti proti nezadetim</h4><p class="muted small" style="margin:0 0 6px">Ali višja ocena res pogosteje zadene?</p>
         <div class="vs3"><div><b class="pos">${st.avg_score_win ? fx(st.avg_score_win, 1) : "—"}</b><span>Ø ocena zadetih</span></div><div><b class="neg">${st.avg_score_loss ? fx(st.avg_score_loss, 1) : "—"}</b><span>Ø ocena nezadetih</span></div></div>
-        <div class="fac">${fac}</div><div class="legend"><span><i style="background:var(--pos)"></i>WIN pari</span><span><i style="background:var(--bad)"></i>LOSS pari</span><span>Ø točk po dejavniku</span></div></div>
+        <div class="fac">${fac}</div><div class="legend"><span><i style="background:var(--pos)"></i>WIN singli</span><span><i style="background:var(--bad)"></i>LOSS singli</span><span>Ø točk po dejavniku</span></div></div>
     </div>
     <div class="g2">
       <div class="card"><h4 class="h4">Zadetnost po oceni</h4><p class="muted small" style="margin:0">Vsi pregledani pari: dejanska zadetnost proti napovedi modela in proti zadetnosti, ki je potrebna za dobiček.</p>${bandTbl(scoreRows, "Ocena", "Še ni obračunanih parov z oceno.")}</div>
@@ -951,40 +939,40 @@ const LS_ACC = "rt.acct1";
 let ACC = Object.assign({ bank: 1000, unit: 10, minOdds: 0, view: "play" }, (() => { try { return JSON.parse(localStorage.getItem(LS_ACC)) || {}; } catch { return {}; } })());
 const saveAcc = () => { try { localStorage.setItem(LS_ACC, JSON.stringify(ACC)); } catch {} };
 const eur = x => (x < 0 ? "−" : x > 0 ? "+" : "") + Math.abs(x).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-const prodOdds = (legs, k) => +legs.filter(g => g.leg_status !== "VOID").reduce((a, g) => a * (g[k] ?? g.odds), 1).toFixed(2);
 function accRows() {
-  const unit = +ACC.unit || 0, tickets = S().history.tickets.filter(t => t.status !== "NO_PLAY" && t.legs.length).sort((a, b) => b.date.localeCompare(a.date));
-  return tickets.map(t => {
-    const ok = t.legs.every(g => (g.odds_mode ? g.odds_mode === "PLAY" : (g.best_odds ?? 0) >= (g.req_odds ?? g.fair_odds ?? 0)) && (g.best_odds ?? 0) >= (+ACC.minOdds || 0));
-    const odds = ACC.view === "play" ? prodOdds(t.legs, "best_odds") : (t.settled_odds || t.total_odds);
-    const profit = t.status === "WIN" ? unit * (odds - 1) : t.status === "LOSS" ? -unit : 0;
-    return { t, ok, odds, profit };
-  }).filter(r => ACC.view === "track" || r.ok);
+  const unit = +ACC.unit || 0, rows = [];
+  S().history.tickets.filter(isSD).forEach(t => (t.legs || []).forEach(g => {
+    const ok = gPlay(g) && (g.best_odds ?? 0) >= (+ACC.minOdds || 0);
+    const odds = ok ? g.best_odds ?? g.odds : g.odds, st = g.leg_status || "PENDING";
+    const profit = st === "WIN" ? unit * (odds - 1) : st === "LOSS" ? -unit : 0;
+    rows.push({ t, g, ok, odds, profit, st });
+  }));
+  return rows.sort((a, b) => (b.g.kickoff || "").localeCompare(a.g.kickoff || "")).filter(r => ACC.view === "track" || r.ok);
 }
 function renderAcct() {
-  const el = $("#tab-acct"), rows = accRows(), unit = +ACC.unit || 0, done = rows.filter(r => r.t.status === "WIN" || r.t.status === "LOSS");
-  const profit = done.reduce((a, r) => a + r.profit, 0), wins = done.filter(r => r.t.status === "WIN").length, open = rows.filter(r => r.t.status === "PENDING").length;
+  const el = $("#tab-acct"), rows = accRows(), unit = +ACC.unit || 0, done = rows.filter(r => r.st === "WIN" || r.st === "LOSS");
+  const profit = done.reduce((a, r) => a + r.profit, 0), wins = done.filter(r => r.st === "WIN").length, open = rows.filter(r => r.st === "PENDING").length;
   const staked = done.length * unit, roi = staked ? profit / staked * 100 : 0, play = ACC.view === "play";
   const hd = play ? "Igra" : "Spremljanje";
-  el.innerHTML = `<h2>${LANG === "en" ? "My account" : "Moj račun"}</h2><p class="sub">${play ? "Koliko bi imel, če bi igral samo tikete z oznako IGRA (vsi pari z dovolj visoko kvoto)." : "Vsi tiketi, tudi tisti za spremljanje – samo za primerjavo."} Spodaj nastavi začetno stanje in koliko € je 1R.</p>
+  el.innerHTML = `<h2>${LANG === "en" ? "My account" : "Moj račun"}</h2><p class="sub">${play ? "Koliko bi imel, če bi igral vse single z oznako IGRA (kvota dosežena), vsakega po 1R." : "Vsi kvalificirani singli, tudi tisti za spremljanje – samo za primerjavo."} Spodaj nastavi začetno stanje in koliko € je 1R.</p>
     <div class="perTabs"><button class="perTab${play ? " on" : ""}" data-av="play">Igra</button><button class="perTab${play ? "" : " on"}" data-av="track">Spremljanje</button></div>
-    ${myCard("Moji tiketi (odigrani in spremljani)")}
+    ${myCard("Moji singli (odigrani in spremljani)")}
     <div class="kpis2">
       <div class="k2"><span>${play ? "Stanje računa" : "Navidezno stanje"}</span><b>${(+ACC.bank + profit).toLocaleString(LOC, { maximumFractionDigits: 2 })} €</b><em>začetno ${(+ACC.bank).toLocaleString(LOC)} €</em></div>
       <div class="k2"><span>Dobiček</span><b class="${cls(profit)}">${eur(profit)}</b><em>${done.length} obračunanih</em></div>
-      <div class="k2"><span>ROI</span><b class="${cls(roi)}">${sgn(roi, 1)}%</b><em>vložek ${unit} € / tiket</em></div>
+      <div class="k2"><span>ROI</span><b class="${cls(roi)}">${sgn(roi, 1)}%</b><em>vložek ${unit} € / single</em></div>
       <div class="k2"><span>Zadetnost</span><b>${done.length ? fx(wins / done.length * 100, 1) + "%" : "—"}</b><em>${wins} W · ${done.length - wins} L · ${open} odprtih</em></div>
     </div>
-    <div class="dgrid dg-acc"><div class="dcol"><h3 class="sec">${hd}: tiketi</h3>
-    <div class="card list" style="padding-top:6px;padding-bottom:6px">${rows.length ? rows.map(r => `<div class="item acr"><div><span class="tid">${esc(r.t.id)}</span> ${statusChip(r.t.status)}${!play && !r.ok ? ` <span class="chip pend">pod zahtevano</span>` : ""}<div class="dt small muted">${esc(dShort(r.t.date))} · ${r.t.legs.length} pari · kvota ${fx(r.odds)}</div></div><b class="${r.t.status === "PENDING" ? "pend" : cls(r.profit)}">${r.t.status === "PENDING" ? "…" : eur(r.profit)}</b></div>`).join("") : `<div class="empty"><p class="muted small">${play ? "Še ni tiketa z oznako IGRA." : "Še ni tiketov."}</p></div>`}</div></div>
+    <div class="dgrid dg-acc"><div class="dcol"><h3 class="sec">${hd}: singli</h3>
+    <div class="card list" style="padding-top:6px;padding-bottom:6px">${rows.length ? rows.map(r => `<div class="item acr"><div><b>${esc(r.g.home_team)} – ${esc(r.g.away_team)}</b> ${statusChip(r.st)}${!play && !r.ok ? ` <span class="chip pend">pod zahtevano</span>` : ""}<div class="dt small muted">${esc(dShort(r.t.date))} · ${esc(pickPlain(r.g.pick_code, r.g.home_team, r.g.away_team))} · kvota ${fx(r.odds)}</div></div><b class="${r.st === "PENDING" ? "pend" : cls(r.profit)}">${r.st === "PENDING" ? "…" : eur(r.profit)}</b></div>`).join("") : `<div class="empty"><p class="muted small">${play ? "Še ni singla z oznako IGRA." : "Še ni singlov."} Singli se beležijo od 21. 12. 2026.</p></div>`}</div></div>
     <div class="dcol"><h3 class="sec">RAXDEV račun</h3>
     <div class="card" data-authcard><div class="row" style="gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Prijava z Google</b><div class="small muted">${esc(rxEmail() ? "Prijavljen: " + rxEmail() : "En račun za vse RAXDEV aplikacije.")}</div>
       <p class="muted small" style="margin:8px 0 0">Račun igralca (stanje, vložek, najnižja kvota) se shrani v oblak in je na voljo na vseh tvojih napravah. Brez prijave vse deluje, podatki ostanejo samo na tej napravi.</p></div><div class="rxlogin" data-rx-login></div></div></div>
     <h3 class="sec">Nastavitve računa</h3>
     <div class="card acs">
       <label><span>Začetno stanje (€)</span><input type="number" inputmode="decimal" min="0" step="10" id="accBank" value="${esc(ACC.bank)}"></label>
-      <label><span>Vložek na tiket – koliko € je 1R</span><input type="number" inputmode="decimal" min="0" step="1" id="accUnit" value="${esc(ACC.unit)}"></label>
-      <label><span>Moja najnižja kvota na par (pusti 0, če ne veš)</span><input type="number" inputmode="decimal" min="0" step="0.01" id="accMin" value="${esc(ACC.minOdds)}"></label>
+      <label><span>Vložek na single – koliko € je 1R</span><input type="number" inputmode="decimal" min="0" step="1" id="accUnit" value="${esc(ACC.unit)}"></label>
+      <label><span>Moja najnižja kvota na single (pusti 0, če ne veš)</span><input type="number" inputmode="decimal" min="0" step="0.01" id="accMin" value="${esc(ACC.minOdds)}"></label>
       <p class="muted small">Nastavitve se shranijo na tej napravi. Če se prijaviš z Google, so na voljo na vseh tvojih napravah.</p>
     </div></div></div>`;
   $$("[data-av]", el).forEach(b => b.onclick = () => { ACC.view = b.dataset.av; saveAcc(); renderAcct(); });
@@ -1036,33 +1024,33 @@ const FLAG = {
 let LANG = UI.lang === "en" ? "en" : "sl";
 const TXT = {
   sl: { navT: "Danes", navH: "Zgodovina", navA: "Račun", navS: "Statistika", home: "DailyFold – domov",
-    badge: "100 % brezplačno · brez registracije", h1a: "Dnevni tiket", h1b: "brez ugibanja.",
-    lead: "DailyFold vsak dan s tržnim modelom in analizo forme sestavi en tiket z 2–3 nizkimi kvotami (1.20–1.55). Ravni vložek 1R in javna sled vsakega tiketa – tudi ko je odgovor NO PLAY.",
-    open: "Vstopi v DailyFold", demo: "Zgodovina tiketov", s1: "dobiček modela", s2: "zadetkov", s4: "tiket na dan",
-    howK: "Kako deluje", howH: "Od tekme do tiketa v treh korakih",
-    h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo le pare s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %.",
+    badge: "100 % brezplačno · brez registracije", h1a: "Dnevni singli", h1b: "brez ugibanja.",
+    lead: "DailyFold vsak dan s tržnim modelom in analizo forme izbere single z nizkimi kvotami (1.25–1.55). Igra se samo, ko stavnica ponudi zahtevano kvoto. Ravni vložek 1R na single in javna sled vsakega – tudi ko je odgovor NO PLAY.",
+    open: "Vstopi v DailyFold", demo: "Zgodovina singlov", s1: "dobiček singlov", s2: "zadetkov", s4: "singli na dan",
+    howK: "Kako deluje", howH: "Od tekme do singla v treh korakih",
+    h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo le pare s kvoto 1.25–1.55 in verjetnostjo vsaj 70 %.",
     h2t: "Analiza forme", h2p: "Najboljših 12 kandidatov dobi Score 0–100: trg, forma doma/gosti, goli in počitek. Veto, če je favorit izgubil dva zaporedna ali ima manj kot 3 dni počitka.",
-    h3t: "Tiket ali NO PLAY", h3p: "V tiket pridejo 2–3 pari s Score ≥ 76. Če jih ni dovolj, je odgovor NO PLAY – in tudi to je disciplina.",
+    h3t: "Single ali NO PLAY", h3p: "Vsak par s Score ≥ 70 je single po 1R. Igra se, ko najvišja kvota doseže zahtevano (min. 1.25), sicer se samo spremlja. Brez takega para je odgovor NO PLAY – in tudi to je disciplina.",
     fK: "Zakaj DailyFold", fH: "Zgrajeno za disciplino, ne za srečo",
-    f: [["Dva koraka", "Tržna verjetnost, nato forma, goli in kontekst."], ["Samo 2–3 pari", "Nizke kvote in kratka kombinacija. Pogosto tudi nič."], ["Ravni vložek 1R", "Brez progresij. ROI, Hit Rate in Max Drawdown so vidni."], ["Nespremenljiva sled", "Objavljen tiket se ne popravlja. Vsak je v zgodovini z rezultatom."], ["0 € in zasebno", "GitHub Pages + Actions. Brez računa, reklam in sledenja."], ["Kalibracija", "Statistika primerja napovedano in dejansko verjetnost."]],
-    cH: "Pripravljen na današnji tiket?", cP: "Odpri aplikacijo in poglej, kaj je model izbral – ali zakaj ni izbral ničesar.",
-    card1: "današnji tiket", fallback: "Danes še ni tiketa.", pOdds: "Skupna kvota", pProb: "verjetnost", pScore: "Ø Score", todayH: "Današnji tiket", play: "Kopiraj tiket",
+    f: [["Dva koraka", "Tržna verjetnost, nato forma, goli in kontekst."], ["Samo single", "Brez kombinacij: en poraz ne pokvari ostalih. Pogosto tudi nič."], ["Ravni vložek 1R", "Brez progresij. ROI, Hit Rate in Max Drawdown so vidni."], ["Nespremenljiva sled", "Objavljeni singli se ne popravljajo. Vsak je v zgodovini z rezultatom."], ["0 € in zasebno", "GitHub Pages + Actions. Brez računa, reklam in sledenja."], ["Kalibracija", "Statistika primerja napovedano in dejansko verjetnost."]],
+    cH: "Pripravljen na današnje single?", cP: "Odpri aplikacijo in poglej, kaj je model izbral – ali zakaj ni izbral ničesar.",
+    card1: "današnji singli", fallback: "Danes še ni singlov.", pOdds: "Singli za igro", pProb: "Ø verjetnost", pScore: "Ø Score", todayH: "Današnji singli", play: "Kopiraj single",
     foot: "Stave so na papirju, samo za analizo. 18+. Model ne zagotavlja dobička.",
-    gT: "Vodič", g: ["<b>Danes</b>: tiket dneva (kvota, verjetnost, Score) ali NO PLAY z razlogom. Gumb »Kopiraj tiket« prekopira pare in kvote.", "<b>Zgodovina</b>: vsi tiketi s filtri WIN / LOSS / PENDING. Odpri tiket za pare, Score in rezultate.", "<b>Statistika</b>: ROI, Hit Rate, Max Drawdown, krivulja dobička in kalibracija.", "<b>Račun</b>: tvoj račun igralca. »Igra« šteje tiketa samo, ko dosežeš zahtevano kvoto ali višjo; »Spremljanje« beleži vse tipe po pošteni kvoti.", "Vložek je vedno 1R. Poraz enega para pomeni poraz tiketa."], close: "Zapri" },
+    gT: "Vodič", g: ["<b>Danes</b>: singli dneva (kvota, verjetnost, Score) ali NO PLAY z razlogom. Gumb »Kopiraj single« prekopira pare in najnižje kvote.", "<b>Zgodovina</b>: vsi dnevi s singli in koledar. Odpri dan za pare, Score in rezultate.", "<b>Statistika</b>: ROI, Hit Rate, Max Drawdown, krivulja dobička in kalibracija.", "<b>Račun</b>: tvoj račun igralca. »Igra« šteje single samo, ko dosežeš zahtevano kvoto ali višjo; »Spremljanje« beleži vse po pošteni kvoti.", "Vložek je vedno 1R na single. Vsak single je samostojen – poraz enega ne vpliva na ostale."], close: "Zapri" },
   en: { navT: "Today", navH: "History", navA: "Account", navS: "Stats", home: "DailyFold – home",
-    badge: "100% free · no sign-up", h1a: "A daily ticket", h1b: "without guessing.",
-    lead: "Every day DailyFold uses a market model and form analysis to build one ticket of 2–3 low-odds picks (1.20–1.55). A flat 1R stake and a public record of every ticket – even when the answer is NO PLAY.",
-    open: "Enter DailyFold", demo: "Ticket history", s1: "model profit", s2: "hit rate", s4: "ticket a day",
-    howK: "How it works", howH: "From fixture to ticket in three steps",
-    h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep only picks priced 1.20–1.55 with a probability of at least 70%.",
+    badge: "100% free · no sign-up", h1a: "Daily singles", h1b: "without guessing.",
+    lead: "Every day DailyFold uses a market model and form analysis to pick low-odds singles (1.25–1.55). A single is played only when a bookmaker offers the required odds. A flat 1R stake per single and a public record of every one – even when the answer is NO PLAY.",
+    open: "Enter DailyFold", demo: "Singles history", s1: "singles profit", s2: "hit rate", s4: "singles a day",
+    howK: "How it works", howH: "From fixture to single in three steps",
+    h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep only picks priced 1.25–1.55 with a probability of at least 70%.",
     h2t: "Form analysis", h2p: "The top 12 candidates get a 0–100 Score: market, home/away form, goals and rest. A veto applies if the favourite lost twice in a row or has under 3 days of rest.",
-    h3t: "Ticket or NO PLAY", h3p: "A ticket needs 2–3 picks with Score ≥ 76. If there aren't enough, the answer is NO PLAY – and that is discipline too.",
+    h3t: "Single or NO PLAY", h3p: "Every pick with Score ≥ 70 is a 1R single. It is played when the best odds reach the required odds (min. 1.25), otherwise it is only tracked. With no such pick the answer is NO PLAY – and that is discipline too.",
     fK: "Why DailyFold", fH: "Built for discipline, not luck",
-    f: [["Two stages", "Market probability first, then form, goals and context."], ["Only 2–3 picks", "Low odds and a short accumulator. Often none at all."], ["Flat 1R stake", "No progressions. ROI, hit rate and max drawdown are visible."], ["Immutable record", "A published ticket is never edited. Every one is in the history with its result."], ["€0 and private", "GitHub Pages + Actions. No account, ads or tracking."], ["Calibration", "Stats compare predicted and actual probability."]],
-    cH: "Ready for today's ticket?", cP: "Open the app and see what the model picked – or why it picked nothing.",
-    card1: "today's ticket", fallback: "No ticket yet today.", pOdds: "Total odds", pProb: "probability", pScore: "Avg Score", todayH: "Today's ticket", play: "Copy ticket",
+    f: [["Two stages", "Market probability first, then form, goals and context."], ["Singles only", "No accumulators: one loss doesn’t spoil the rest. Often none at all."], ["Flat 1R stake", "No progressions. ROI, hit rate and max drawdown are visible."], ["Immutable record", "Published singles are never edited. Every one is in the history with its result."], ["€0 and private", "GitHub Pages + Actions. No account, ads or tracking."], ["Calibration", "Stats compare predicted and actual probability."]],
+    cH: "Ready for today's singles?", cP: "Open the app and see what the model picked – or why it picked nothing.",
+    card1: "today's singles", fallback: "No singles yet today.", pOdds: "Singles to play", pProb: "avg probability", pScore: "Avg Score", todayH: "Today's singles", play: "Copy singles",
     foot: "Paper bets, for analysis only. 18+. The model does not guarantee profit.",
-    gT: "Guide", g: ["<b>Today</b>: the day's ticket (odds, probability, Score) or NO PLAY with a reason. “Copy ticket” copies picks and odds.", "<b>History</b>: every ticket with WIN / LOSS / PENDING filters. Open one for picks, Score and results.", "<b>Stats</b>: ROI, hit rate, max drawdown, equity curve and calibration.", "<b>Account</b>: your player account. “Play” counts a ticket only when you reach the required odds or higher; “Tracking” logs every pick at fair odds.", "The stake is always 1R. One lost pick loses the ticket."], close: "Close" },
+    gT: "Guide", g: ["<b>Today</b>: the day's singles (odds, probability, Score) or NO PLAY with a reason. “Copy singles” copies picks and minimum odds.", "<b>History</b>: every day with singles and a calendar. Open a day for picks, Score and results.", "<b>Stats</b>: ROI, hit rate, max drawdown, equity curve and calibration.", "<b>Account</b>: your player account. “Play” counts a single only when you reach the required odds or higher; “Tracking” logs every pick at fair odds.", "The stake is always 1R per single. Every single stands alone – one loss doesn’t affect the others."], close: "Close" },
 };
 const tx = k => TXT[LANG][k];
 const flagsHTML = () => `<div class="flags" id="flags">${[["sl", "SL", "Slovenščina"], ["en", "EN", "English"]].map(([l, c, n]) => `<button class="fl${LANG === l ? " on" : ""}" data-flag="${l}" aria-label="${n}" aria-pressed="${LANG === l}">${FLAG[l]}<small>${c}</small></button>`).join("")}</div>`;
@@ -1099,44 +1087,45 @@ function renderGuide() {
       <li>If it says <b>Play</b>: press <b>Copy ticket</b> and enter the picks at your bookmaker. Every pick must have odds of at least the number under “Play only at odds of at least”.</li>
       <li>Results appear on their own. Check them in <b>History</b>, your money in <b>Account</b>.</li></ol>
     <h3>Labels</h3><dl>
-      <dt>PLAY</dt><dd>The ticket is good and the odds are high enough. Stake 1R.</dd>
-      <dt>TRACKING</dt><dd>Good ticket, but odds too low. Don't play – it is only recorded for stats.</dd>
-      <dt>NO PLAY</dt><dd>No reliable matches today. No ticket, no stake.</dd>
-      <dt>Score</dt><dd>0–100, how reliable the pick is (market, form, goals, rest). A ticket needs at least ${esc(S().today?.min_score || 70)}.</dd>
-      <dt>1R</dt><dd>One unit = your fixed stake per ticket (set it in Account).</dd>
+      <dt>PLAY</dt><dd>Qualified single and the odds are high enough (required odds, at least 1.25). Stake 1R.</dd>
+      <dt>TRACKING</dt><dd>Qualified single, but odds too low. Don't play – it is only recorded for stats.</dd>
+      <dt>NO PLAY</dt><dd>No reliable matches today. No single, no stake.</dd>
+      <dt>Score</dt><dd>0–100, how reliable the pick is (market, form, goals, rest). A single needs at least ${esc(MS())}.</dd>
+      <dt>1R</dt><dd>One unit = your fixed stake per single (set it in Account).</dd>
       <dt>1 / 2 / 1X / X2</dt><dd>Home win / away win / home team doesn't lose / away team doesn't lose.</dd>
       <dt>Open / Won / Lost / Void</dt><dd>Waiting for result / won / lost / match not played (stake back).</dd></dl>
-    <h3>When does what happen</h3><p>The model tries every hour from ${esc(sTimes)} until the day's ticket is published (GitHub sometimes starts runs hours late, so it keeps trying). If the first check finds nothing, it looks once more at least ${RESCAN_GAP_H} hours later. A published ticket never changes.</p>`
+    <h3>When does what happen</h3><p>The model tries every hour from ${esc(sTimes)} until the day's singles are published (GitHub sometimes starts runs hours late, so it keeps trying). If the first check finds nothing, it looks once more at least ${RESCAN_GAP_H} hours later. Published singles never change.</p>`
   : `
     <h3>Kako uporabljam (30 sekund na dan)</h3>
-    <ol><li>Odpri zavihek <b>Danes</b>. Zgornja kartica ti pove, kaj narediti: <b>Igraj ta tiket</b>, <b>Samo spremljanje</b> ali <b>Danes ne igraj</b>.</li>
-      <li>Če piše <b>Igraj</b>: pritisni <b>Kopiraj tiket</b> in pare vnesi pri stavnici. Vsak par mora imeti kvoto vsaj toliko, kot piše pri »Igraj samo pri kvoti vsaj«.</li>
+    <ol><li>Odpri zavihek <b>Danes</b>. Zgornja kartica ti pove, kaj narediti: <b>Igraj N singlov</b>, <b>Samo spremljanje</b> ali <b>Danes ne igraj</b>.</li>
+      <li>Če piše <b>Igraj</b>: pritisni <b>Kopiraj single</b> in vsak par vnesi pri stavnici <b>posebej</b> (single, 1R). Kvota mora biti vsaj toliko, kot piše pri »Igraj samo pri kvoti vsaj« (nikoli pod 1.25).</li>
       <li>Rezultati se vpišejo sami. Poglej jih v <b>Zgodovini</b>, svoj denar pa v zavihku <b>Račun</b>.</li></ol>
     <h3>Kaj pomenijo oznake</h3><dl>
-      <dt>IGRA</dt><dd>Tiket je dober in kvote so dovolj visoke. Vložek 1R.</dd>
-      <dt>SPREMLJANJE</dt><dd>Tiket je dober, kvote pa prenizke. Ne igraj – samo zapiše se za statistiko.</dd>
-      <dt>NO PLAY</dt><dd>Danes ni zanesljivih tekem. Ni tiketa, ni vložka.</dd>
-      <dt>Ocena (Score)</dt><dd>0–100, kako zanesljiv je par (trg, forma, goli, počitek). Na tiket gre samo par z oceno vsaj ${esc(S().today?.min_score || 70)}.</dd>
-      <dt>1R</dt><dd>Ena enota = tvoj stalni vložek na tiket (nastaviš ga v zavihku Račun).</dd>
+      <dt>IGRA</dt><dd>Kvalificiran single in kvota je dovolj visoka (zahtevana, najmanj 1.25). Vložek 1R.</dd>
+      <dt>SPREMLJANJE</dt><dd>Kvalificiran single, kvota pa prenizka. Ne igraj – samo zapiše se za statistiko.</dd>
+      <dt>NO PLAY</dt><dd>Danes ni zanesljivih tekem. Ni singla, ni vložka.</dd>
+      <dt>Ocena (Score)</dt><dd>0–100, kako zanesljiv je par (trg, forma, goli, počitek). Single je samo par z oceno vsaj ${esc(MS())}.</dd>
+      <dt>1R</dt><dd>Ena enota = tvoj stalni vložek na single (nastaviš ga v zavihku Račun).</dd>
       <dt>1 / 2 / 1X / X2</dt><dd>Zmaga domačih / zmaga gostov / domači ne izgubijo / gostje ne izgubijo.</dd>
       <dt>Odprt / Zadet / Nezadet / Razveljavljen</dt><dd>Čaka na rezultat / zmaga / poraz / tekma ni bila odigrana (vložek nazaj).</dd></dl>
-    <h3>Kdaj se kaj zgodi</h3><p>Model poskuša vsako uro od ${esc(sTimes)}, dokler tiket dneva ni objavljen (GitHub zagone včasih zamudi za več ur, zato poskuša večkrat). Če prvi pregled ne najde tiketa, pogleda še enkrat, najprej ${RESCAN_GAP_H} ur kasneje. Objavljen tiket se nikoli ne spremeni.</p>`;
+    <h3>Kdaj se kaj zgodi</h3><p>Model poskuša vsako uro od ${esc(sTimes)}, dokler singli dneva niso objavljeni (GitHub zagone včasih zamudi za več ur, zato poskuša večkrat). Če prvi pregled ne najde singla, pogleda še enkrat, najprej ${RESCAN_GAP_H} ur kasneje. Objavljeni singli se nikoli ne spremenijo.</p>`;
   $("#guideIn").innerHTML = `<div class="guide-s"><h2 style="margin:0 0 6px">${tx("gT")}</h2>${status}${body}
     <p class="small muted" style="margin-top:16px">${tx("foot")}</p><button class="btn" data-close style="width:100%;margin-top:6px">${en ? "Got it" : "Razumem"}</button></div>`;
 }
 function setLang(l) { LANG = l; UI.lang = l; saveUI(); applyLang(); renderAll(); if (!$("#news").hidden) renderNews(); if (isLanding()) renderLanding(); enTree(document.body); }
 function phoneScreen() {
-  const s = S(), t = s.today, ok = t && t.id && t.status !== "EMPTY";
+  const s = S(), t = s.today, ok = t && t.id && t.status !== "EMPTY", en = LANG === "en";
+  const legs = ok ? t.legs || [] : [], pl = legs.filter(gPlay), avgP = legs.length ? Math.round(avgA(legs.map(g => g.true_prob || 0)) * 100) : 0;
   const body = !ok ? `<div class="ph-pick"><div><b>${tx("fallback")}</b></div></div>`
-    : t.status === "NO_PLAY" ? `<div class="ph-pick"><div><b>NO PLAY</b><span>${LANG === "en" ? "Not enough reliable matches – no ticket." : "Premalo zanesljivih tekem – brez tiketa."}</span></div></div>`
-    : `<div class="ph-tk"><small>${tx("pOdds")}</small><b class="num big">${fx(t.total_odds)}</b><div class="row2"><span><b>${fx(t.combined_prob_pct, 1)}%</b>${tx("pProb")}</span><span><b>${esc(t.avg_score)}</b>${tx("pScore")}</span><span><b>${t.legs.length}</b>${LANG === "en" ? "picks" : "pari"}</span></div></div>
-       ${t.legs.slice(0, 3).map(g => `<div class="ph-pick">${av(g.home_team, "xs")}<div><b>${esc(g.pick_label)}</b><span>${esc(g.home_team)} – ${esc(g.away_team)}</span></div><em>${fx(g.odds)}</em></div>`).join("")}`;
+    : t.status === "NO_PLAY" || !legs.length ? `<div class="ph-pick"><div><b>NO PLAY</b><span>${en ? "Not enough reliable matches – no single." : "Premalo zanesljivih tekem – brez singla."}</span></div></div>`
+    : `<div class="ph-tk"><small>${tx("pOdds")}</small><b class="num big">${pl.length}</b><div class="row2"><span><b>${avgP}%</b>${tx("pProb")}</span><span><b>${esc(t.avg_score)}</b>${tx("pScore")}</span><span><b>1R</b>${en ? "per single" : "na single"}</span></div></div>
+       ${(pl.length ? pl : legs).slice(0, 3).map(g => `<div class="ph-pick">${av(g.home_team, "xs")}<div><b>${esc(g.pick_label)}</b><span>${esc(g.home_team)} – ${esc(g.away_team)}</span></div><em>${fx(g.odds)}</em></div>`).join("")}`;
   return `<div class="ph-notch"></div><div class="ph-scr"><div class="ph-bar"><span class="logo"><img src="icons/logo.svg" alt="" width="24" height="24"></span><b>DailyFold</b><span class="chip red live" style="margin-left:auto;padding:3px 8px;font-size:10px">LIVE</span></div>
     <div class="ph-h">${tx("todayH")}</div>${body}<div class="ph-btn">${tx("play")}</div><div class="ph-nav"><i class="on"></i><i></i><i></i></div></div>`;
 }
 function renderLanding() {
   const el = $("#landing"); if (!el) return;
-  const s = S(), st = s.stats || computeStats(s.history.tickets), t = s.today, ok = t && t.id && t.status === "PENDING" || t && t.status && ["WIN", "LOSS"].includes(t.status);
+  const s = S(), st = computeStats(s.history.tickets, "play"), t = s.today, ok = t && t.id && t.status === "PENDING" || t && t.status && ["WIN", "LOSS"].includes(t.status);
   const ICON_ = k => LICON[k] || "";
   el.innerHTML = `
   <div class="ln-fx"><canvas id="lnFx"></canvas></div>
@@ -1153,13 +1142,13 @@ function renderLanding() {
       <div class="ln-stats">
         <div><b class="num">${st.settled ? sgn(st.profit_r, 1) + "R" : "—"}</b><span>${tx("s1")}</span></div>
         <div><b class="num">${st.settled ? fx(st.hit_rate_pct, 0) + " %" : "—"}</b><span>${tx("s2")}</span></div>
-        <div><b class="num">2–3</b><span>${LANG === "en" ? "picks" : "pari"}</span></div>
+        <div><b class="num">1R</b><span>${LANG === "en" ? "per single" : "na single"}</span></div>
       </div>
     </div>
     <div class="ln-stage" id="lnStage">
       <div class="orbit o-a"></div><div class="orbit o-b"></div><div class="orbit o-c"></div>
       <div class="phone" data-depth="10">${phoneScreen()}</div>
-      <div class="fcard fc1" data-depth="34">${t && t.status === "PENDING" ? `<small>${tx("card1")}</small><div class="row"><b>${esc(t.id)}</b><span class="od">${fx(t.total_odds)}</span></div><span class="small muted">${t.legs.length} ${LANG === "en" ? "picks" : "pari"} · ${fx(t.combined_prob_pct, 1)} %</span>` : `<small>${tx("card1")}</small><b>${t && t.status === "NO_PLAY" ? "NO PLAY" : tx("fallback")}</b>`}</div>
+      <div class="fcard fc1" data-depth="34">${t && t.status === "PENDING" && isSD(t) ? `<small>${tx("card1")}</small><div class="row"><b>${esc(t.id)}</b><span class="od">${(t.legs || []).filter(gPlay).length}×</span></div><span class="small muted">${(t.legs || []).filter(gPlay).length} ${LANG === "en" ? "to play" : "za igro"} · ${(t.legs || []).length} ${LANG === "en" ? "qualified" : "kvalificiranih"}</span>` : `<small>${tx("card1")}</small><b>${t && t.status === "NO_PLAY" ? "NO PLAY" : tx("fallback")}</b>`}</div>
       <div class="fcard fc2" data-depth="22"><small>ROI</small><b class="num big">${st.settled ? sgn(st.roi_pct, 1) + "%" : "—"}</b></div>
     </div>
   </div>
@@ -1253,7 +1242,22 @@ const EN_EXACT = {
   "Stava": "Bet", "VS": "VS", "Igraj": "Play", "Samo spremljanje": "Tracking only", "Danes ne igraj": "Don’t play today", "Igraj ta tiket": "Play this ticket",
 };
 const EN_PH = [
-  ["Kaj naredim danes?", "What do I do today?"], ["Današnji tiket si že odigral ✓ – najdeš ga v Računu in Statistiki.", "You already played today’s ticket ✓ – find it in Account and Stats."],
+  ["Kaj naredim danes?", "What do I do today?"],
+  ["Današnji singli še niso objavljeni", "Today’s singles aren’t published yet"], ["Današnji singli", "Today’s singles"], ["Zadnji singli", "Last singles"],
+  ["Singli samo za spremljanje (kvote prenizke)", "Singles for tracking only (odds too low)"], ["Danes ne igraj – ni kvalificiranih singlov", "Don’t play today – no qualified singles"],
+  ["Singli za igro", "Singles to play"], ["Kvalificirani – kvota prenizka", "Qualified – odds too low"], ["Nasvet: igraj kot single (1R)", "Tip: play as a single (1R)"],
+  ["Kopiraj single", "Copy singles"], ["✓ Odigral sem single", "✓ I played the singles"], ["✓ Singli odigrani – zapisano v Račun in Statistiko", "✓ Singles played – saved to Account and Stats"],
+  ["✓ Singli spremljani – zapisano v Račun in Statistiko", "✓ Singles tracked – saved to Account and Stats"], ["Objavljeni singli se ne spreminjajo – tako je test pošten.", "Published singles never change – that keeps the test fair."],
+  ["Singli dneva", "Singles of the day"], ["Skupni vložek", "Total stake"], ["Če vsi zadenejo", "If all win"], ["Rezultat dneva", "Day result"], ["Ø verjetnost", "avg probability"],
+  ["Še ni singlov", "No singles yet"], ["Še niso objavljeni", "Not published yet"], ["Dnevi s singli", "Days with singles"], ["V plusu", "In profit"], ["V minusu", "In loss"], ["Brez singlov", "No singles"],
+  ["Za ta filter še ni dni.", "No days for this filter yet."], ["brez singlov – premalo zanesljivih tekem", "no singles – too few reliable fixtures"], ["Kvalificiran single", "Qualified single"],
+  ["Že med odprtimi singli", "Already among open singles"], ["Vsi singli skupaj (1R na single)", "All singles (1R each)"], ["Igrani singli (kvota dosežena, 1R)", "Played singles (odds reached, 1R)"],
+  ["Spremljani singli (po pošteni kvoti)", "Tracked singles (at fair odds)"], ["Kalibracija singlov", "Singles calibration"], ["Obračunani singli (W / L)", "Settled singles (W / L)"], ["Odprti singli (PENDING)", "Open singles (PENDING)"],
+  ["Moji singli (odigrani in spremljani)", "My singles (played and tracked)"], ["Tvoji singli", "Your singles"], ["Vložek na single – koliko € je 1R", "Stake per single – how many € is 1R"],
+  ["Moja najnižja kvota na single (pusti 0, če ne veš)", "My minimum odds per single (leave 0 if unsure)"], ["Igra: singli", "Play: singles"], ["Spremljanje: singli", "Tracking: singles"],
+  ["Še ni singla z oznako IGRA.", "No PLAY single yet."], ["Še ni singlov.", "No singles yet."], ["Singli se beležijo od 21. 12. 2026.", "Singles are logged from 21 Dec 2026."],
+  ["Prijavi se z Googlom, da se tukaj prikažejo tudi tvoji odigrani in spremljani singli.", "Sign in with Google to also see your played and tracked singles here."],
+  ["Singli čakajo na rezultate", "Singles waiting for results"], ["Danes ni singlov za igro.", "No singles to play today."], ["Današnji tiket si že odigral ✓ – najdeš ga v Računu in Statistiki.", "You already played today’s ticket ✓ – find it in Account and Stats."],
   ["Današnji tiket si že spremljal ✓ – najdeš ga v Računu in Statistiki.", "You already tracked today’s ticket ✓ – find it in Account and Stats."],
   ["Današnji tiket si že odigral ✓", "You already played today’s ticket ✓"], ["Današnji tiket si že spremljal ✓", "You already tracked today’s ticket ✓"],
   ["Današnji tiket še ni objavljen", "Today’s ticket isn’t published yet"], ["Današnji tiket", "Today’s ticket"], ["Zadnji tiket", "Last ticket"],
@@ -1301,7 +1305,7 @@ const EN_PH = [
   ["Vložek je vedno 1R. »Igra« = tiketi z dovolj visokimi kvotami, »Spremljanje« = ostali.", "The stake is always 1R. “Play” = tickets with high enough odds, “Tracking” = the rest."],
   ["Do vsaj 30 obračunanih tiketov so številke samo okvirne.", "Until at least 30 settled tickets, the numbers are only indicative."],
   ["Skupni rezultat vseh tiketov (1R na tiket)", "Overall result of all tickets (1R per ticket)"], ["Rezultat igranih tiketov (zahtevana kvota dosežena)", "Result of played tickets (required odds reached)"],
-  ["Rezultat spremljanih tiketov (po pošteni kvoti)", "Result of tracked tickets (at fair odds)"], ["Krivulja se pojavi po prvem obračunanem tiketu.", "The curve appears after the first settled ticket."],
+  ["Rezultat spremljanih tiketov (po pošteni kvoti)", "Result of tracked tickets (at fair odds)"], ["Krivulja se pojavi po prvem obračunanem singlu.", "The curve appears after the first settled single."],
   ["Obračunanih (W / L)", "Settled (W / L)"], ["Obračunanih", "Settled"], ["Povpr. kvota", "Avg odds"], ["Potrebna zadetnost", "Break-even hit rate"],
   ["Kalibracija tiketov", "Ticket calibration"], ["Obračunani tiketi (W / L)", "Settled tickets (W / L)"], ["Odprti tiketi (PENDING)", "Open tickets (PENDING)"],
   ["Najdaljši niz zmag", "Longest win streak"], ["Najdaljši niz porazov", "Longest losing streak"], ["Ø ocena: zadeti proti nezadetim", "Avg score: won vs lost"],

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""DailyFold scanner: dvostopenjski lijak -> data/today.json + PENDING tiket v data/history.json.
+"""DailyFold scanner: dvostopenjski lijak -> data/today.json + dan s singli v data/history.json.
 
-Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota 1.20-1.55, verjetnost >= 70 %, 1 par na tekmo, top 12.
+Od v2.0.0 ni več tiketov: vsak kvalificiran par (Score >= prag, brez veta) je SINGLE po 1R.
+Single se IGRA, če najvišja kvota doseže zahtevano (poštena kvota modela) in je vsaj 1.25; sicer se samo SPREMLJA.
+
+Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota 1.25-1.55, verjetnost >= 70 %, 1 par na tekmo, top 12.
 Korak 2 (globoka analiza): forma doma/gosti, goli, počitek (football-data.org, brez dodatnih klicev) -> Confidence Score 0-100.
 Brez FOOTBALL_DATA_KEY deluje v načinu MARKET_ONLY (samo tržna verjetnost).
 
-Pravilo nepristranskosti: objavljen tiket se NIKOLI ne spremeni (razen --force pred prvo začeto tekmo, kar se zapiše).
+Pravilo nepristranskosti: objavljeni singli dneva se NIKOLI ne spremenijo (razen --force pred prvo začeto tekmo, kar se zapiše).
 """
 from __future__ import annotations
 
@@ -128,47 +131,48 @@ def score_candidates(cfg: dict, mode: str, cands: list, fd: dict) -> list:
     return out
 
 
-def odds_decision(best, fair: float, margin: float = 0.0):
-    """Zahtevana kvota = poštena kvota (1/p) + rezerva. Najvišja kvota >= zahtevana -> PLAY (odigra se po najvišji kvoti),
+def odds_decision(best, fair: float, margin: float = 0.0, min_odds: float = 0.0):
+    """Zahtevana kvota = poštena kvota (1/p) + rezerva. Najvišja kvota >= zahtevana IN >= min_odds -> PLAY (odigra se po najvišji kvoti),
     sicer TRACK (samo spremljanje po pošteni kvoti za statistiko)."""
     req = round(fair * (1 + margin), 2)
-    if best is not None and best >= req:
+    if best is not None and best >= req and best >= min_odds:
         return "PLAY", round(best, 2), req
     return "TRACK", round(fair, 2), req
 
 
-def make_leg(c: dict, margin: float = 0.0) -> dict:
+def make_leg(c: dict, margin: float = 0.0, min_odds: float = 0.0) -> dict:
     o = c["mk"]["odds"][c["code"]]
     fair = round(1 / c["p"], 2)
-    mode, used, req = odds_decision(o["best"], fair, margin)
+    mode, used, req = odds_decision(o["best"], fair, margin, min_odds)
     return {
         "event_id": c["event_id"], "sport_key": SPORT.get(c["lc"]), "lc": c["lc"], "league": c["league"], "kickoff": c["kickoff"], "fd_id": c["fd_id"],
         "home_team": c["home_team"], "away_team": c["away_team"], "pick_code": c["code"],
         "pick_label": PICK_LABEL[c["code"]].format(h=c["home_team"], a=c["away_team"]), "odds": used, "odds_mode": mode, "odds_median": c["odds"],
-        "best_odds": o["best"], "best_book": o["best_book"], "fair_odds": fair, "req_odds": req,
+        "best_odds": o["best"], "best_book": o["best_book"], "fair_odds": fair, "req_odds": req, "min_odds": min_odds,
         "n_books": c["mk"]["n_books"], "devig_source": c["mk"]["devig_source"], "true_prob": round(c["p"], 3), "score": c["score"],
         "breakdown": c["breakdown"], "ctx": c.get("ctx"), "badges": c["badges"], "leg_status": "PENDING", "final_score": None,
     }
 
 
-def cand_record(c: dict, now, margin: float = 0.0) -> dict:
+def cand_record(c: dict, now, margin: float = 0.0, min_odds: float = 0.0) -> dict:
     """Zapis VSAKEGA kandidata (tudi zavrnjenega) za poznejše analize; rezultat obračuna settler."""
     o = c["mk"]["odds"][c["code"]]
     fair = round(1 / c["p"], 2)
-    mode, used, req = odds_decision(o["best"], fair, margin)
+    mode, used, req = odds_decision(o["best"], fair, margin, min_odds)
     d = local_date(now).isoformat()
     return {"id": f"{d}|{c['event_id']}|{c['code']}", "scan_date": d, "scanned_at": iso(now), "event_id": c["event_id"], "fd_id": c.get("fd_id"), "lc": c["lc"], "league": c["league"],
             "kickoff": c["kickoff"], "home_team": c["home_team"], "away_team": c["away_team"], "pick_code": c["code"],
             "pick_label": PICK_LABEL[c["code"]].format(h=c["home_team"], a=c["away_team"]), "odds_median": c["odds"], "best_odds": o["best"], "best_book": o["best_book"],
-            "fair_odds": fair, "req_odds": req, "odds": used, "odds_mode": mode, "true_prob": round(c["p"], 3), "score": c.get("score"),
+            "fair_odds": fair, "req_odds": req, "min_odds": min_odds, "odds": used, "odds_mode": mode, "true_prob": round(c["p"], 3), "score": c.get("score"),
             "breakdown": c.get("breakdown"), "ctx": c.get("ctx"), "badges": c.get("badges", []), "stage": c.get("stage", "NOT_SCORED"), "reason": c.get("reason"), "ticket_id": c.get("ticket_id"),
             "leg_status": "PENDING", "final_score": None}
 
 
-def build_ticket(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: list, scored: list, used: set) -> dict:
+def build_day(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: list, scored: list, used: set) -> dict:
+    """Singli dneva: VSAK par s Score >= prag (brez veta, ne že odprt) je single po 1R.
+    PLAY = najvišja kvota >= zahtevana in >= odds_min; TRACK = samo spremljanje. Brez kvalificiranih parov = NO_PLAY."""
     today = local_date(now)
-    flog, picked = [], []
-    elig = []
+    flog, elig = [], []
     for c in scored:
         name = f"{c['home_team']} – {c['away_team']}"
         tag = f"{c['code']} @ {c['odds']:.2f}"
@@ -176,54 +180,49 @@ def build_ticket(cfg: dict, now, mode: str, min_score: int, cands: list, rejecte
             c["stage"], c["reason"] = "VETO", c["veto"]
             flog.append({"match": name, "pick": tag, "score": None, "reason": c["veto"], "_p": c["p"]})
         elif c["event_id"] in used or (c["fd_id"] and ("fd", c["fd_id"]) in used):
-            c["stage"], c["reason"] = "DUP", "Tekma je že na drugem odprtem tiketu"
-            flog.append({"match": name, "pick": tag, "score": c["score"], "reason": "Tekma je že na drugem odprtem tiketu", "_p": c["p"]})
+            c["stage"], c["reason"] = "DUP", "Tekma je že med odprtimi singli prejšnjega dne"
+            flog.append({"match": name, "pick": tag, "score": c["score"], "reason": c["reason"], "_p": c["p"]})
         elif c["score"] < min_score:
             c["stage"], c["reason"] = "BELOW_SCORE", f"Score {c['score']} je pod pragom {min_score}"
-            flog.append({"match": name, "pick": tag, "score": c["score"], "reason": f"Score {c['score']} je pod pragom {min_score}", "_p": c["p"]})
+            flog.append({"match": name, "pick": tag, "score": c["score"], "reason": c["reason"], "_p": c["p"]})
         else:
+            c["stage"], c["reason"] = "SELECTED", None
             elig.append(c)
     elig.sort(key=lambda c: (-c["score"], -c["p"]))
-    picked, extra = elig[: cfg["max_legs"]], elig[cfg["max_legs"]:]
-    for c in extra:
-        c["stage"], c["reason"] = "NOT_TOP", "Ni med najboljšimi: tiket že ima pare z višjim Score"
-        flog.append({"match": f"{c['home_team']} – {c['away_team']}", "pick": f"{c['code']} @ {c['odds']:.2f}", "score": c["score"],
-                     "reason": f"Ni med {cfg['max_legs']} najboljšimi: tiket že ima pare z višjim Score", "_p": c["p"]})
     flog = sorted(flog + rejected, key=lambda x: -x["_p"])[:5]
     for x in flog:
         x.pop("_p", None)
-    base = {"id": ticket_id(today), "date": today.isoformat(), "mode": mode, "generated_at": iso(now), "min_score": min_score, "filter_log": flog,
-            "candidates_found": len(cands), "scored": len(scored)}
-    for c in picked:
-        c["stage"], c["reason"] = ("SELECTED", None) if len(picked) >= cfg["min_legs"] else ("POOL", "Premalo parov za tiket (NO PLAY)")
-    if len(picked) < cfg["min_legs"]:
-        if not cands:
-            why = f"Ni tekem s kvoto {cfg['odds_min']:.2f}–{cfg['odds_max']:.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
-        else:
-            why = f"Samo {len(picked)} par(ov) s Score ≥ {min_score} (potrebna sta vsaj {cfg['min_legs']})"
-        return {**base, "status": "NO_PLAY", "stake_r": 0.0, "total_odds": None, "combined_prob_pct": None, "avg_score": None, "profit_r": 0.0, "no_play_reason": why, "legs": []}
-    legs = [make_leg(c, cfg.get('req_margin', 0.0)) for c in picked]
-    return {**base, "status": "PENDING", "stake_r": 1.0, "total_odds": round(math.prod(g["odds"] for g in legs), 2),
-            "combined_prob_pct": round(math.prod(g["true_prob"] for g in legs) * 100, 1), "avg_score": int(round(sum(g["score"] for g in legs) / len(legs))),
-            "profit_r": 0.0, "play": all(g["odds_mode"] == "PLAY" for g in legs),
-            "odds_best": round(math.prod(g["best_odds"] for g in legs), 2), "legs": legs}
+    base = {"id": ticket_id(today), "date": today.isoformat(), "kind": "singles", "mode": mode, "generated_at": iso(now), "min_score": min_score,
+            "min_odds": cfg["odds_min"], "filter_log": flog, "candidates_found": len(cands), "scored": len(scored)}
+    if not elig:
+        why = (f"Ni tekem s kvoto {cfg['odds_min']:.2f}–{cfg['odds_max']:.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
+               if not cands else f"Noben par ni dosegel Score {min_score}")
+        return {**base, "status": "NO_PLAY", "stake_r": 0.0, "n_play": 0, "n_track": 0, "avg_score": None, "profit_r": 0.0, "track_r": 0.0,
+                "no_play_reason": why, "legs": []}
+    legs = [make_leg(c, cfg.get("req_margin", 0.0), cfg["odds_min"]) for c in elig]
+    n_play = sum(g["odds_mode"] == "PLAY" for g in legs)
+    return {**base, "status": "PENDING", "stake_r": float(n_play), "n_play": n_play, "n_track": len(legs) - n_play,
+            "avg_score": int(round(sum(g["score"] for g in legs) / len(legs))), "profit_r": 0.0, "track_r": 0.0, "play": n_play > 0, "legs": legs}
+
+
+build_ticket = build_day  # združljivost s starimi klici
 
 
 def run_scan_full(cfg: dict, now, mode: str, min_score: int, fd: dict, events_by_league: dict, used: set | None = None):
-    """Vrne (tiket, zapisi_kandidatov)."""
+    """Vrne (dan s singli, zapisi_kandidatov)."""
     cands, rejected = collect_candidates(cfg, now, mode, fd, events_by_league)
     scored = score_candidates(cfg, mode, cands, fd)
-    t = build_ticket(cfg, now, mode, min_score, cands, rejected, scored, used or set())
+    t = build_day(cfg, now, mode, min_score, cands, rejected, scored, used or set())
     tid = t["id"]
     scored_keys = {(c["event_id"], c["code"]) for c in scored}
     rest = [c for c in cands if (c["event_id"], c["code"]) not in scored_keys]
-    margin = cfg.get("req_margin", 0.0)
+    margin, mo = cfg.get("req_margin", 0.0), cfg["odds_min"]
     recs = []
     for c in scored:
         if c.get("stage") == "SELECTED":
             c["ticket_id"] = tid
-        recs.append(cand_record(c, now, margin))
-    recs += [cand_record({**c, "stage": "NOT_SCORED", "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)"}, now, margin) for c in rest]
+        recs.append(cand_record(c, now, margin, mo))
+    recs += [cand_record({**c, "stage": "NOT_SCORED", "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)"}, now, margin, mo) for c in rest]
     return t, recs
 
 
@@ -233,7 +232,7 @@ def run_scan(cfg: dict, now, mode: str, min_score: int, fd: dict, events_by_leag
 
 def dedupe_entries(entries: list) -> list:
     """Ena tekma = en zapis. Skener gleda 28 h naprej, zato isto tekmo zapiše več dni zapored.
-    Obdrži se zapis s tiketa (SELECTED), sicer najnovejši pregled; starejši dvojniki izginejo."""
+    Obdrži se zapis singla (SELECTED), sicer najnovejši pregled; starejši dvojniki izginejo."""
     best: dict = {}
     for e in entries:
         k = e.get("event_id") or ("fd", e.get("fd_id"), e.get("home_team"), e.get("away_team"))
@@ -287,7 +286,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=["auto", "HYBRID", "MARKET_ONLY"], default="auto")
     ap.add_argument("--min-score", default="", help="prag Score (prazno ali 0 = iz config.json, privzeto 70)")
-    ap.add_argument("--force", action="store_true", help="ponovni sken, če je današnji tiket brez začete tekme (zapiše se v tiket)")
+    ap.add_argument("--force", action="store_true", help="ponovni sken, če današnji singli še nimajo začete tekme (zapiše se v dan)")
     ap.add_argument("--dry-run", action="store_true", help="samo izpiši, ne zapiši datotek")
     ap.add_argument("--manual", action="store_true", help="ročni zagon: dovoli ponovni sken NO_PLAY dneva kadarkoli")
     a = ap.parse_args(argv)
@@ -316,9 +315,9 @@ def main(argv=None) -> int:
     if existing and existing["status"] != "NO_PLAY":
         started = any(parse_iso(g["kickoff"]) <= now for g in existing.get("legs", []))
         if not (a.force and existing["status"] == "PENDING" and not started):
-            log(f"Današnji tiket {tid} ({existing['status']}) je že objavljen in se ne spreminja – 0 API klicev.")
+            log(f"Današnji singli {tid} ({existing['status']}) so že objavljeni in se ne spreminjajo – 0 API klicev.")
             return 0
-        log("--force: tiket še nima začete tekme, ponovni sken (zabeleženo).")
+        log("--force: noben single še nima začete tekme, ponovni sken (zabeleženo).")
     if existing and existing["status"] == "NO_PLAY" and not (a.force or a.manual):
         # Samodejni zagoni tečejo vsako uro (GitHub jih zna zamuditi ali izpustiti). Da to ne porablja klicev:
         # NO_PLAY dan se samodejno pregleda največ še ENKRAT in to šele RESCAN_GAP_H ur po prvem pregledu.
@@ -351,7 +350,7 @@ def main(argv=None) -> int:
         t["attempts"] = existing.get("attempts", 1) + 1
         if existing["status"] == "NO_PLAY" and t["status"] == "PENDING":
             t["upgraded_from_no_play"] = existing.get("generated_at")
-    log(f"Tiket {t['id']}: {t['status']}" + (f" · kvota {t['total_odds']} · {len(t['legs'])} pari · Ø Score {t['avg_score']}" if t["status"] == "PENDING" else f" · {t['no_play_reason']}"))
+    log(f"Dan {t['id']}: {t['status']}" + (f" · {len(t['legs'])} singlov ({t['n_play']} za igro, {t['n_track']} spremljanje) · Ø Score {t['avg_score']}" if t["status"] == "PENDING" else f" · {t['no_play_reason']}"))
     if a.dry_run:
         import json
         print(json.dumps({"ticket": t, "candidates": len(recs)}, ensure_ascii=False, indent=2))

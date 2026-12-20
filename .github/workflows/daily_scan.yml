@@ -4,7 +4,7 @@ on:
   schedule:
     # GitHub samodejne zagone pogosto zamudi za več ur ali jih izpusti, zato poskusi VSAKO URO ob :23
     # od 06:23 do 16:23 UTC (pozimi 07:23–17:23, poleti 08:23–18:23 po slovenskem času).
-    # Klici se NE podvajajo: ko je tiket objavljen, vsak naslednji zagon porabi 0 klicev;
+    # Klici se NE podvajajo: ko so singli dneva objavljeni, vsak naslednji zagon porabi 0 klicev;
     # NO_PLAY dan se samodejno pregleda največ še enkrat, najprej 5 h po prvem pregledu.
     - cron: "23 6-16 * * *"
   workflow_dispatch:
@@ -20,7 +20,7 @@ on:
         type: choice
         options: [auto, HYBRID, MARKET_ONLY]
       force:
-        description: "true = ponovni sken današnjega tiketa (samo če nobena tekma še ni začeta)"
+        description: "true = ponovni sken današnjih singlov (samo če nobena tekma še ni začeta)"
         required: false
         default: "false"
       auto:

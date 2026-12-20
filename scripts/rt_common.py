@@ -25,7 +25,7 @@ except ImportError:  # testi brez omrežja ne potrebujejo requests
 
 from bookmakers import ALLOWED, BLOCKED
 
-VERSION = "1.5.1"
+VERSION = "2.0.0"
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TZ = ZoneInfo("Europe/Ljubljana")
@@ -355,26 +355,45 @@ def result_of(code: str, h: int, a: int) -> bool:
     return {"1": h > a, "2": a > h, "1X": h >= a, "X2": a >= h}[code]
 
 
+def leg_r(g: dict) -> float:
+    """Profit enega singla v R (vložek 1R): zmaga = kvota - 1, poraz = -1, sicer 0."""
+    st = g.get("leg_status")
+    return round(g["odds"] - 1, 4) if st == "WIN" else -1.0 if st == "LOSS" else 0.0
+
+
 def recompute_ticket(t: dict, now: datetime | None = None) -> dict:
-    """Iz statusov parov izračuna status tiketa in profit (ravni vložek)."""
+    """Dan s singli: profit_r = vsota igranih singlov (1R vsak), track_r = vsota spremljanih (po pošteni kvoti).
+    Status: PENDING dokler je kak single odprt; potem WIN (plus), LOSS (minus) ali VOID (0).
+    Stari tiketi (pred v2.0.0, brez kind=singles) se obračunajo kot prej (akumulator)."""
     legs = t.get("legs", [])
     if not legs:
         return t
     st = [g.get("leg_status", "PENDING") for g in legs]
-    stake = float(t.get("stake_r", 1.0))
     prev = t.get("status")
-    if "LOSS" in st:
-        t["status"], t["profit_r"] = "LOSS", round(-stake, 2)
-    elif "PENDING" in st:
-        t["status"], t["profit_r"] = "PENDING", 0.0
-    else:
-        wins = [g for g in legs if g["leg_status"] == "WIN"]
-        if not wins:
-            t["status"], t["profit_r"] = "VOID", 0.0
+    if t.get("kind") == "singles":
+        play = [g for g in legs if g.get("odds_mode") == "PLAY"]
+        trk = [g for g in legs if g.get("odds_mode") != "PLAY"]
+        t["profit_r"] = round(sum(leg_r(g) for g in play), 2)
+        t["track_r"] = round(sum(leg_r(g) for g in trk), 2)
+        if "PENDING" in st:
+            t["status"] = "PENDING"
         else:
-            eff = round(math.prod(g["odds"] for g in wins), 2)
-            t["status"], t["profit_r"] = "WIN", round((eff - 1) * stake, 2)
-            t["settled_odds"] = eff
+            net = t["profit_r"] if play else t["track_r"]
+            t["status"] = "VOID" if all(x == "VOID" for x in st) else "WIN" if net > 0 else "LOSS" if net < 0 else "VOID"
+    else:
+        stake = float(t.get("stake_r", 1.0))
+        if "LOSS" in st:
+            t["status"], t["profit_r"] = "LOSS", round(-stake, 2)
+        elif "PENDING" in st:
+            t["status"], t["profit_r"] = "PENDING", 0.0
+        else:
+            wins = [g for g in legs if g["leg_status"] == "WIN"]
+            if not wins:
+                t["status"], t["profit_r"] = "VOID", 0.0
+            else:
+                eff = round(math.prod(g["odds"] for g in wins), 2)
+                t["status"], t["profit_r"] = "WIN", round((eff - 1) * stake, 2)
+                t["settled_odds"] = eff
     if t["status"] != "PENDING" and prev == "PENDING" and not t.get("settled_at"):
         t["settled_at"] = iso(now or now_utc())
     return t
@@ -392,7 +411,7 @@ def _curve(done: list):
 
 
 def is_play(e: dict) -> bool:
-    """Tip je »igran« samo, če je bil NA TIKETU in je najvišja kvota dosegla zahtevano.
+    """Single je »igran« samo, če je bil KVALIFICIRAN (stage SELECTED) in je najvišja kvota dosegla zahtevano.
     odds_mode sam pove le, ali je kvota dosežena – izločen kandidat (npr. pod pragom Score) nikoli ni igran."""
     return e.get("stage", "SELECTED") == "SELECTED" and e.get("odds_mode") == "PLAY"
 
@@ -421,37 +440,52 @@ def cand_stats(entries: list) -> dict:
     }
 
 
-def compute_stats(tickets: list[dict], candidates: list | None = None) -> dict:
-    done = sorted((t for t in tickets if t["status"] in ("WIN", "LOSS")), key=lambda t: t["date"])
-    w, l = [t for t in done if t["status"] == "WIN"], [t for t in done if t["status"] == "LOSS"]
-    cum, dd, curve = _curve(done)
-    pdone = [t for t in done if t.get("play")]
-    pcum, pdd, pcurve = _curve(pdone)
-    pw = sum(t["status"] == "WIN" for t in pdone)
+def _singles(tickets: list[dict]) -> list[dict]:
+    """Vsi singli iz dni (kind=singles), urejeni po začetku tekme. Stari tiketi (akumulatorji) niso singli."""
+    out = [dict(g, _date=t["date"]) for t in tickets if t.get("kind") == "singles" for g in t.get("legs", [])]
+    return sorted(out, key=lambda g: (g.get("kickoff") or "", g["_date"]))
+
+
+def _sstats(done: list[dict]) -> dict:
+    cum = peak = dd = 0.0
+    curve = [{"date": "start", "cum": 0.0}]
     bw = bl = cw = cl = 0
-    for t in done:
-        if t["status"] == "WIN":
+    for g in done:
+        cum += leg_r(g)
+        peak, dd = max(peak, cum), max(dd, peak - cum)
+        curve.append({"date": g["_date"], "cum": round(cum, 2)})
+        if g["leg_status"] == "WIN":
             cw, cl = cw + 1, 0
         else:
             cl, cw = cl + 1, 0
         bw, bl = max(bw, cw), max(bl, cl)
+    n, w = len(done), sum(g["leg_status"] == "WIN" for g in done)
     avg = lambda a: sum(a) / len(a) if a else 0.0
-    factors = {}
-    for k in FACTOR_MAX:
-        f = lambda arr: avg([g["breakdown"][k] for t in arr for g in t["legs"] if g.get("breakdown", {}).get(k) is not None])
-        factors[k] = {"win": round(f(w), 1), "loss": round(f(l), 1)}
-    n = len(done)
+    return {"settled": n, "wins": w, "losses": n - w, "profit_r": round(cum, 2), "roi_pct": round(cum / n * 100, 1) if n else 0.0,
+            "hit_rate_pct": round(w / n * 100, 1) if n else 0.0, "max_drawdown_r": round(dd, 2), "avg_odds": round(avg([g["odds"] for g in done]), 2),
+            "best_win_streak": bw, "worst_loss_streak": bl, "equity_curve": curve}
+
+
+def compute_stats(tickets: list[dict], candidates: list | None = None) -> dict:
+    """Statistika SINGLOV (1R na single). »play« = igrani singli (kvota dosežena), ostalo skupaj z spremljanimi."""
+    sg = _singles(tickets)
+    done = [g for g in sg if g.get("leg_status") in ("WIN", "LOSS")]
+    w = [g for g in done if g["leg_status"] == "WIN"]
+    l = [g for g in done if g["leg_status"] == "LOSS"]
+    avg = lambda a: sum(a) / len(a) if a else 0.0
+    factors = {k: {"win": round(avg([g["breakdown"][k] for g in w if (g.get("breakdown") or {}).get(k) is not None]), 1),
+                   "loss": round(avg([g["breakdown"][k] for g in l if (g.get("breakdown") or {}).get(k) is not None]), 1)} for k in FACTOR_MAX}
+    pdone = [g for g in done if g.get("odds_mode") == "PLAY"]
+    tdone = [g for g in done if g.get("odds_mode") != "PLAY"]
     out = {
-        "updated_at": iso(now_utc()), "settled": n, "wins": len(w), "losses": len(l),
-        "pending": sum(t["status"] == "PENDING" for t in tickets), "no_play_days": sum(t["status"] == "NO_PLAY" for t in tickets),
-        "profit_r": round(cum, 2), "roi_pct": round(cum / n * 100, 1) if n else 0.0, "hit_rate_pct": round(len(w) / n * 100, 1) if n else 0.0,
-        "max_drawdown_r": round(dd, 2), "avg_odds": round(avg([t["total_odds"] for t in done]), 2),
-        "best_win_streak": bw, "worst_loss_streak": bl,
-        "avg_score_win": round(avg([t["avg_score"] for t in w]), 1), "avg_score_loss": round(avg([t["avg_score"] for t in l]), 1),
-        "factors": factors, "equity_curve": curve,
-        "play": {"settled": len(pdone), "wins": pw, "profit_r": round(pcum, 2), "roi_pct": round(pcum / len(pdone) * 100, 1) if pdone else 0.0,
-                 "hit_rate_pct": round(pw / len(pdone) * 100, 1) if pdone else 0.0, "max_drawdown_r": round(pdd, 2), "equity_curve": pcurve,
-                 "pending": sum(t["status"] == "PENDING" and bool(t.get("play")) for t in tickets)},
+        "updated_at": iso(now_utc()), "unit": "single", **_sstats(done),
+        "pending": sum(g.get("leg_status") == "PENDING" for g in sg), "no_play_days": sum(t["status"] == "NO_PLAY" for t in tickets),
+        "days": sum(1 for t in tickets if t.get("kind") == "singles"),
+        "avg_score_win": round(avg([g["score"] for g in w if g.get("score") is not None]), 1),
+        "avg_score_loss": round(avg([g["score"] for g in l if g.get("score") is not None]), 1),
+        "factors": factors,
+        "play": {**_sstats(pdone), "pending": sum(g.get("leg_status") == "PENDING" and g.get("odds_mode") == "PLAY" for g in sg)},
+        "track": _sstats(tdone),
     }
     if candidates is not None:
         out["candidates"] = cand_stats(candidates)
@@ -469,8 +503,8 @@ def append_update(entry: dict, cap: int = 40) -> None:
 def scan_update_entry(now, mode: str, t: dict, recs: list, fixtures: int, leagues: int, usage: dict | None = None) -> dict:
     cands = sorted(recs, key=lambda r: (-(r.get("score") or 0), -r.get("true_prob", 0)))[:12]
     return {"at": iso(now), "mode": "scan", "scan_mode": mode, "version": VERSION, "leagues": leagues, "fixtures": fixtures,
-            "candidates": len(recs), "ticket_id": t.get("id"), "status": t.get("status"), "play": bool(t.get("play")),
-            "total_odds": t.get("total_odds"), "legs": len(t.get("legs", [])), "avg_score": t.get("avg_score"), "reason": t.get("no_play_reason"),
+            "candidates": len(recs), "ticket_id": t.get("id"), "status": t.get("status"), "play": bool(t.get("play")), "kind": t.get("kind"),
+            "n_play": t.get("n_play", 0), "n_track": t.get("n_track", 0), "legs": len(t.get("legs", [])), "avg_score": t.get("avg_score"), "reason": t.get("no_play_reason"),
             "usage": usage or {},
             "cands": [{"id": r["id"], "home": r["home_team"], "away": r["away_team"], "league": r["league"], "kickoff": r["kickoff"], "k": r["pick_code"],
                        "odds": r["odds"], "mode": r["odds_mode"], "score": r.get("score"), "stage": r.get("stage")} for r in cands],

@@ -23,7 +23,7 @@ VOID_STATUS = {"POSTPONED", "CANCELLED", "AWARDED"}
 
 
 def pending_legs(hist: dict):
-    """Pari na tiketih + zabeleženi kandidati (hist['_cands'] = seznam zapisov, obravnavani enako kot pari)."""
+    """Singli dni (prej pari na tiketih) + zabeleženi kandidati (hist['_cands'] = seznam zapisov, obravnavani enako kot pari)."""
     out = [(t, g) for t in hist.get("tickets", []) for g in t.get("legs", []) if g.get("leg_status") == "PENDING"]
     out += [(None, e) for e in hist.get("_cands", []) if e.get("leg_status") == "PENDING"]
     return out
@@ -90,7 +90,7 @@ def main(argv=None) -> int:
     clog = read_json(DATA / "candidates.json", {"entries": []})
     hist["_cands"] = clog.get("entries", [])
     if not pending_legs(hist):
-        log("Ni odprtih tiketov (PENDING) – 0 API klicev.")
+        log("Ni odprtih singlov (PENDING) – 0 API klicev.")
         return 0
     due = due_legs(hist, now, cfg.get("settle_after_hours", 2))
     if not due:
@@ -126,12 +126,12 @@ def main(argv=None) -> int:
     write_json(DATA / "candidates.json", clog)
     write_json(DATA / "stats.json", compute_stats(hist["tickets"], clog["entries"]))
     write_json(DATA / "meta.json", meta)
-    # današnji tiket naj bo skladen z zgodovino
+    # današnji dan (singli) naj bo skladen z zgodovino
     today = read_json(DATA / "today.json", {})
     cur = next((t for t in hist["tickets"] if t["id"] == today.get("id")), None)
     if cur:
-        write_json(DATA / "today.json", {**today, **{k: cur[k] for k in ("status", "profit_r", "legs") if k in cur}, **({"settled_at": cur["settled_at"]} if cur.get("settled_at") else {})})
-    log(f"Obračunanih tiketov skupaj: {len(wl)}")
+        write_json(DATA / "today.json", {**today, **{k: cur[k] for k in ("status", "profit_r", "track_r", "legs") if k in cur}, **({"settled_at": cur["settled_at"]} if cur.get("settled_at") else {})})
+    log(f"Obračunanih dni skupaj: {len(wl)}")
     res = [{"ticket_id": t["id"], "home": g["home_team"], "away": g["away_team"], "k": g["pick_code"], "odds": g.get("odds"), "result": g["leg_status"], "score": g.get("final_score")}
            for t, g in before if t is not None and g.get("leg_status") in ("WIN", "LOSS", "VOID")]
     ncand = sum(1 for t, g in before if t is None and g.get("leg_status") in ("WIN", "LOSS", "VOID"))

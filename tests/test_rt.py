@@ -89,19 +89,33 @@ class TestScan(unittest.TestCase):
                       event("e3", "Mainz", "Bochum", ko, 2.0, 3.4, 3.6)]}
         return fd, evs
 
-    def test_hybrid_ticket(self):
+    def test_hybrid_singles(self):
         fd, evs = self.hybrid()
         t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
         self.assertEqual(t["status"], "PENDING", t.get("no_play_reason"))
-        self.assertTrue(2 <= len(t["legs"]) <= 3)
+        self.assertEqual(t["kind"], "singles")
+        self.assertGreaterEqual(len(t["legs"]), 1)
         for g in t["legs"]:
-            self.assertTrue(1.20 <= g["odds"] <= 1.55)
+            self.assertTrue(1.25 <= g["odds_median"] <= 1.55)
             self.assertGreaterEqual(g["score"], 76)
             self.assertAlmostEqual(sum(g["breakdown"].values()), g["score"], delta=1.5)
             self.assertEqual(g["leg_status"], "PENDING")
-        self.assertAlmostEqual(t["total_odds"], round(t["legs"][0]["odds"] * t["legs"][1]["odds"] * (t["legs"][2]["odds"] if len(t["legs"]) > 2 else 1), 2), places=2)
-        self.assertEqual(len({g["event_id"] for g in t["legs"]}), len(t["legs"]))  # največ 1 par na tekmo
+            if g["odds_mode"] == "PLAY":
+                self.assertGreaterEqual(g["best_odds"], max(g["req_odds"], 1.25))
+        self.assertEqual(t["n_play"] + t["n_track"], len(t["legs"]))
+        self.assertEqual(t["stake_r"], float(t["n_play"]))  # 1R na igran single
+        self.assertEqual(t["play"], t["n_play"] > 0)
+        self.assertEqual(len({g["event_id"] for g in t["legs"]}), len(t["legs"]))  # največ 1 single na tekmo
         self.assertEqual(t["id"], "DF-20261217")
+
+    def test_single_qualified_pick_is_enough(self):
+        """Prej je bil potreben 2. par za tiket (NO PLAY). Zdaj je en kvalificiran par že single."""
+        fd, evs = self.hybrid()
+        evs["PL"] = evs["PL"][:1]
+        t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
+        if any(c["score"] >= 76 for c in scanner.score_candidates(CFG, "HYBRID", scanner.collect_candidates(CFG, NOW, "HYBRID", fd, evs)[0], fd) if not c["veto"]):
+            self.assertEqual(t["status"], "PENDING")
+            self.assertEqual(len(t["legs"]), 1)
 
     def test_veto_lost_two(self):
         fd, evs = self.hybrid(fav_losses_last=True)
@@ -114,13 +128,15 @@ class TestScan(unittest.TestCase):
         fd["PL"] = [m for m in fd["PL"]]
         t = scanner.run_scan(CFG, NOW, "HYBRID", 76, fd, evs)
         self.assertTrue(any("počitka" in f["reason"] for f in t["filter_log"]), t["filter_log"])
-        self.assertEqual(t["status"], "NO_PLAY")
+        vetoed = {f["match"].split(" – ")[0] for f in t["filter_log"] if "počitka" in f["reason"]}
+        self.assertFalse(vetoed & {g["home_team"] for g in t["legs"]})  # vetiran par nikoli ni single
 
     def test_threshold_and_no_play(self):
         fd, evs = self.hybrid()
         t = scanner.run_scan(CFG, NOW, "HYBRID", 99, fd, evs)
         self.assertEqual(t["status"], "NO_PLAY")
         self.assertEqual(t["stake_r"], 0.0)
+        self.assertEqual(t["legs"], [])
         self.assertIn("Score", t["no_play_reason"])
 
     def test_market_only(self):
@@ -191,15 +207,45 @@ class TestSettle(unittest.TestCase):
             with mock.patch.object(settler, "DATA", Path(d)), mock.patch.object(settler, "http_get", side_effect=AssertionError("API ne sme biti poklican")):
                 self.assertEqual(settler.main([]), 0)
 
+    @staticmethod
+    def day(i, legs, kind="singles"):
+        t = {"id": f"DF-{i}", "date": f"2026-12-{i:02d}", "kind": kind, "status": "PENDING", "legs": legs, "profit_r": 0.0}
+        return rc.recompute_ticket(t)
+
+    @staticmethod
+    def leg(st, odds, mode="PLAY", score=80, h=0):
+        return {"leg_status": st, "odds": odds, "odds_mode": mode, "score": score, "kickoff": f"2026-12-01T{12 + h:02d}:00:00Z",
+                "breakdown": {"market": 30, "form": 20, "goals": 20, "context": 10}}
+
+    def test_day_of_singles(self):
+        t = self.day(1, [self.leg("WIN", 1.30), self.leg("WIN", 1.40), self.leg("LOSS", 1.35), self.leg("WIN", 1.50, "TRACK")])
+        self.assertEqual(t["profit_r"], -0.3)  # 0.30 + 0.40 - 1 (spremljani se ne štejejo)
+        self.assertEqual(t["track_r"], 0.5)
+        self.assertEqual(t["status"], "LOSS")
+        self.assertEqual(self.day(2, [self.leg("WIN", 1.30), self.leg("PENDING", 1.3)])["status"], "PENDING")
+        self.assertEqual(self.day(3, [self.leg("WIN", 1.30, "TRACK")])["status"], "WIN")  # samo spremljano: status po spremljanih
+        self.assertEqual(self.day(3, [self.leg("WIN", 1.30, "TRACK")])["profit_r"], 0.0)
+        self.assertEqual(self.day(4, [self.leg("VOID", 1.30)])["status"], "VOID")
+
+    def test_old_ticket_still_accumulator(self):
+        t = self.day(5, [self.leg("WIN", 1.30), self.leg("WIN", 1.40)], kind=None)
+        self.assertEqual((t["status"], t["profit_r"]), ("WIN", 0.82))
+
     def test_stats(self):
-        mk = lambda i, st, p, s: {"id": f"DF-{i}", "date": f"2026-12-{i:02d}", "status": st, "profit_r": p, "total_odds": 2.0, "avg_score": s, "legs": []}
-        st = rc.compute_stats([mk(1, "WIN", 1.0, 85), mk(2, "LOSS", -1.0, 78), mk(3, "LOSS", -1.0, 79), mk(4, "NO_PLAY", 0, None), mk(5, "WIN", 0.5, 82)])
-        self.assertEqual((st["wins"], st["losses"], st["no_play_days"]), (2, 2, 1))
-        self.assertEqual(st["profit_r"], -0.5)
-        self.assertEqual(st["roi_pct"], -12.5)
+        days = [self.day(1, [self.leg("WIN", 1.30, h=0), self.leg("LOSS", 1.40, h=1)]), self.day(2, [self.leg("LOSS", 1.30, score=70, h=2)]),
+                {"id": "DF-3", "date": "2026-12-03", "kind": "singles", "status": "NO_PLAY", "legs": []},
+                self.day(4, [self.leg("WIN", 1.50, h=3), self.leg("WIN", 1.25, "TRACK", h=4)])]
+        st = rc.compute_stats(days)
+        self.assertEqual(st["unit"], "single")
+        self.assertEqual((st["wins"], st["losses"], st["no_play_days"]), (3, 2, 1))
+        self.assertEqual(st["profit_r"], -0.95)  # 0.3 - 1 - 1 + 0.5 + 0.25
+        self.assertEqual(st["roi_pct"], -19.0)
         self.assertEqual(st["max_drawdown_r"], 2.0)
-        self.assertEqual((st["best_win_streak"], st["worst_loss_streak"]), (1, 2))
-        self.assertEqual(st["equity_curve"][-1]["cum"], -0.5)
+        self.assertEqual((st["best_win_streak"], st["worst_loss_streak"]), (2, 2))
+        self.assertEqual(st["equity_curve"][-1]["cum"], -0.95)
+        self.assertEqual((st["play"]["settled"], st["play"]["profit_r"]), (4, -1.2))
+        self.assertEqual((st["track"]["settled"], st["track"]["profit_r"]), (1, 0.25))
+        self.assertEqual(st["avg_score_loss"], 75.0)
 
 
 class TestImmutable(unittest.TestCase):
@@ -244,6 +290,8 @@ class TestOddsAndCandidates(unittest.TestCase):
         self.assertEqual(scanner.odds_decision(1.30, 1.30)[0], "PLAY")                 # enako = ok
         self.assertEqual(scanner.odds_decision(1.32, 1.30, 0.05)[0], "TRACK")          # z rezervo 5 % zahtevana 1.37
         self.assertEqual(scanner.odds_decision(None, 1.30)[0], "TRACK")
+        self.assertEqual(scanner.odds_decision(1.24, 1.20, 0.0, 1.25)[0], "TRACK")     # pod minimalno kvoto 1.25: ne igra
+        self.assertEqual(scanner.odds_decision(1.25, 1.20, 0.0, 1.25)[0], "PLAY")
 
     def run_full(self):
         ko = NOW + timedelta(hours=6)
@@ -266,7 +314,7 @@ class TestOddsAndCandidates(unittest.TestCase):
         for g in t["legs"]:
             self.assertIn(g["odds_mode"], ("PLAY", "TRACK"))
             self.assertEqual(g["odds"], g["best_odds"] if g["odds_mode"] == "PLAY" else g["fair_odds"])
-        self.assertEqual(t["play"], all(g["odds_mode"] == "PLAY" for g in t["legs"]))
+        self.assertEqual(t["play"], any(g["odds_mode"] == "PLAY" for g in t["legs"]))
 
     def test_merge_candidates_keeps_started(self):
         _, recs = self.run_full()
@@ -291,8 +339,9 @@ class TestOddsAndCandidates(unittest.TestCase):
         self.assertGreater(st["candidates"]["roi_best_pct"], 0)
 
     def test_play_stats_subset(self):
-        mk = lambda i, st, p, play: {"id": f"DF-{i}", "date": f"2026-12-{i:02d}", "status": st, "profit_r": p, "total_odds": 1.8, "avg_score": 80, "legs": [], "play": play}
-        st = rc.compute_stats([mk(1, "WIN", 0.8, True), mk(2, "LOSS", -1.0, False), mk(3, "LOSS", -1.0, True)])
+        lg = lambda st, o, m, h: {"leg_status": st, "odds": o, "odds_mode": m, "score": 80, "kickoff": f"2026-12-01T1{h}:00:00Z"}
+        d = rc.recompute_ticket({"id": "DF-1", "date": "2026-12-01", "kind": "singles", "status": "PENDING", "legs": [lg("WIN", 1.8, "PLAY", 1), lg("LOSS", 1.3, "TRACK", 2), lg("LOSS", 1.3, "PLAY", 3)]})
+        st = rc.compute_stats([d])
         self.assertEqual(st["settled"], 3)
         self.assertEqual(st["play"]["settled"], 2)
         self.assertEqual(st["play"]["profit_r"], -0.2)
