@@ -42,8 +42,8 @@
   "min_score": 65,
   "min_odds": 1.25,
   "backfilled": "v2.0.0",
-  "stake_r": 8.0,
-  "n_play": 8,
+  "stake_r": 7.0,
+  "n_play": 7,
   "n_track": 1,
   "avg_score": 72,
   "profit_r": 1.07,
@@ -221,54 +221,6 @@
     },
     {
       "sport_key": null,
-      "best_odds": 1.32,
-      "score": 72,
-      "badges": [
-        "🏠 2W-2D-1L",
-        "⚽ 1.9 / 1.1",
-        "📊 75% De-vig",
-        "🛡 8d počitka"
-      ],
-      "req_odds": 1.3,
-      "odds_mode": "PLAY",
-      "pick_label": "Athletic ne izgubi (1X)",
-      "ctx": {
-        "rest": 6.0,
-        "streak": 5.0,
-        "table": 0.0,
-        "rest_days": 8.2,
-        "last3_losses": 0,
-        "rank_fav": 8,
-        "rank_opp": 4,
-        "n_teams": 20
-      },
-      "odds": 1.32,
-      "home_team": "Athletic",
-      "n_books": null,
-      "final_score": null,
-      "event_id": "997362",
-      "fair_odds": 1.33,
-      "breakdown": {
-        "market": 25.9,
-        "form": 18.0,
-        "goals": 17.1,
-        "context": 11.0
-      },
-      "true_prob": 0.749,
-      "min_odds": 1.25,
-      "odds_median": 1.27,
-      "leg_status": "PENDING",
-      "kickoff": "2026-12-21T20:00:00Z",
-      "away_team": "Real Betis",
-      "fd_id": 564788,
-      "lc": "PD",
-      "pick_code": "1X",
-      "devig_source": null,
-      "best_book": "Smarkets",
-      "league": "La Liga"
-    },
-    {
-      "sport_key": null,
       "best_odds": 1.31,
       "score": 70,
       "badges": [
@@ -424,5 +376,6 @@
       "league": "Bundesliga"
     }
   ],
-  "status": "PENDING"
+  "status": "WIN",
+  "settled_at": "2026-12-20T22:27:20Z"
 }

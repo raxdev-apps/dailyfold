@@ -160,6 +160,13 @@ class TestScan(unittest.TestCase):
         cands, _ = scanner.collect_candidates(CFG, NOW, "MARKET_ONLY", {}, evs)
         self.assertEqual(cands, [])
 
+    def test_same_day_only(self):
+        """Tekma jutri zvečer (v 28 h) ne sodi v današnji dan – pride v jutrišnji sken."""
+        late = datetime(2026, 12, 17, 16, 0, tzinfo=timezone.utc)
+        ko = datetime(2026, 12, 18, 20, 0, tzinfo=timezone.utc)
+        self.assertFalse(scanner.in_horizon(ko, late, CFG))
+        self.assertTrue(scanner.in_horizon(datetime(2026, 12, 17, 20, 0, tzinfo=timezone.utc), late, CFG))
+
 
 class TestSettle(unittest.TestCase):
     def ticket(self):

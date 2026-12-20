@@ -22,5 +22,6 @@
   "settle_after_hours": 2,
   "propline_daily_cap": 24,
   "req_margin": -0.02,
-  "max_play_per_day": 10
+  "max_play_per_day": 10,
+  "same_day_only": true
 }

@@ -37,56 +37,17 @@
       "min_score": 65,
       "min_odds": 1.25,
       "backfilled": "v2.0.0",
-      "stake_r": 1.0,
-      "n_play": 1,
+      "stake_r": 0.0,
+      "n_play": 0,
       "n_track": 0,
-      "avg_score": 71,
-      "profit_r": 0.25,
-      "track_r": 0,
-      "play": true,
-      "legs": [
-        {
-          "sport_key": null,
-          "best_odds": 1.25,
-          "score": 71,
-          "badges": [
-            "🏠 1W-2D-2L",
-            "⚽ 1.6 / 2.3",
-            "📊 78% De-vig",
-            "🛡 5d počitka"
-          ],
-          "req_odds": 1.25,
-          "odds_mode": "PLAY",
-          "pick_label": "Dvojni znak 1X (Telstar)",
-          "ctx": null,
-          "odds": 1.25,
-          "home_team": "Telstar",
-          "n_books": null,
-          "final_score": "2-0",
-          "event_id": "998493",
-          "fair_odds": 1.28,
-          "breakdown": {
-            "market": 29.7,
-            "form": 19.0,
-            "goals": 14.3,
-            "context": 8.1
-          },
-          "true_prob": 0.779,
-          "min_odds": 1.25,
-          "odds_median": 1.2,
-          "leg_status": "WIN",
-          "kickoff": "2026-12-18T19:00:00Z",
-          "away_team": "Willem II",
-          "fd_id": 558794,
-          "lc": "DED",
-          "pick_code": "1X",
-          "devig_source": null,
-          "best_book": "Smarkets",
-          "league": "Eredivisie"
-        }
-      ],
-      "status": "WIN",
-      "settled_at": "2026-12-20T21:55:28Z"
+      "avg_score": null,
+      "profit_r": 0.0,
+      "track_r": 0.0,
+      "play": false,
+      "legs": [],
+      "status": "NO_PLAY",
+      "settled_at": "2026-12-20T21:55:28Z",
+      "no_play_reason": "Noben par s Score 65+ za ta dan"
     },
     {
       "id": "DF-20261218",
@@ -131,11 +92,11 @@
       "min_score": 65,
       "min_odds": 1.25,
       "backfilled": "v2.0.0",
-      "stake_r": 2.0,
-      "n_play": 2,
+      "stake_r": 3.0,
+      "n_play": 3,
       "n_track": 0,
       "avg_score": 71,
-      "profit_r": 0.75,
+      "profit_r": 1.0,
       "track_r": 0,
       "play": true,
       "legs": [
@@ -217,6 +178,45 @@
           "devig_source": null,
           "best_book": "LV BET",
           "league": "Serie A"
+        },
+        {
+          "sport_key": null,
+          "best_odds": 1.25,
+          "score": 71,
+          "badges": [
+            "🏠 1W-2D-2L",
+            "⚽ 1.6 / 2.3",
+            "📊 78% De-vig",
+            "🛡 5d počitka"
+          ],
+          "req_odds": 1.25,
+          "odds_mode": "PLAY",
+          "pick_label": "Dvojni znak 1X (Telstar)",
+          "ctx": null,
+          "odds": 1.25,
+          "home_team": "Telstar",
+          "n_books": null,
+          "final_score": "2-0",
+          "event_id": "998493",
+          "fair_odds": 1.28,
+          "breakdown": {
+            "market": 29.7,
+            "form": 19.0,
+            "goals": 14.3,
+            "context": 8.1
+          },
+          "true_prob": 0.779,
+          "min_odds": 1.25,
+          "odds_median": 1.2,
+          "leg_status": "WIN",
+          "kickoff": "2026-12-18T19:00:00Z",
+          "away_team": "Willem II",
+          "fd_id": 558794,
+          "lc": "DED",
+          "pick_code": "1X",
+          "devig_source": null,
+          "best_book": "Smarkets",
+          "league": "Eredivisie"
         }
       ],
       "status": "WIN",
@@ -559,8 +559,8 @@
       "min_score": 65,
       "min_odds": 1.25,
       "backfilled": "v2.0.0",
-      "stake_r": 8.0,
-      "n_play": 8,
+      "stake_r": 7.0,
+      "n_play": 7,
       "n_track": 1,
       "avg_score": 72,
       "profit_r": 1.07,
@@ -738,54 +738,6 @@
         },
         {
           "sport_key": null,
-          "best_odds": 1.32,
-          "score": 72,
-          "badges": [
-            "🏠 2W-2D-1L",
-            "⚽ 1.9 / 1.1",
-            "📊 75% De-vig",
-            "🛡 8d počitka"
-          ],
-          "req_odds": 1.3,
-          "odds_mode": "PLAY",
-          "pick_label": "Athletic ne izgubi (1X)",
-          "ctx": {
-            "rest": 6.0,
-            "streak": 5.0,
-            "table": 0.0,
-            "rest_days": 8.2,
-            "last3_losses": 0,
-            "rank_fav": 8,
-            "rank_opp": 4,
-            "n_teams": 20
-          },
-          "odds": 1.32,
-          "home_team": "Athletic",
-          "n_books": null,
-          "final_score": null,
-          "event_id": "997362",
-          "fair_odds": 1.33,
-          "breakdown": {
-            "market": 25.9,
-            "form": 18.0,
-            "goals": 17.1,
-            "context": 11.0
-          },
-          "true_prob": 0.749,
-          "min_odds": 1.25,
-          "odds_median": 1.27,
-          "leg_status": "PENDING",
-          "kickoff": "2026-12-21T20:00:00Z",
-          "away_team": "Real Betis",
-          "fd_id": 564788,
-          "lc": "PD",
-          "pick_code": "1X",
-          "devig_source": null,
-          "best_book": "Smarkets",
-          "league": "La Liga"
-        },
-        {
-          "sport_key": null,
           "best_odds": 1.31,
           "score": 70,
           "badges": [
@@ -941,7 +893,8 @@
           "league": "Bundesliga"
         }
       ],
-      "status": "PENDING"
+      "status": "WIN",
+      "settled_at": "2026-12-20T22:27:20Z"
     }
   ]
 }

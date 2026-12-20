@@ -33,7 +33,10 @@ PICK_LABEL = {"1": "Zmaga {h}", "2": "Zmaga {a}", "1X": "{h} ne izgubi (1X)", "X
 
 # ------------------------------------------------------------------ čisti del (brez omrežja, testiran)
 def in_horizon(ko, now, cfg) -> bool:
-    return now + timedelta(minutes=cfg.get("min_kickoff_lead_min", 20)) < ko < now + timedelta(hours=cfg.get("horizon_hours", 28))
+    """Tekma se začne vsaj 20 min po skenu in (same_day_only) ISTI koledarski dan po slovenskem času.
+    Tako singel vedno pripada dnevu, ko se igra (jutrišnje tekme pridejo v jutrišnji sken)."""
+    ok = now + timedelta(minutes=cfg.get("min_kickoff_lead_min", 20)) < ko < now + timedelta(hours=cfg.get("horizon_hours", 28))
+    return ok and (not cfg.get("same_day_only") or local_date(ko) == local_date(now))
 
 
 def find_event(events: list, fx: dict):
