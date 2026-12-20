@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.4";
+const APP_VERSION = "2.0.5";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -215,7 +215,7 @@ function legCard(g, i) {
       <div class="pk-sel" style="flex:1"><span class="small muted">Stava</span><b>${esc(pickPlain(g.pick_code, g.home_team, g.away_team))}</b></div>
       <span class="pcode">${esc(g.pick_code)}</span>
     </div>
-    <div class="minodds ${ok ? "ok" : "lo"}"><div><span>Igraj samo pri kvoti vsaj</span><b class="mono">${fx(minOdds(g))}</b></div>
+    <div class="minodds ${ok ? "ok" : "lo"}"><div><span>Zahtevana kvota (igraj, če jo dosežeš)</span><b class="mono">${fx(minOdds(g))}</b></div>
       <div><span>Najvišja najdena kvota</span><b class="mono">${g.best_odds != null ? fx(g.best_odds) : "—"}</b>${g.best_book ? `<small>${esc(g.best_book)}</small>` : ""}</div>
       <p>${ok ? "✓ Kvota je dovolj visoka – single za igro, vložek 1R." : "✕ Najvišja kvota je prenizka – ta single se samo spremlja."}</p></div>
     <details class="why"><summary>Zakaj ta par? (ocena ${esc(g.score)}/100)</summary><div><div class="bars">${bars}</div>
@@ -270,8 +270,8 @@ function verdict(t, stale) {
   }
   const first = (pl.length ? pl : legs).map(g => g.kickoff).sort()[0];
   if (pl.length) return V("v-play", "✓", `Igraj ${pl.length} ${plural(pl.length, "single", "singla", "single", "singlov")}`, `Vsak single posebej po <b>1R</b> · prva tekma ${esc(dayHm(first))}${tr ? ` · ${tr} samo za spremljanje` : ""}`,
-    `<ol class="steps"><li>Pritisni <b>Kopiraj single</b>.</li><li>Pri stavnici vsak par vnesi <b>posebej</b> (single, ne kombinacija). Kvota mora biti <b>vsaj</b> toliko, kot piše pri »Igraj samo pri kvoti vsaj« (nikoli pod ${fx(t.min_odds || 1.25)}).</li><li>Vložek <b>1R na single</b> (znesek nastaviš v zavihku Račun). Če kvota pri tvoji stavnici ni dosežena, tega singla ne igraj.</li></ol>`);
-  return V("v-track", "👀", "Samo spremljanje", `Model je našel ${legs.length} ${plural(legs.length, "kvalificiran par", "kvalificirana para", "kvalificirane pare", "kvalificiranih parov")}, a stavnice ne ponujajo dovolj visokih kvot. Ne igraj – rezultat se zabeleži za statistiko. Če pri svoji stavnici najdeš kvoto vsaj »Igraj samo pri kvoti vsaj«, single lahko igraš.`);
+    `<ol class="steps"><li>Pritisni <b>Kopiraj single</b>.</li><li>Pri stavnici vsak par vnesi <b>posebej</b> (single, ne kombinacija). Kvota mora biti <b>vsaj</b> toliko, kot piše pri »Zahtevana kvota« (nikoli pod ${fx(t.min_odds || 1.25)}).</li><li>Vložek <b>1R na single</b> (znesek nastaviš v zavihku Račun). Če kvota pri tvoji stavnici ni dosežena, tega singla ne igraj.</li></ol>`);
+  return V("v-track", "👀", "Samo spremljanje", `Model je našel ${legs.length} ${plural(legs.length, "kvalificiran par", "kvalificirana para", "kvalificirane pare", "kvalificiranih parov")}, a stavnice ne ponujajo dovolj visokih kvot. Ne igraj – rezultat se zabeleži za statistiko. Če pri svoji stavnici najdeš kvoto vsaj »Zahtevana kvota«, single lahko igraš.`);
 }
 
 /* ================================================================== MOJI DNEVI S SINGLI (osebno, samo s prijavo z Google) */
@@ -474,7 +474,7 @@ function singleRow(c) {
   const done = sRes(c) || c.leg_status === "VOID", r = legR(c);
   const right = done ? pill("res " + (c.leg_status === "VOID" ? "void" : r >= 0 ? "won" : "lost"), c.leg_status === "VOID" ? "VOID" : sgn(r) + " R")
     : pill("odd", "@ " + fx(c.odds));
-  const st = sOk(c) ? pill("st play", "● " + LL("ZA SINGLE", "SINGLE")) : pill("st chk", LL("KVOTA PRENIZKA", "ODDS TOO LOW") + (c.req_odds ? " · ≥ " + fx(c.req_odds) : ""));
+  const st = sOk(c) ? pill("st play", "● " + LL("ZA SINGLE", "SINGLE")) : pill("st chk", LL("KVOTA PRENIZKA", "ODDS TOO LOW") + (minOdds(c) ? " · ≥ " + fx(minOdds(c)) : ""));
   const fs = c.final_score ? pill("fs " + (c.leg_status === "WIN" ? "won" : c.leg_status === "LOSS" ? "lost" : ""), esc(c.final_score)) : "";
   return `<button class="sgl${sOk(c) ? " ok" : ""}" data-ncand="${esc(c.id)}"><span class="sgl-b"><b>${esc(c.home_team)} – ${esc(c.away_team)}</b>
     <small>${esc(c.league)} · ${esc(dayHm(c.kickoff))} · ${esc(c.pick_code)} = ${esc(pickPlain(c.pick_code, c.home_team, c.away_team))}</small>
@@ -721,7 +721,7 @@ const ledRow = c => {
     <div class="dt mono"><span class="chip ${isPlay(c) ? "ok" : "pend"}">${isPlay(c) ? "IGRA" : "SPR."}</span> ${esc(dShort(c.scan_date))} · ${esc(c.league)}${c.score != null ? ` · ocena ${esc(c.score)}` : ""} · ${esc(STAGE[c.stage] || c.stage)}</div></div>
     <b class="mono ${st === "PENDING" ? "pend" : cls(R)}">${st === "PENDING" ? "odprto" : st === "VOID" ? "void" : sgn(R) + "R"}</b></div></summary>
     <div class="led-g"><div><span>Verjetnost modela</span><b>${fx(c.true_prob * 100, 1)} %</b></div><div><span>Poštena kvota</span><b>${fx(c.fair_odds)}</b></div><div><span>Najvišja kvota</span><b>${fx(c.best_odds)}${c.best_book ? " · " + esc(c.best_book) : ""}</b></div>
-    <div><span>Igraj pri kvoti vsaj</span><b>${fx(c.req_odds)}</b></div><div><span>Uporabljena</span><b>${fx(c.odds)} (${c.odds_mode === "PLAY" ? "najvišja" : "poštena"})</b></div><div><span>Rezultat</span><b>${esc(c.final_score || "—")}</b></div></div></details>`;
+    <div><span>Zahtevana kvota</span><b>${fx(minOdds(c))}</b></div><div><span>Uporabljena</span><b>${fx(c.odds)} (${c.odds_mode === "PLAY" ? "najvišja" : "poštena"})</b></div><div><span>Rezultat</span><b>${esc(c.final_score || "—")}</b></div></div></details>`;
 };
 /* vrstica v slogu GoalCompound: zaprta, + / − odpre, barve in razlage */
 const glRow = c => {
@@ -736,7 +736,7 @@ const glRow = c => {
     <span class="pm"></span></summary>
     <div class="gl-g">
       ${gm(tipL("Kvota ob stavi", "odds"), fx(c.odds) + (okOdds ? "" : " (poštena)"), okOdds ? "pos" : "pend")}
-      ${gm(tipL("Zahtevana kvota", "req"), fx(c.req_odds ?? minOdds(c)))}
+      ${gm(tipL("Zahtevana kvota", "req"), fx(minOdds(c)))}
       ${gm(tipL("Najvišja kvota", "best"), fx(c.best_odds) + (c.best_book ? " · " + esc(c.best_book) : ""), okOdds ? "pos" : "neg")}
       ${gm(tipL("Poštena kvota", "fair"), fx(c.fair_odds))}
       ${gm(tipL("Verjetnost modela", "prob"), c.true_prob ? fx(c.true_prob * 100, 1) + " %" : "—", c.true_prob >= .7 ? "pos" : "")}
@@ -1113,7 +1113,7 @@ function renderGuide() {
   : `
     <h3>Kako uporabljam (30 sekund na dan)</h3>
     <ol><li>Odpri zavihek <b>Danes</b>. Zgornja kartica ti pove, kaj narediti: <b>Igraj N singlov</b>, <b>Samo spremljanje</b> ali <b>Danes ne igraj</b>.</li>
-      <li>Če piše <b>Igraj</b>: pritisni <b>Kopiraj single</b> in vsak par vnesi pri stavnici <b>posebej</b> (single, 1R). Kvota mora biti vsaj toliko, kot piše pri »Igraj samo pri kvoti vsaj« (nikoli pod 1.25).</li>
+      <li>Če piše <b>Igraj</b>: pritisni <b>Kopiraj single</b> in vsak par vnesi pri stavnici <b>posebej</b> (single, 1R). Kvota mora biti vsaj toliko, kot piše pri »Zahtevana kvota« (nikoli pod 1.25).</li>
       <li>Rezultati se vpišejo sami. Poglej jih v <b>Zgodovini</b>, svoj denar pa v zavihku <b>Račun</b>.</li></ol>
     <h3>Kaj pomenijo oznake</h3><dl>
       <dt>IGRA</dt><dd>Kvalificiran single in kvota je dovolj visoka (zahtevana, najmanj 1.25). Vložek 1R.</dd>
@@ -1121,6 +1121,7 @@ function renderGuide() {
       <dt>NO PLAY</dt><dd>Danes ni zanesljivih tekem. Ni singla, ni vložka.</dd>
       <dt>Ocena (Score)</dt><dd>0–100, kako zanesljiv je par (trg, forma, goli, počitek). Single je samo par z oceno vsaj ${esc(MS())}.</dd>
       <dt>1R</dt><dd>Ena enota = tvoj stalni vložek na single (nastaviš ga v zavihku Račun).</dd>
+      <dt>Zahtevana kvota</dt><dd>Poštena kvota modela − 2 %, nikoli pod 1.25. Če jo najvišja kvota doseže, igramo; sicer samo spremljamo.</dd>
       <dt>1 / 2 / 1X / X2</dt><dd>Zmaga domačih / zmaga gostov / domači ne izgubijo / gostje ne izgubijo.</dd>
       <dt>Odprt / Zadet / Nezadet / Razveljavljen</dt><dd>Čaka na rezultat / zmaga / poraz / tekma ni bila odigrana (vložek nazaj).</dd></dl>
     <h3>Kdaj se kaj zgodi</h3><p>Model poskuša vsako uro od ${esc(sTimes)}, dokler singli dneva niso objavljeni (GitHub zagone včasih zamudi za več ur, zato poskuša večkrat). Če prvi pregled ne najde singla, pogleda še enkrat, najprej ${RESCAN_GAP_H} ur kasneje. Objavljeni singli se nikoli ne spremenijo.</p>`;
