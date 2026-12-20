@@ -995,8 +995,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 74 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "3-2"
     },
     {
       "id": "2026-12-20|997375|1X",
