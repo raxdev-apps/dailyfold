@@ -928,3 +928,63 @@ button.cd{cursor:pointer;transition:transform .15s,border-color .15s}button.cd:h
 @media (max-width:520px){.sgin{padding:16px 12px}.sgin .tbl{font-size:11.5px}.sgin .tbl th,.sgin .tbl td{padding:7px 4px}.sgin .tbl th{font-size:10px}.sgseg button{font-size:12px;padding:8px 6px}}
 @media (max-width:520px){.sgin .tbl th:nth-child(6),.sgin .tbl td:nth-child(6){display:none}.sgin .card{padding:14px 12px}}
 @media (max-width:520px){#singles{padding:12px 4px}.sgin .card{padding:12px 8px}.sgin .tbl td:first-child{min-width:76px}.sgin .tbl{font-size:11px}}
+
+/* ===== v1.6 Singli dneva, dolgoročna sled, oznake (pills), zložljivi oddelki ===== */
+:root{--trk:#4F8CFF;--amb:#E0A33E}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.pill{display:inline-flex;align-items:center;gap:4px;font:800 10.5px var(--mono);letter-spacing:.05em;padding:3px 8px;border-radius:7px;border:1.5px solid var(--line2);color:var(--mut);background:transparent;white-space:nowrap;line-height:1.2}
+.pill.st.play{background:var(--grad);border-color:var(--acc);color:var(--onacc)}
+.pill.st.single{background:var(--pos);border-color:var(--pos);color:#04140E}
+.pill.st.chk{border-color:color-mix(in srgb,var(--amb) 70%,transparent);color:var(--amb);background:color-mix(in srgb,var(--amb) 8%,transparent)}
+.pill.st.near{border-color:color-mix(in srgb,var(--amb) 50%,transparent);color:var(--amb)}
+.pill.st.out{border-color:var(--line2);color:var(--none)}
+.pill.sc.hi{border-color:var(--pos);color:var(--pos)}.pill.sc.ok{border-color:color-mix(in srgb,var(--pos) 60%,transparent);color:var(--pos)}
+.pill.sc.mid{border-color:var(--amb);color:var(--amb)}.pill.sc.lo{border-color:var(--bad);color:var(--bad)}.pill.sc.na{border-style:dashed}
+.pill.fs{color:var(--txt)}.pill.fs.won{border-color:color-mix(in srgb,var(--pos) 60%,transparent);color:var(--pos)}.pill.fs.lost{border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad)}
+.pill.res,.pill.odd{font-size:13.5px;padding:5px 10px;border-radius:9px;min-width:76px;justify-content:center}
+.pill.res.won{border-color:var(--pos);color:var(--pos);background:color-mix(in srgb,var(--pos) 12%,transparent)}
+.pill.res.lost{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.pill.res.void{border-color:var(--amb);color:var(--amb)}
+.pill.odd{color:var(--txt);background:var(--solid,#111)}
+.nw-c .pill.odd,.nw-r .pill{flex:none}
+/* Single dneva */
+.sgday{border-color:color-mix(in srgb,var(--pos) 40%,var(--line2))}
+.sgd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.sgd-h h3{margin:4px 0 4px;font-size:20px}.sgd-h p{margin:0;max-width:640px}
+.sgd-sum{display:grid;gap:3px;justify-items:end;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--panel2,#1a1a1a);color:inherit;cursor:pointer;font:inherit;text-align:right}
+.sgd-sum b{font-size:20px}.sgd-sum span{font-size:11.5px;color:var(--mut)}
+.sgl-l{display:grid;gap:8px;margin-top:12px}
+.sgl{display:flex;align-items:center;gap:12px;width:100%;padding:11px 13px;border-radius:14px;border:1.5px solid var(--line2);background:var(--card);color:inherit;text-align:left;font:inherit;cursor:pointer;transition:border-color .2s}
+.sgl:hover{border-color:var(--acc)}
+.sgl.ok{border-color:color-mix(in srgb,var(--pos) 55%,transparent);background:color-mix(in srgb,var(--pos) 7%,var(--card))}
+.sgl-b{flex:1;min-width:0;display:grid;gap:2px}.sgl-b b{font-size:15px}.sgl-b small{font-size:12px;color:var(--mut)}
+.sgl-r{flex:none}
+/* Dolgoročna sled */
+.shero{border-color:color-mix(in srgb,var(--pos) 35%,var(--line2))}
+.hitrow{margin:12px 0 4px}.hitrow .row{gap:8px;flex-wrap:wrap}
+.hitbar{position:relative;height:12px;border-radius:99px;background:var(--panel2,#1a1a1a);border:1px solid var(--line2);margin-top:8px;overflow:visible}
+.hitbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.hitbar i.ok{background:var(--pos)}.hitbar i.no{background:var(--bad)}
+.hitbar em,.hitbar u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--txt);opacity:.75;text-decoration:none}
+.hitbar u{background:var(--amb);opacity:1}
+.sgsplit{display:grid;gap:6px;margin-top:12px}
+.sgsub{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line2);font-size:13px}
+.sgsub.g-pl{border-color:color-mix(in srgb,var(--pos) 45%,transparent)}.sgsub.g-pl>span{color:var(--pos);font-weight:700}
+.sgsub.g-tr{border-color:color-mix(in srgb,var(--trk) 45%,transparent)}.sgsub.g-tr>span{color:var(--trk);font-weight:700}
+/* Zložljivi oddelki */
+.accNav{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.accChip{height:38px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line2);background:var(--card);color:var(--txt);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.accChip.on{background:var(--grad);color:var(--onacc);border-color:var(--acc)}
+details.acc{margin-bottom:12px;border:1.5px solid var(--line2);border-radius:20px;background:var(--card);overflow:hidden}
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;color:var(--txt);font-size:16px;font-weight:800}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before,details.acc>summary::after{content:none;display:none}
+details.acc[open]>summary{border-bottom:1.5px solid var(--line2);background:var(--panel2,#1a1a1a)}
+.acc-t{flex:1;min-width:0}.acc-m{font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}
+.acc-x{width:16px;height:16px;position:relative;flex-shrink:0;color:var(--acc)}
+.acc-x::before,.acc-x::after{content:"";position:absolute;left:1px;right:1px;top:7px;height:2px;background:currentColor;border-radius:2px}
+.acc-x::after{transform:rotate(90deg);transition:transform .2s}details.acc[open] .acc-x::after{transform:rotate(0)}
+.acc-b{padding:14px}
+@media (max-width:560px){details.acc>summary{padding:14px;font-size:15px}.acc-b{padding:10px}.acc-m{display:none}.sgsub{grid-template-columns:1fr auto;}.sgsub b:last-child{grid-column:2}.pill.res,.pill.odd{min-width:62px;font-size:12.5px;padding:4px 8px}.sgd-sum{justify-items:start;text-align:left;width:100%}}
+.sgsub.g-nr{border-style:dashed}.sgsub.g-nr>span{color:var(--amb)}
+@media (max-width:560px){.shero .tiles{grid-template-columns:repeat(3,1fr)}}
