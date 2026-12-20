@@ -115,7 +115,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler ni tiketa; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.5.1";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni tiketa -> naslednja ura; tiket (ali oba poskusa) že je -> jutri zjutraj */
@@ -335,14 +335,30 @@ const FWHY = { market: ["stavnice tej izbiri ne dajejo dovolj velike prednosti",
   form: ["zadnja forma ekipe ni dovolj prepričljiva", "the team’s recent form isn’t convincing enough"],
   goals: ["razmerje danih in prejetih golov ni dovolj prepričljivo", "the goals scored/conceded record isn’t convincing enough"],
   context: ["počitek ali položaj na lestvici nista v prid", "rest days or table position don’t favour it"] };
+/* postavka »počitek in lestvica« (15) = počitek 6 + zadnje 3 tekme brez poraza 5 + razlika na lestvici 4 */
+function ctxWhy(c, en) {
+  const bd = c.breakdown || {}, x = c.ctx || {};
+  const rd = x.rest_days ?? +((c.badges || []).join(" ").match(/(\d+)d počitka/) || [])[1];
+  const rest = x.rest ?? (Number.isFinite(rd) ? 6 * Math.max(0, Math.min(1, (rd - 2) / 3)) : null);
+  const other = rest != null ? bd.context - rest : null;
+  const restTxt = rest == null ? "" : rest >= 5.95 ? LL(`Počitek je bil v redu (${rd} dni, polnih 6 točk) – `, `Rest was fine (${rd} days, full 6 points) – `)
+    : LL(`Počitek je bil kratek (${rd} dni, ${fx(rest, 1)} od 6 točk); `, `Rest was short (${rd} days, ${fx(rest, 1)} of 6 points); `);
+  const det = x.streak != null ? LL(`zadnje 3 tekme favorita: ${fx(x.streak, 1)} od 5${x.last3_losses ? ` (${x.last3_losses} ${x.last3_losses === 1 ? "poraz" : "poraza"})` : ""}, razlika na lestvici: ${fx(x.table, 1)} od 4${x.rank_fav ? ` (${x.rank_fav}. proti ${x.rank_opp}. mestu)` : ""}`,
+      `favourite’s last 3 matches: ${fx(x.streak, 1)} of 5${x.last3_losses ? ` (${x.last3_losses} loss${x.last3_losses === 1 ? "" : "es"})` : ""}, table gap: ${fx(x.table, 1)} of 4${x.rank_fav ? ` (${x.rank_fav} vs ${x.rank_opp})` : ""}`)
+    : other != null ? LL(`niz zadnjih 3 tekem in razlika na lestvici sta skupaj dala ${fx(other, 1)} od 9 točk`, `the last-3-matches run and table gap gave ${fx(other, 1)} of 9 points together`) : "";
+  return LL(`Največ točk je izgubil pri postavki <b>počitek in lestvica</b> (${fx(bd.context, 1)} od 15). ${restTxt}${det}.`,
+    `It lost the most points on <b>rest and table position</b> (${fx(bd.context, 1)} of 15). ${restTxt}${det}.`);
+}
 /* razlaga v navadnem jeziku: zakaj par ni za igro (več stavkov, ne samo tehnični razlog) */
 function whyPlain(c, ms, t) {
   const en = LANG === "en", L = (sl, e) => en ? e : sl, out = [];
   const sc = c.score, bd = c.breakdown || {}, okOdds = (c.odds_mode ?? c.mode) === "PLAY", p = c.true_prob ? Math.round(c.true_prob * 100) : null;
   const qN = todayCands(t).filter(x => x.score != null && x.score >= ms && x.stage !== "VETO").length;
-  const weak = Object.keys(FMAX).filter(k => bd[k] != null).sort((a, b) => bd[a] / FMAX[a] - bd[b] / FMAX[b])[0];
-  const weakTxt = weak ? L(`Največ točk je izgubil pri postavki <b>${FNAME[weak][0]}</b> (${fx(bd[weak], 1)} od ${FMAX[weak]}): ${FWHY[weak][0]}.`,
-    `It lost the most points on <b>${FNAME[weak][1]}</b> (${fx(bd[weak], 1)} of ${FMAX[weak]}): ${FWHY[weak][1]}.`) : "";
+  // največ IZGUBLJENIH točk (absolutno), ne najnižji delež
+  const weak = Object.keys(FMAX).filter(k => bd[k] != null).sort((a, b) => (FMAX[b] - bd[b]) - (FMAX[a] - bd[a]))[0];
+  const weakTxt = !weak ? "" : weak === "context" ? ctxWhy(c, en)
+    : L(`Največ točk je izgubil pri postavki <b>${FNAME[weak][0]}</b> (${fx(bd[weak], 1)} od ${FMAX[weak]}): ${FWHY[weak][0]}.`,
+      `It lost the most points on <b>${FNAME[weak][1]}</b> (${fx(bd[weak], 1)} of ${FMAX[weak]}): ${FWHY[weak][1]}.`);
   if (started(c) && (!c.leg_status || c.leg_status === "PENDING")) out.push(L("Tekma se je že začela, zato ni več za igro.", "The match has already started, so it can’t be played any more."));
   const st = c.stage || "SELECTED";
   if (st === "SELECTED") out.push(L("Par je <b>na današnjem tiketu</b>, vendar je tiket samo za spremljanje: vsaj en par na tiketu pri stavnicah nima dovolj visoke kvote. Zato tiketa ne igraš, rezultat pa se zapiše za statistiko.",

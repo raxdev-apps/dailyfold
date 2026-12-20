@@ -117,12 +117,14 @@ def score_candidates(cfg: dict, mode: str, cands: list, fd: dict) -> list:
             badges = list(s2["badges"])
             badges.insert(2 if len(badges) >= 2 else len(badges), f"📊 {pct}% De-vig")
             veto = s2["veto"]
+            ctx = s2.get("ctx")
         else:
             bd = {"market": mp, "form": None, "goals": None, "context": None}
             score = int(round(100 * mp / 35))
             badges = [f"📊 {pct}% De-vig", f"🏦 {c['mk']['n_books']} stavnic"]
             veto = None
-        out.append({**c, "breakdown": bd, "score": score, "badges": badges, "veto": veto})
+            ctx = None
+        out.append({**c, "breakdown": bd, "score": score, "badges": badges, "veto": veto, "ctx": ctx})
     return out
 
 
@@ -145,7 +147,7 @@ def make_leg(c: dict, margin: float = 0.0) -> dict:
         "pick_label": PICK_LABEL[c["code"]].format(h=c["home_team"], a=c["away_team"]), "odds": used, "odds_mode": mode, "odds_median": c["odds"],
         "best_odds": o["best"], "best_book": o["best_book"], "fair_odds": fair, "req_odds": req,
         "n_books": c["mk"]["n_books"], "devig_source": c["mk"]["devig_source"], "true_prob": round(c["p"], 3), "score": c["score"],
-        "breakdown": c["breakdown"], "badges": c["badges"], "leg_status": "PENDING", "final_score": None,
+        "breakdown": c["breakdown"], "ctx": c.get("ctx"), "badges": c["badges"], "leg_status": "PENDING", "final_score": None,
     }
 
 
@@ -159,7 +161,7 @@ def cand_record(c: dict, now, margin: float = 0.0) -> dict:
             "kickoff": c["kickoff"], "home_team": c["home_team"], "away_team": c["away_team"], "pick_code": c["code"],
             "pick_label": PICK_LABEL[c["code"]].format(h=c["home_team"], a=c["away_team"]), "odds_median": c["odds"], "best_odds": o["best"], "best_book": o["best_book"],
             "fair_odds": fair, "req_odds": req, "odds": used, "odds_mode": mode, "true_prob": round(c["p"], 3), "score": c.get("score"),
-            "breakdown": c.get("breakdown"), "badges": c.get("badges", []), "stage": c.get("stage", "NOT_SCORED"), "reason": c.get("reason"), "ticket_id": c.get("ticket_id"),
+            "breakdown": c.get("breakdown"), "ctx": c.get("ctx"), "badges": c.get("badges", []), "stage": c.get("stage", "NOT_SCORED"), "reason": c.get("reason"), "ticket_id": c.get("ticket_id"),
             "leg_status": "PENDING", "final_score": None}
 
 

@@ -25,7 +25,7 @@ except ImportError:  # testi brez omrežja ne potrebujejo requests
 
 from bookmakers import ALLOWED, BLOCKED
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TZ = ZoneInfo("Europe/Ljubljana")
@@ -334,13 +334,16 @@ def stage2(code: str, kickoff: datetime, fav_id: int, opp_id: int, fd_matches: l
     n_teams = max(len(ranks), 2)
     gap = clamp01(((ranks.get(opp_id, n_teams) - ranks.get(fav_id, n_teams)) / (n_teams - 1)))
     last3 = fav10[:3]
-    context = 6 * clamp01((rest_d - 2) / 3) + 5 * (1 - _share(last3, lambda g: g["res"] == "L")) + 4 * gap
+    c_rest, c_streak, c_table = 6 * clamp01((rest_d - 2) / 3), 5 * (1 - _share(last3, lambda g: g["res"] == "L")), 4 * gap
+    context = c_rest + c_streak + c_table
     bd = {"market": 0.0, "form": round(form, 1), "goals": round(goals, 1), "context": round(context, 1)}
     wdl = lambda gs: f"{sum(g['res']=='W' for g in gs)}W-{sum(g['res']=='D' for g in gs)}D-{sum(g['res']=='L' for g in gs)}L"
     badges = [f"{'🏠' if side == 'H' else '✈️'} {wdl(fav5v)}", f"⚽ {gf:.1f} / {ga:.1f}", f"🛡 {rest_d:.0f}d počitka"]
     if cs_f >= 0.4:
         badges.append(f"🧤 {cs_f*100:.0f}% clean sheet")
-    return {"ok": veto is None, "veto": veto, "breakdown": bd, "badges": badges, "rest_days": round(rest_d, 1)}
+    ctx = {"rest": round(c_rest, 1), "streak": round(c_streak, 1), "table": round(c_table, 1), "rest_days": round(rest_d, 1),
+           "last3_losses": sum(g["res"] == "L" for g in last3), "rank_fav": ranks.get(fav_id), "rank_opp": ranks.get(opp_id), "n_teams": n_teams}
+    return {"ok": veto is None, "veto": veto, "breakdown": bd, "badges": badges, "rest_days": round(rest_d, 1), "ctx": ctx}
 
 
 def total_score(bd: dict) -> int:
