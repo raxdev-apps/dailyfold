@@ -871,3 +871,44 @@ details.cr>summary::before,details.cr>summary::after,details.gl>summary::before,
 .cr-tip.out{border-color:var(--line2);background:var(--panel2)}
 .cr-tip.q .cr-tip-h{color:var(--play)}.cr-tip.near .cr-tip-h{color:var(--pend)}.cr-tip.out .cr-tip-h{color:var(--soft)}
 .cr-why p{margin:0 0 7px}.cr-why p:last-child{margin:0}
+
+/* ================================================================== v1.4: preklop Igrani/Spremljani/Vsi + koledar */
+.mseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;margin:14px 0 4px;border-radius:18px;background:var(--panel2);border:1.5px solid var(--line2)}
+.mseg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px;border-radius:13px;border:1.5px solid transparent;background:none;color:var(--soft);cursor:pointer;font:inherit}
+.mseg button b{font-size:15px}.mseg button span{font-size:11.5px;color:var(--mut)}
+.mseg button:hover{background:color-mix(in srgb,var(--line2) 40%,transparent)}
+.mseg button.on{color:var(--gold);background:var(--card);border-color:var(--line2);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.mseg button.on.play{border-color:color-mix(in srgb,var(--play) 60%,transparent)}.mseg button.on.play b{color:var(--play)}
+.mseg button.on.track{border-color:color-mix(in srgb,var(--trk) 60%,transparent)}.mseg button.on.track b{color:var(--trk)}
+.mseg-p{margin:2px 4px 12px}
+.calc{padding:16px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;text-align:center}
+.cal-m{font-size:18px;text-transform:capitalize}
+.cnav{font-size:22px;line-height:1}.cnav[disabled]{opacity:.3;pointer-events:none}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cwd{font:700 11px var(--mono);color:var(--mut);text-align:center;padding:2px 0 4px;text-transform:uppercase}
+.cd{position:relative;aspect-ratio:1/1.05;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;color:var(--soft);font:inherit;overflow:hidden}
+button.cd{cursor:pointer;transition:transform .15s,border-color .15s}button.cd:hover{transform:translateY(-2px);border-color:var(--edge)}
+.cd-x{background:none;border-color:transparent}
+.cdn{position:absolute;top:4px;left:6px;font:700 11px var(--mono);color:var(--mut)}
+.cd em{font:800 clamp(10.5px,2.6vw,14px) var(--mono);font-style:normal;margin-top:6px}
+.cd .cpk{font:600 10px var(--mono);color:var(--mut)}
+.cd .cbar{position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--bad) 70%,transparent);overflow:hidden}
+.cd .cbar s{display:block;height:100%;background:var(--pos)}
+.cd.today{outline:2px solid var(--acc);outline-offset:1px}
+.cd.s-WIN{background:color-mix(in srgb,var(--pos) 16%,var(--panel2));border-color:color-mix(in srgb,var(--pos) 55%,transparent)}
+.cd.s-LOSS{background:color-mix(in srgb,var(--bad) 15%,var(--panel2));border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.cd.s-PENDING{background:color-mix(in srgb,var(--pend) 12%,var(--panel2));border-color:color-mix(in srgb,var(--pend) 50%,transparent)}
+.cd.s-NO_PLAY,.cd.s-VOID{border-style:dashed}
+.cd.s-OTHER,.cd.s-PICKS{opacity:.75}
+.cd.k-play::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--play)}
+.cd.k-trk::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--trk)}
+.cd em.pos{color:var(--pos)}.cd em.neg{color:var(--bad)}.cd em.pend{color:var(--pend)}
+.clegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mut)}
+.clegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid}
+.lg-w{background:color-mix(in srgb,var(--pos) 25%,transparent);border-color:var(--pos)!important}.lg-l{background:color-mix(in srgb,var(--bad) 25%,transparent);border-color:var(--bad)!important}
+.lg-p{background:color-mix(in srgb,var(--pend) 25%,transparent);border-color:var(--pend)!important}.lg-n{border-style:dashed!important;border-color:var(--line2)!important}
+.dayin .verdict h2{margin-bottom:8px}.dayin .verdict p{margin:0 0 8px}.dayin .verdict p:last-child{margin:0}
+@media (max-width:420px){.cgrid{gap:3px}.cd{min-height:40px;border-radius:9px}.cdn{font-size:9.5px;top:3px;left:4px}.cd .cpk{font-size:9px}.mseg button b{font-size:14px}}
+.csub.play .csub-h{color:var(--play)}
+@media (min-width:700px){.cd{aspect-ratio:auto;height:74px}.cd em{font-size:15px}}

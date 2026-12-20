@@ -115,7 +115,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler ni tiketa; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.4.0";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni tiketa -> naslednja ura; tiket (ali oba poskusa) že je -> jutri zjutraj */
@@ -366,13 +366,13 @@ function whyPlain(c, ms, t) {
     : L("Par se vseeno zapiše in po tekmi obračuna – tako v Statistiki vidiš, ali je model prav presodil.", "The pick is still logged and settled after the match – so Stats shows whether the model judged it right."));
   return out.filter(Boolean).map(x => `<p>${x}</p>`).join("");
 }
-function candDetail(c, cat, minScore) {
+function candDetail(c, cat, minScore, dayT) {
   const bd = c.breakdown || {}, names = { market: "TRG", form: "FORMA", goals: "GOLI", context: "POČITEK" };
   const bars = Object.keys(FMAX).map(k => bd[k] == null ? `<div class="na">${names[k]} –<i></i></div>` : `<div>${names[k]} <b>${fx(bd[k], 1)}</b><i><s style="width:${Math.min(100, bd[k] / FMAX[k] * 100)}%"></s></i></div>`).join("");
   const ok = (c.odds_mode ?? c.mode) === "PLAY", p = c.true_prob ? Math.round(c.true_prob * 100) : null;
   const tip = cat === "play"
-    ? `<b>${esc(pickPlain(c.pick_code, c.home_team, c.away_team))} [${esc(c.pick_code)}] @ ${fx(c.best_odds ?? c.odds)}</b>${c.best_book ? ` · ${esc(c.best_book)}` : ""}<br>Ta par je na današnjem tiketu. Igraj ga samo pri kvoti <b class="mono">≥ ${fx(minOdds(c))}</b>. Vložek tiketa je 1R.`
-    : whyPlain(c, minScore, S().today);
+    ? `<b>${esc(pickPlain(c.pick_code, c.home_team, c.away_team))} [${esc(c.pick_code)}] @ ${fx(c.best_odds ?? c.odds)}</b>${c.best_book ? ` · ${esc(c.best_book)}` : ""}<br>${dayT && dayT.date !== localDate() ? `Ta par je bil na tiketu za igro (kvota dosežena, ocena ${esc(c.score ?? "—")}).${c.leg_status && c.leg_status !== "PENDING" ? ` Izid: <b>${esc(LEG_TXT[c.leg_status] || c.leg_status)}${c.final_score ? " " + esc(c.final_score) : ""}</b>.` : ""}` : `Ta par je na današnjem tiketu. Igraj ga samo pri kvoti <b class="mono">≥ ${fx(minOdds(c))}</b>. Vložek tiketa je 1R.`}`
+    : whyPlain(c, minScore, dayT || S().today);
   return `<div class="cr-body">
     <div class="cr-tip ${cat}"><div class="cr-tip-h">${cat === "play" ? "Nasvet: igraj na tiketu" : cat === "q" ? "Zakaj ne igraš, čeprav je kvalificiran?" : "Zakaj je izpadel?"}</div><div class="cr-why">${tip}</div>${cat !== "play" && c.reason ? `<div class="small muted" style="margin-top:6px">Tehnično: ${esc(c.reason)}</div>` : ""}</div>
     <div class="teams">${team(c.home_team, c.pick_code === "1" || c.pick_code === "1X")}<span class="vs">VS</span>${team(c.away_team, c.pick_code === "2" || c.pick_code === "X2")}</div>
@@ -387,14 +387,14 @@ function candDetail(c, cat, minScore) {
   </div>`;
 }
 const gm = (label, val, cl = "") => `<div class="gm-r"><span>${label}</span><b class="mono ${cl}">${val}</b></div>`;
-function candRow(c, cat, minScore) {
+function candRow(c, cat, minScore, dayT) {
   const st = started(c), done = c.leg_status && c.leg_status !== "PENDING";
   const res = done ? `<span class="chip ${c.leg_status === "WIN" ? "ok" : c.leg_status === "LOSS" ? "bad" : "none"}">${esc(LEG_TXT[c.leg_status] || c.leg_status)}${c.final_score ? " · " + esc(c.final_score) : ""}</span>` : "";
   return `<details class="cr cr-${cat}" id="c-${esc(String(c.id || c.event_id).replace(/[^\w-]/g, "_"))}"><summary>
     <span class="cr-l"><span class="cr-top"><span class="tagc ${cat}">${(TAG[cat] || TAG.track)[0]}</span>${st && !done ? `<span class="small muted mono">začeto</span>` : ""}<span class="mono small muted">${esc(dayHm(c.kickoff))}</span><span class="small muted cr-lg">· ${esc(c.league)}</span></span>
       <b class="cr-t">${esc(c.home_team)} – ${esc(c.away_team)}</b></span>
     <span class="cr-r"><b class="mono" style="color:${cat === "play" ? "var(--pend)" : cat === "q" ? "var(--play)" : "var(--soft)"}">${esc(c.pick_code)} @ ${fx(cat === "play" ? (c.best_odds ?? c.odds) : c.odds)}</b><span class="mono small muted">${c.score != null ? "Score " + esc(c.score) : "brez Score"}</span>${res}</span>
-    <span class="cr-ch">⌄</span></summary>${candDetail(c, cat, minScore)}</details>`;
+    <span class="cr-ch">⌄</span></summary>${candDetail(c, cat, minScore, dayT)}</details>`;
 }
 function candSections(t) {
   const ms = t?.min_score || 76, m = t?.id ? mine(t.id) : null;
@@ -462,18 +462,142 @@ function renderToday() {
 }
 
 /* ================================================================== ZAVIHEK: ZGODOVINA */
+/* ================================================================== KOLEDAR + RAZLAGA DNEVA (Zgodovina in Statistika) */
+/* skupen preklop za Zgodovino in Statistiko: play = igrani, track = spremljani, all = vsi */
+const MODES = [["play", "Igrani", "Played"], ["track", "Spremljani", "Tracked"], ["all", "Vsi", "All"]];
+const modeOf = () => (["play", "track", "all"].includes(UI.sk) ? UI.sk : "all");
+const LL = (sl, en) => (LANG === "en" ? en : sl);
+function modeSeg() {
+  const m = modeOf(), s = S(), real = s.history.tickets.filter(t => t.status !== "NO_PLAY");
+  const n = { play: real.filter(t => t.play).length, track: real.filter(t => !t.play).length, all: s.history.tickets.length };
+  const hint = { play: LL("Samo tiketi z oznako IGRA (kvote dovolj visoke) in pari na njih.", "Only PLAY tickets (odds high enough) and their picks."),
+    track: LL("Tiketi za spremljanje in vsi pari, ki niso bili za igro.", "Tracking tickets and every pick that wasn’t played."),
+    all: LL("Vse skupaj: igrani, spremljani in dnevi brez tiketa.", "Everything: played, tracked and days without a ticket.") }[m];
+  return `<div class="mseg" role="tablist">${MODES.map(([k, sl, en]) => `<button role="tab" class="${k === m ? "on " + k : ""}" data-mode="${k}"><b>${LL(sl, en)}</b><span>${n[k]} ${LL("tiketov", "tickets")}</span></button>`).join("")}</div><p class="small muted mseg-p">${hint}</p>`;
+}
+function bindMode(el) { $$("[data-mode]", el).forEach(b => b.onclick = () => { UI.sk = b.dataset.mode; UI.lim = 30; saveUI(); renderHist(); renderStat(); }); }
+
+const dayTicket = d => S().history.tickets.find(t => t.date === d) || null;
+const dayPicks = d => todayCands({ date: d });
+/* podatki enega dne za izbrani prikaz */
+function dayInfo(d, mode) {
+  const t = dayTicket(d), picks = dayPicks(d);
+  const mp = mode === "play" ? picks.filter(isPlay) : mode === "track" ? picks.filter(c => !isPlay(c)) : picks;
+  const rel = t && (mode === "all" || (t.status !== "NO_PLAY" && (mode === "play") === !!t.play)) ? t : null;
+  const done = mp.filter(c => c.leg_status === "WIN" || c.leg_status === "LOSS"), w = done.filter(c => c.leg_status === "WIN").length;
+  return { t, rel, picks, mp, w, l: done.length - w, open: mp.filter(c => c.leg_status === "PENDING").length, pR: done.reduce((a, c) => a + legR(c), 0) };
+}
+function calendar(mode) {
+  const now = new Date(), mk = UI.cmon || localDate().slice(0, 7), [Y, M] = mk.split("-").map(Number);
+  const first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate(), lead = (first.getDay() + 6) % 7, td = localDate();
+  const wd = LANG === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Po", "To", "Sr", "Če", "Pe", "So", "Ne"];
+  let cells = "", tw = 0, tl = 0, tR = 0, pw = 0, pl = 0, np = 0;
+  for (let i = 0; i < lead; i++) cells += `<div class="cd cd-x"></div>`;
+  for (let dn = 1; dn <= days; dn++) {
+    const d = `${Y}-${String(M).padStart(2, "0")}-${String(dn).padStart(2, "0")}`, x = dayInfo(d, mode), t = x.rel;
+    const st = t ? t.status : x.t ? "OTHER" : x.picks.length ? "PICKS" : "NONE";
+    if (t?.status === "WIN") { tw++; tR += t.profit_r; } else if (t?.status === "LOSS") { tl++; tR += t.profit_r; } else if (t?.status === "NO_PLAY") np++;
+    pw += x.w; pl += x.l;
+    const big = !t ? (x.t && mode !== "all" ? `<em>${x.t.status === "NO_PLAY" ? "NP" : x.t.play ? LL("igra", "play") : LL("spr.", "trk.")}</em>` : "")
+      : t.status === "NO_PLAY" ? `<em>NP</em>` : t.status === "PENDING" ? `<em class="pend">${fx(t.total_odds)}</em>` : t.status === "VOID" ? `<em>void</em>` : `<em class="${cls(t.profit_r)}">${sgn(t.profit_r)}</em>`;
+    const n = x.w + x.l, bar = n ? `<i class="cbar"><s style="width:${x.w / n * 100}%"></s></i>` : "";
+    const clickable = x.t || x.picks.length;
+    cells += `<${clickable ? "button" : "div"} class="cd s-${st}${d === td ? " today" : ""}${t && t.status !== "NO_PLAY" && mode === "all" ? (t.play ? " k-play" : " k-trk") : ""}"${clickable ? ` data-day="${d}" aria-label="${esc(dLong(d))}"` : ""}>
+      <span class="cdn">${dn}</span>${big}${n ? `<span class="cpk">${x.w}/${n}</span>` : x.open ? `<span class="cpk">${x.open}…</span>` : ""}${bar}</${clickable ? "button" : "div"}>`;
+  }
+  const mName = first.toLocaleDateString(LOC, { month: "long", year: "numeric" });
+  const prev = new Date(Y, M - 2, 1), next = new Date(Y, M, 1), canNext = localDate(next).slice(0, 7) <= td.slice(0, 7);
+  return `<div class="card calc"><div class="cal-h"><button class="ib cnav" data-cm="${localDate(prev).slice(0, 7)}" aria-label="${LL("Prejšnji mesec", "Previous month")}">‹</button>
+      <div><b class="cal-m">${esc(mName)}</b><div class="small muted mono">${LL("tiketi", "tickets")} ${tw}W · ${tl}L · <b class="${cls(tR)}">${sgn(tR)}R</b> · ${LL("pari", "picks")} ${pw}/${pw + pl}${np && mode === "all" ? ` · ${np} NO PLAY` : ""}</div></div>
+      <button class="ib cnav" data-cm="${localDate(next).slice(0, 7)}" ${canNext ? "" : "disabled"} aria-label="${LL("Naslednji mesec", "Next month")}">›</button></div>
+    <div class="cgrid">${wd.map(w => `<div class="cwd">${w}</div>`).join("")}${cells}</div>
+    <div class="clegend"><span><i class="lg-w"></i>${LL("zadet", "won")}</span><span><i class="lg-l"></i>${LL("nezadet", "lost")}</span><span><i class="lg-p"></i>${LL("odprt", "open")}</span><span><i class="lg-n"></i>${LL("brez tiketa", "no ticket")}</span><span class="mono">3/5 = ${LL("zadeti pari", "picks won")}</span></div>
+    <p class="small muted" style="margin:8px 0 0">${LL("Klikni dan za razlago: kaj je model izbral, zakaj in kako se je izšlo.", "Tap a day for the story: what the model picked, why, and how it went.")}</p></div>`;
+}
+function bindCal(el) {
+  $$("[data-cm]", el).forEach(b => b.onclick = () => { UI.cmon = b.dataset.cm; saveUI(); renderHist(); renderStat(); });
+  $$("[data-day]", el).forEach(b => b.onclick = () => openDay(b.dataset.day));
+}
+
+/* okno z razlago enega dne */
+function openDay(d) {
+  let sh = $("#day");
+  if (!sh) { document.body.insertAdjacentHTML("beforeend", `<div class="sheet" id="day" hidden role="dialog"><div class="in dayin" id="dayIn"></div></div>`); sh = $("#day"); }
+  $("#dayIn").innerHTML = dayStory(d);
+  sh.hidden = false; sh.scrollTop = 0;
+}
+const plural = (n, a, b, c, d) => (n === 1 ? a : n === 2 ? b : n <= 4 ? c : d);
+function dayStory(d) {
+  const t = dayTicket(d), picks = dayPicks(d), ms = t?.min_score || 76, en = LANG === "en";
+  const head = `<div class="nw-top"><div><small class="muted">${LL("Razlaga dneva", "Day explained")}</small><h2 style="margin:2px 0 0">${esc(dLong(d))}</h2></div><button class="btn ghost sm" data-close>${LL("Zapri", "Close")}</button></div>`;
+  if (!t && !picks.length) return head + `<p>${LL("Za ta dan ni podatkov – pregled tekem se ni izvedel.", "No data for this day – the match check didn’t run.")}</p>`;
+  const P = [];
+  /* 1) kaj se je zgodilo s tiketom */
+  let ic = "–", cl = "v-no", h = "";
+  if (!t) h = LL("Ni zapisa o tiketu", "No ticket record");
+  else if (t.status === "NO_PLAY") { h = LL("Ni bilo tiketa (NO PLAY)", "No ticket (NO PLAY)"); ic = "⛔"; P.push(en ? enText(noPlayPlain(t)) : noPlayPlain(t)); }
+  else {
+    const kind = t.play ? LL("za igro", "to play") : LL("samo za spremljanje", "tracking only");
+    const lowL = t.legs.filter(g => g.odds_mode !== "PLAY");
+    if (t.status === "WIN") { ic = "✓"; cl = "v-win"; h = LL(`Tiket je zadel · ${sgn(t.profit_r)}R`, `Ticket won · ${sgn(t.profit_r)}R`); }
+    else if (t.status === "LOSS") { ic = "✕"; cl = "v-loss"; h = LL("Tiket ni zadel · −1R", "Ticket lost · −1R"); }
+    else if (t.status === "VOID") h = LL("Tiket razveljavljen", "Ticket void");
+    else { ic = "⏳"; cl = "v-wait"; h = LL("Tiket čaka na rezultate", "Ticket waiting for results"); }
+    P.push(LL(`Model je sestavil tiket iz ${t.legs.length} ${plural(t.legs.length, "para", "parov", "parov", "parov")} s skupno kvoto <b class="mono">${fx(t.total_odds)}</b> in povprečno oceno ${esc(t.avg_score)}. Tiket je bil <b>${kind}</b>.`,
+      `The model built a ticket of ${t.legs.length} picks at total odds <b class="mono">${fx(t.total_odds)}</b>, average score ${esc(t.avg_score)}. The ticket was <b>${kind}</b>.`));
+    if (!t.play && lowL.length) P.push(LL(`Zakaj samo spremljanje: najvišja kvota je bila prenizka pri ${lowL.map(g => `${esc(g.home_team)} – ${esc(g.away_team)} (${fx(g.best_odds)} < ${fx(minOdds(g))})`).join(", ")}.`,
+      `Why tracking only: the best odds were too low for ${lowL.map(g => `${esc(g.home_team)} – ${esc(g.away_team)} (${fx(g.best_odds)} < ${fx(minOdds(g))})`).join(", ")}.`));
+    const lost = t.legs.filter(g => g.leg_status === "LOSS");
+    if (t.status === "LOSS" && lost.length) P.push(LL(`Padel je ${lost.map(g => `<b>${esc(g.home_team)} – ${esc(g.away_team)}</b> (${esc(pickPlain(g.pick_code, g.home_team, g.away_team))}, rezultat ${esc(g.final_score || "—")}, model je dal ${Math.round(g.true_prob * 100)} %)`).join(" in ")}. Pri ${Math.round((1 - t.combined_prob_pct / 100) * 100)} % možnosti za poraz tiketa se to zgodi približno ${t.combined_prob_pct < 50 ? "vsak drugi dan" : `enkrat na ${Math.max(2, Math.round(100 / (100 - t.combined_prob_pct)))} dni`}.`,
+      `Lost on ${lost.map(g => `<b>${esc(g.home_team)} – ${esc(g.away_team)}</b> (${esc(enText(pickPlain(g.pick_code, g.home_team, g.away_team)))}, result ${esc(g.final_score || "—")}, model gave ${Math.round(g.true_prob * 100)}%)`).join(" and ")}. With a ${Math.round(100 - t.combined_prob_pct)}% chance of losing, this happens about ${t.combined_prob_pct < 50 ? "every other day" : `once every ${Math.max(2, Math.round(100 / (100 - t.combined_prob_pct)))} days`}.`));
+    if (t.status === "WIN") P.push(t.play ? LL("Ker je bil tiket za igro, šteje v tvoj račun in v statistiko »Igrani«.", "As a PLAY ticket it counts in your account and in “Played” stats.")
+      : LL("Tiket je zadel, a ni bil za igro – šteje samo v statistiko »Spremljani«.", "It won, but wasn’t a PLAY ticket – it counts only in “Tracked” stats."));
+  }
+  /* 2) kaj je model pregledal in kako so se izšle skupine */
+  const G = { q: [], near: [], out: [] };
+  picks.forEach(c => G[grpOf(c, ms)].push(c));
+  const hr = l => { const dn = l.filter(c => c.leg_status === "WIN" || c.leg_status === "LOSS"), w = dn.filter(c => c.leg_status === "WIN").length; return { w, n: dn.length, r: dn.length ? w / dn.length : null }; };
+  const hq = hr(G.q), hn = hr(G.near), ho = hr(G.out);
+  if (picks.length) {
+    P.push(LL(`Model je pregledal <b>${picks.length}</b> ${plural(picks.length, "par", "para", "pare", "parov")}: ${G.q.length} kvalificiranih (ocena ${ms}+), ${G.near.length} blizu praga in ${G.out.length} izločenih.`,
+      `The model checked <b>${picks.length}</b> picks: ${G.q.length} qualified (score ${ms}+), ${G.near.length} near misses and ${G.out.length} dropped.`));
+    const part = (lbl, x) => x.n ? `${lbl} ${x.w}/${x.n}` : null;
+    const parts = [part(LL("kvalificirani", "qualified"), hq), part(LL("blizu praga", "near miss"), hn), part(LL("izločeni", "dropped"), ho)].filter(Boolean);
+    if (parts.length) {
+      P.push(LL(`Zadeli so: ${parts.join(" · ")}.`, `Won: ${parts.join(" · ")}.`));
+      const best = hq.r ?? hn.r, worst = ho.r;
+      if (best != null && worst != null) P.push(best >= worst
+        ? LL("Model je ta dan ločil pravilno: višje ocenjeni pari so zadevali vsaj tako dobro kot izločeni.", "The model sorted well that day: higher-scored picks did at least as well as the dropped ones.")
+        : LL("Ta dan so izločeni pari zadevali bolje od višje ocenjenih. En dan ne pomeni veliko – ali se to ponavlja, pokaže Statistika (Zadetnost po oceni).", "That day the dropped picks did better than the higher-scored ones. One day means little – Stats (hit rate by score) shows whether it repeats."));
+    } else P.push(LL("Rezultati parov še niso znani.", "Pick results aren’t in yet."));
+  }
+  /* 3) seznam */
+  const legKeys = new Set((t?.legs || []).map(g => g.event_id + "|" + g.pick_code));
+  const playL = t && t.status !== "NO_PLAY" && t.play ? picks.filter(c => legKeys.has(c.event_id + "|" + c.pick_code)) : [];
+  const rest = picks.filter(c => !playL.includes(c)), R = { q: [], near: [], out: [] };
+  rest.forEach(c => R[grpOf(c, ms)].push(c));
+  const by = (a, b) => (b.score ?? -1) - (a.score ?? -1);
+  const sub = (cat, list, title) => list.length ? `<div class="csub ${cat}"><h4 class="csub-h"><i></i>${title} · ${list.length}</h4>${list.sort(by).map(c => candRow(c, cat, ms, t || { date: d })).join("")}</div>` : "";
+  return head + `<div class="card verdict ${cl}" style="margin-top:12px"><div class="vi">${ic}</div><div class="vt"><h2 style="font-size:22px">${h}</h2>${P.map(x => `<p>${x}</p>`).join("")}</div></div>
+    ${sub("play", playL, LL("Igrano na tiketu", "Played on the ticket"))}${sub("q", R.q, LL("Kvalificirani", "Qualified"))}${sub("near", R.near, LL("Blizu praga", "Near miss"))}${sub("out", R.out, LL("Izločeni", "Dropped"))}
+    <p class="small muted" style="margin-top:12px">${LL("Klikni par za podrobno razlago.", "Tap a pick for the full explanation.")}</p>`;
+}
+
 function renderHist() {
   const el = $("#tab-hist"), s = S(), all = s.history.tickets.slice().sort((a, b) => b.date.localeCompare(a.date));
-  const f = UI.filt, list = f === "Vsi" ? all : all.filter(t => t.status === f);
-  const cnt = k => (k === "Vsi" ? all.length : all.filter(t => t.status === k).length);
+  const mode = modeOf(), inMode = t => mode === "all" || (t.status !== "NO_PLAY" && (mode === "play") === !!t.play);
+  const allM = all.filter(inMode), f = UI.filt || "Vsi", list = f === "Vsi" ? allM : allM.filter(t => t.status === f);
+  const cnt = k => (k === "Vsi" ? allM.length : allM.filter(t => t.status === k).length);
   const row = t => `<details class="item tk2 ${t.status}"><summary><div class="hd"><div><span class="tid">${esc(t.id)}</span> ${statusChip(t.status)}${t.play != null && t.status !== "NO_PLAY" ? ` <span class="chip ${t.play ? "ok" : "pend"}">${t.play ? "IGRA" : "SPR."}</span>` : ""}<div class="dt">${esc(dShort(t.date))} · ${t.legs.length ? t.legs.length + " pari · Ø ocena " + esc(t.avg_score) : "brez tiketa – premalo zanesljivih tekem"}</div></div>
       <div><div class="od">${t.total_odds ? fx(t.total_odds) : "—"}</div><div class="pr ${t.status === "PENDING" ? "pend" : t.status === "NO_PLAY" ? "nonec" : cls(t.profit_r)}">${t.status === "PENDING" ? "…" : t.status === "NO_PLAY" ? "0.00R" : sgn(t.profit_r) + "R"}</div></div></div></summary>
     ${t.legs.length ? `<div class="legs">${t.legs.map(g => `<div class="lgr ${esc(g.leg_status)}"><i></i><div><b>${esc(g.home_team)} – ${esc(g.away_team)}</b><small>${esc(g.league)} · ${esc(pickPlain(g.pick_code, g.home_team, g.away_team))} (${esc(g.pick_code)}) · ocena ${esc(g.score)}</small></div><span class="o">${fx(g.odds)}</span><span class="fs">${esc(g.final_score || "–")}</span></div>`).join("")}</div>` : ""}</details>`;
-  el.innerHTML = `${demoStrip()}<h2>Zgodovina</h2><p class="sub">Vsak dan je zapisan – tudi dnevi brez tiketa. Klikni tiket za pare in rezultate.</p>
-    <div class="perTabs">${[["Vsi", "Vsi"], ["WIN", "Zadeti"], ["LOSS", "Nezadeti"], ["PENDING", "Odprti"], ["NO_PLAY", "Brez tiketa"]].map(([k, l]) => `<button class="perTab${k === f ? " on" : ""}" data-f="${k}">${l} · ${cnt(k)}</button>`).join("")}</div>
+  el.innerHTML = `${demoStrip()}<h2>Zgodovina</h2><p class="sub">Vsak dan je zapisan – tudi dnevi brez tiketa. Klikni dan v koledarju za razlago.</p>
+    ${modeSeg()}${calendar(mode)}
+    <h3 class="sec">${LL("Seznam tiketov", "Ticket list")}</h3>
+    <div class="perTabs">${[["Vsi", "Vsi"], ["WIN", "Zadeti"], ["LOSS", "Nezadeti"], ["PENDING", "Odprti"], ...(mode === "all" ? [["NO_PLAY", "Brez tiketa"]] : [])].map(([k, l]) => `<button class="perTab${k === f ? " on" : ""}" data-f="${k}">${l} · ${cnt(k)}</button>`).join("")}</div>
     <div class="card list" style="padding-top:6px;padding-bottom:6px">${list.length ? list.map(row).join("") : `<div class="empty"><p class="muted small">Za ta filter še ni tiketov.</p></div>`}</div>`;
   $$(".perTab", el).forEach(b => b.onclick = () => { UI.filt = b.dataset.f; saveUI(); renderHist(); });
-  bindSrc(el);
+  bindSrc(el); bindMode(el); bindCal(el);
 }
 
 /* ================================================================== ZAVIHEK: STATISTIKA */
@@ -558,7 +682,7 @@ function glGroups(rows, lim) {
   return grp(true, rows.filter(isPlay)) + grp(false, rows.filter(c => !isPlay(c)));
 }
 function renderStat() {
-  const el = $("#tab-stat"), s = S(), sp = UI.sp || "all", sk = UI.sk || "all", lim = UI.lim || 30;
+  const el = $("#tab-stat"), s = S(), sp = UI.sp || "all", sk = modeOf(), lim = UI.lim || 30;
   const perT = s.history.tickets.filter(t => inPer(t.date, sp)), real = perT.filter(t => t.status !== "NO_PLAY");
   const tk = perT.filter(t => sk === "all" || (t.status !== "NO_PLAY" && (sk === "play") === !!t.play));
   const cdAll = (s.cands || []).filter(c => inPer(c.scan_date, sp));
@@ -567,7 +691,7 @@ function renderStat() {
   const st = computeStats(tk);
   const kn = { all: perT.length, play: real.filter(t => t.play).length, track: real.filter(t => !t.play).length };
   const kl = { all: "Vsi", play: "Igra", track: "Spremljanje" };
-  const head = { all: "Skupni rezultat vseh tiketov (1R na tiket)", play: "Rezultat igranih tiketov (zahtevana kvota dosežena)", track: "Rezultat spremljanih tiketov (po pošteni kvoti)" }[sk];
+  const head = { all: "Skupni rezultat vseh tiketov (1R na tiket)", play: "Rezultat igranih tiketov (kvote dosežene)", track: "Rezultat spremljanih tiketov (po pošteni kvoti)" }[sk];
   const fnames = { market: "Trg", form: "Forma", goals: "Goli", context: "Kont." };
   const fac = Object.keys(FMAX).map(k => { const f = st.factors[k] || { win: 0, loss: 0 }; return `<div class="f"><span>${fnames[k]}</span><div class="trk2"><s class="w" style="width:${f.win / FMAX[k] * 100}%"></s><s class="l" style="width:${f.loss / FMAX[k] * 100}%"></s></div><span style="color:var(--pos)">${f.win ? fx(f.win, 1) : "–"}</span><span style="color:var(--bad)">${f.loss ? fx(f.loss, 1) : "–"}</span></div>`; }).join("");
   const be = st.avg_odds ? 100 / st.avg_odds : 0;
@@ -580,14 +704,15 @@ function renderStat() {
   const pl = cdAll.filter(c => isPlay(c) && (c.leg_status === "WIN" || c.leg_status === "LOSS")), tr = cdAll.filter(c => !isPlay(c) && (c.leg_status === "WIN" || c.leg_status === "LOSS"));
   const plR = pl.reduce((a, c) => a + legR(c), 0), trR = tr.reduce((a, c) => a + legR(c), 0), plW = pl.filter(c => c.leg_status === "WIN").length;
   const rows = cd.slice().sort((a, b) => (b.kickoff || "").localeCompare(a.kickoff || ""));
-  el.innerHTML = `<h2>Statistika</h2><p class="sub">Vložek je vedno 1R. »Igra« = tiketi z dovolj visokimi kvotami, »Spremljanje« = ostali.${s.history.tickets.filter(t => t.status === "WIN" || t.status === "LOSS").length < 30 ? ` <b>Do vsaj 30 obračunanih tiketov so številke samo okvirne.</b>` : ""}</p>
+  el.innerHTML = `<h2>Statistika</h2><p class="sub">Vložek je vedno 1R. Izberi, kaj gledaš: <b>Igrani</b> (tiketi z dovolj visokimi kvotami), <b>Spremljani</b> (ostali) ali <b>Vsi</b>.${s.history.tickets.filter(t => t.status === "WIN" || t.status === "LOSS").length < 30 ? ` <b>Do vsaj 30 obračunanih tiketov so številke samo okvirne.</b>` : ""}</p>
+    ${modeSeg()}
     ${myCard("Tvoji tiketi")}
-    <div class="sfilt"><div class="perTabs">${PERS.map(([k, l]) => `<button class="perTab${k === sp ? " on" : ""}" data-sp="${k}">${l}</button>`).join("")}</div>
-      <div class="seg">${["all", "play", "track"].map(k => `<button class="${k === sk ? "on" : ""}" data-sk="${k}">${kl[k]} (${kn[k]})</button>`).join("")}</div></div>
+    <div class="sfilt"><div class="perTabs">${PERS.map(([k, l]) => `<button class="perTab${k === sp ? " on" : ""}" data-sp="${k}">${l}</button>`).join("")}</div></div>
     <div class="card act sperf">
       <div class="row" style="align-items:flex-end;flex-wrap:wrap"><div><div class="lbl3">${head}</div><div class="bigR mono ${cls(st.profit_r)}">${sgn(st.profit_r)}R</div></div><span class="mono muted small">${st.settled} obračunanih · ${st.pending} odprtih · ${st.no_play_days} NO PLAY</span></div>
       <div class="eqwrap">${equity(st.equity_curve)}</div><div class="tiles">${tiles}</div>
     </div>
+    <h3 class="sec">${LL("Koledar", "Calendar")}</h3>${calendar(sk)}
     <div class="g2">
       <div class="card"><h4 class="h4">Kalibracija tiketov</h4>
         <div class="cal" style="padding:0"><div class="r"><span>Obračunani tiketi (W / L)</span><b><span class="pos">${st.wins}</span> / <span class="neg">${st.losses}</span></b></div>
@@ -607,13 +732,13 @@ function renderStat() {
       <div class="r"><span>Ø najvišja / poštena kvota</span><b>${n ? fx(avgA(done.map(c => c.best_odds))) + " / " + fx(avgA(done.map(c => c.fair_odds))) : "—"}</b></div>
       <div class="r"><span>ROI po najvišji kvoti</span><b class="${cls(roiOf("best_odds"))}">${n ? sgn(roiOf("best_odds"), 1) + "%" : "—"}</b></div><div class="r"><span>ROI po pošteni kvoti</span><b class="${cls(roiOf("fair_odds"))}">${n ? sgn(roiOf("fair_odds"), 1) + "%" : "—"}</b></div>
       <div class="r"><span>Delež parov z dovolj visoko kvoto</span><b>${cd.length ? fx(cd.filter(c => c.odds_mode === "PLAY").length / cd.length * 100, 0) + "%" : "—"}</b></div></div></div>
-    <div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><h4 class="h4" style="margin:0">Seznam parov (igrano in spremljano)</h4><span class="small muted">Klikni vrstico za kvote in vir</span></div>
+    <div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><h4 class="h4" style="margin:0">${{ play: "Seznam igranih parov", track: "Seznam spremljanih parov", all: "Seznam parov (igrano in spremljano)" }[sk]}</h4><span class="small muted">Klikni vrstico za kvote in vir</span></div>
       <div class="tiles t4"><div class="tile"><b class="mono">${plW} / ${pl.length - plW}</b><span>W / L (igra)</span></div><div class="tile"><b class="mono">${pl.length ? fx(plW / pl.length * 100, 0) + " %" : "—"}</b><span>Zadetnost (igra)</span></div>
         <div class="tile"><b class="mono ${cls(plR)}">${sgn(plR)} R</b><span>Igra R</span></div><div class="tile"><b class="mono ${cls(trR)}">${sgn(trR)} R</b><span>Spremljanje R</span></div></div>
       ${rows.length ? `<div class="glw">${glGroups(rows, lim)}</div>${Math.max(rows.filter(isPlay).length, rows.filter(c => !isPlay(c)).length) > lim ? `<button class="btn ghost" id="moreLed" style="margin-top:12px;width:100%">Prikaži več</button>` : ""}` : `<p class="muted small" style="text-align:center;padding:18px 0">V tem obdobju še ni zabeleženih tipov.</p>`}</div>
     <p class="by2">DailyFold · <a class="rxp" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener"><b>by RAXDEV</b> · RX portal</a> · stave so na papirju, samo za analizo · 18+</p>`;
   $$("[data-sp]", el).forEach(b => b.onclick = () => { UI.sp = b.dataset.sp; UI.lim = 30; saveUI(); renderStat(); });
-  $$("[data-sk]", el).forEach(b => b.onclick = () => { UI.sk = b.dataset.sk; UI.lim = 30; saveUI(); renderStat(); });
+  bindMode(el); bindCal(el);
   const mb = $("#moreLed"); if (mb) mb.onclick = () => { UI.lim = lim + 30; saveUI(); renderStat(); };
 }
 
@@ -910,6 +1035,10 @@ const EN_EXACT = {
   "TRG –": "MARKET –", "FORMA –": "FORM –", "GOLI –": "GOALS –", "POČITEK –": "REST –", "Pari": "Picks", "pari": "picks", "Pas": "Band",
   "Ocena": "Score", "Zadetki": "Hits", "Potrebno": "Needed", "Model": "Model", "Dobiček": "Profit", "Zadetnost": "Hit rate", "Vložek": "Stake",
   "Faza": "Stage", "IGRA": "PLAY", "IGRAJ": "PLAY", "SPREMLJAJ": "TRACK", "SPREMLJANJE": "TRACKING", "SPREMLJANO ✓": "TRACKED ✓", "● IGRANO": "● PLAYED",
+  "Seznam igranih parov": "Played picks", "Seznam spremljanih parov": "Tracked picks", "Seznam tiketov": "Ticket list", "Koledar": "Calendar",
+  "Klikni dan v koledarju za razlago.": "Tap a day in the calendar for the explanation.", "Igrano na tiketu": "Played on the ticket",
+  "Vsak dan je zapisan – tudi dnevi brez tiketa. Klikni dan v koledarju za razlago.": "Every day is recorded – even days without a ticket. Tap a day in the calendar for the explanation.",
+  "Rezultat igranih tiketov (kvote dosežene)": "Played tickets result (odds reached)",
   "IZLOČEN": "OUT", "KVALIFICIRAN": "QUALIFIED", "BLIZU PRAGA": "NEAR MISS", "Kvalificirani za tiket": "Qualified for the ticket", "Blizu praga": "Near miss", "Izločeni": "Out",
   "Zakaj ne igraš, čeprav je kvalificiran?": "Why not play it, if it qualified?", "Zakaj je izpadel?": "Why was it dropped?", "Tehnično:": "Technical:", "SPR.": "TRK.", "igrano": "played", "spremljano": "tracked", "odprto": "open", "začeto": "started", "ali": "or", "vsaj": "at least",
   "zadel": "won", "ni zadel": "lost", "razveljavljen": "void", "čaka": "pending", "ustrezala": "qualified", "ni ustrezala": "not qualified",
