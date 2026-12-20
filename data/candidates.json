@@ -682,8 +682,8 @@
       "stage": "VETO",
       "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "1-4"
     },
     {
       "id": "2026-12-20|997373|1X",
@@ -803,8 +803,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 75 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "4-0"
     },
     {
       "id": "2026-12-20|997407|1X",
