@@ -884,8 +884,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 72 je pod pragom 76",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "0-2"
     },
     {
       "id": "2026-12-20|1027711|1X",
@@ -914,8 +914,8 @@
       "stage": "NOT_SCORED",
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-1"
     },
     {
       "id": "2026-12-20|997408|X2",

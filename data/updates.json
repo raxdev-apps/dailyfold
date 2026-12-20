@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "at": "2026-12-20T18:00:59Z",
+      "mode": "settle",
+      "version": "1.5.1",
+      "settled": 2,
+      "settled_candidates": 2,
+      "results": [],
+      "cands": [],
+      "usage": {
+        "football_data": 28,
+        "propline": 12
+      }
+    },
+    {
       "at": "2026-12-20T17:26:34Z",
       "mode": "scan",
       "scan_mode": "HYBRID",
