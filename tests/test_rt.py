@@ -332,7 +332,7 @@ class TestPlayLabel(unittest.TestCase):
 
 
 class TestMinScoreArg(unittest.TestCase):
-    """Workflow lahko poda prazen prag – takrat velja config.json (76)."""
+    """Workflow lahko poda prazen prag – takrat velja config.json (70)."""
 
     def run_main(self, args):
         with mock.patch.dict("os.environ", {"PROPLINE_API_KEY": "", "FOOTBALL_DATA_KEY": ""}):

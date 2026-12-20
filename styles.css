@@ -989,3 +989,4 @@ details.acc[open]>summary{border-bottom:1.5px solid var(--line2);background:var(
 .sgsub.g-nr{border-style:dashed}.sgsub.g-nr>span{color:var(--amb)}
 @media (max-width:560px){.shero .tiles{grid-template-columns:repeat(3,1fr)}}
 .nw-sgl{display:block;font-weight:800;font-size:13.5px;color:var(--pos);margin:4px 0 2px}
+tr.cur td{background:color-mix(in srgb,var(--acc) 8%,transparent)}.tblwrap{overflow-x:auto}
