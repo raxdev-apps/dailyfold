@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.6";
+const APP_VERSION = "2.0.7";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -200,6 +200,8 @@ function goCands(sec, candId) {
 
 /* preprosto ime izbire: 1 = zmaga domačih, 2 = zmaga gostov, 1X / X2 = ekipa ne izgubi */
 const pickPlain = (code, h, a) => ({ "1": `Zmaga ${h}`, "2": `Zmaga ${a}`, "1X": `${h} ne izgubi`, "X2": `${a} ne izgubi` }[code] || code);
+/* okvir igranega dogodka po izidu: zadel = zelen, zgrešil = rdeč, storniran = rumen */
+const rsCls = (played, st) => played && ["WIN", "LOSS", "VOID"].includes(st) ? " rs-" + st : "";
 const minOdds = g => { const r = g.req_odds ?? g.fair_odds ?? (g.true_prob ? 1 / g.true_prob : null); return r == null ? null : Math.max(r, g.min_odds || 0); };
 const LEG_TXT = { WIN: "zadel", LOSS: "ni zadel", VOID: "razveljavljen", PENDING: "čaka" };
 function legCard(g, i) {
@@ -207,7 +209,7 @@ function legCard(g, i) {
   const names = { market: "TRG", form: "FORMA", goals: "GOLI", context: "POČITEK" };
   const bars = Object.keys(FMAX).map(k => bd[k] == null ? `<div class="na">${names[k]} –<i></i></div>` : `<div>${names[k]} <b>${fx(bd[k], 1)}</b><i><s style="width:${Math.min(100, bd[k] / FMAX[k] * 100)}%"></s></i></div>`).join("");
   const st = g.leg_status || "PENDING", ok = g.odds_mode === "PLAY";
-  return `<article class="card act leg lg-${esc(st)}" style="--i:${i}">
+  return `<article class="card act leg lg-${esc(st)}${rsCls(ok, st)}" style="--i:${i}">
     <div class="pk-top"><span>${esc(g.league)} · <span class="mono">${esc(dayHm(g.kickoff))}</span></span>${st !== "PENDING" ? `<span class="chip ${st === "WIN" ? "ok" : st === "LOSS" ? "bad" : "none"}">${LEG_TXT[st]}${g.final_score ? " · " + esc(g.final_score) : ""}</span>` : `<span class="scoreTag">OCENA ${esc(g.score)}/100</span>`}</div>
     <div class="teams">${team(g.home_team, side === "H")}<span class="vs">VS</span>${team(g.away_team, side === "A")}</div>
     <div class="pk-main">
@@ -424,7 +426,7 @@ const gm = (label, val, cl = "") => `<div class="gm-r"><span>${label}</span><b c
 function candRow(c, cat, minScore, dayT) {
   const st = started(c), done = c.leg_status && c.leg_status !== "PENDING";
   const res = done ? `<span class="chip ${c.leg_status === "WIN" ? "ok" : c.leg_status === "LOSS" ? "bad" : "none"}">${esc(LEG_TXT[c.leg_status] || c.leg_status)}${c.final_score ? " · " + esc(c.final_score) : ""}</span>` : "";
-  return `<details class="cr cr-${cat}" id="c-${esc(String(c.id || c.event_id).replace(/[^\w-]/g, "_"))}"><summary>
+  return `<details class="cr cr-${cat}${rsCls(cat === "play", c.leg_status)}" id="c-${esc(String(c.id || c.event_id).replace(/[^\w-]/g, "_"))}"><summary>
     <span class="cr-l"><span class="cr-top"><span class="tagc ${cat}">${(TAG[cat] || TAG.track)[0]}</span>${st && !done ? `<span class="small muted mono">začeto</span>` : ""}<span class="mono small muted">${esc(dayHm(c.kickoff))}</span><span class="small muted cr-lg">· ${esc(c.league)}</span></span>
       <b class="cr-t">${esc(c.home_team)} – ${esc(c.away_team)}</b></span>
     <span class="cr-r"><b class="mono" style="color:${cat === "play" ? "var(--pend)" : cat === "q" ? "var(--play)" : "var(--soft)"}">${esc(c.pick_code)} @ ${fx(cat === "play" ? (c.best_odds ?? c.odds) : c.odds)}</b><span class="mono small muted">${c.score != null ? "Score " + esc(c.score) : "brez Score"}</span>${res}</span>
@@ -478,7 +480,7 @@ function singleRow(c) {
     : pill("odd", "@ " + fx(c.odds));
   const st = sOk(c) ? pill("st play", "● " + LL("ZA SINGLE", "SINGLE")) : pill("st chk", LL("KVOTA PRENIZKA", "ODDS TOO LOW") + (minOdds(c) ? " · ≥ " + fx(minOdds(c)) : ""));
   const fs = c.final_score ? pill("fs " + (c.leg_status === "WIN" ? "won" : c.leg_status === "LOSS" ? "lost" : ""), esc(c.final_score)) : "";
-  return `<button class="sgl${sOk(c) ? " ok" : ""}" data-ncand="${esc(c.id)}"><span class="sgl-b"><b>${esc(c.home_team)} – ${esc(c.away_team)}</b>
+  return `<button class="sgl${sOk(c) ? " ok" : ""}${rsCls(isPlay(c), c.leg_status)}" data-ncand="${esc(c.id)}"><span class="sgl-b"><b>${esc(c.home_team)} – ${esc(c.away_team)}</b>
     <small>${esc(c.league)} · ${esc(dayHm(c.kickoff))} · ${esc(c.pick_code)} = ${esc(pickPlain(c.pick_code, c.home_team, c.away_team))}</small>
     <span class="pills">${st}${scPill(c.score)}${fs}</span></span><span class="sgl-r">${right}</span></button>`;
 }
@@ -731,7 +733,7 @@ const glRow = c => {
   const back = c.pick_code === "2" || c.pick_code === "X2" ? c.away_team : c.home_team;
   const rc = st === "WIN" ? "pos" : st === "LOSS" ? "neg" : "";
   const okOdds = (c.odds_mode ?? c.mode) === "PLAY";
-  return `<details class="gl${play ? " gl-play" : ""}"><summary>${av(back, "xs")}
+  return `<details class="gl${play ? " gl-play" : ""}${rsCls(play, st)}"><summary>${av(back, "xs")}
     <span class="gl-m"><b class="gl-t">${esc(c.home_team)} – ${esc(c.away_team)}</b>
       <span class="gl-s mono">${esc(dShort(c.scan_date))} · ${esc(pickPlain(c.pick_code, c.home_team, c.away_team))} · <span style="color:var(--pend)">@${fx(c.odds)}</span>${c.final_score ? ` · <b class="${rc}">${esc(c.final_score)}</b>` : ""}</span></span>
     <span class="gl-r"><b class="mono ${st === "PENDING" ? "muted" : cls(R)}">${st === "PENDING" ? "odprto" : st === "VOID" ? "void" : sgn(R) + "R"}</b>${play ? `<span class="tagc play">● IGRANO</span>` : `<span class="tagc trk">SPREMLJANO ✓</span>`}</span>

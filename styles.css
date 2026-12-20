@@ -990,3 +990,11 @@ details.acc[open]>summary{border-bottom:1.5px solid var(--line2);background:var(
 @media (max-width:560px){.shero .tiles{grid-template-columns:repeat(3,1fr)}}
 .nw-sgl{display:block;font-weight:800;font-size:13.5px;color:var(--pos);margin:4px 0 2px}
 tr.cur td{background:color-mix(in srgb,var(--acc) 8%,transparent)}.tblwrap{overflow-x:auto}
+/* v2.0.7: okvir igranega dogodka po izidu – zadel zelen, zgrešil rdeč, storniran rumen */
+:root{--rs-win:#10B981;--rs-loss:#E04848;--rs-void:#E5C34A}
+.cr.rs-WIN,.sgl.rs-WIN,.leg.rs-WIN{border-color:var(--rs-win)!important;border-left-color:var(--rs-win)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--rs-win) 35%,transparent)}
+.cr.rs-LOSS,.sgl.rs-LOSS,.leg.rs-LOSS{border-color:var(--rs-loss)!important;border-left-color:var(--rs-loss)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--rs-loss) 35%,transparent)}
+.cr.rs-VOID,.sgl.rs-VOID,.leg.rs-VOID{border-color:var(--rs-void)!important;border-left-color:var(--rs-void)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--rs-void) 35%,transparent)}
+.cr.rs-LOSS{background:linear-gradient(90deg,color-mix(in srgb,var(--rs-loss) 10%,var(--card)),var(--card) 70%)}
+.cr.rs-VOID{background:linear-gradient(90deg,color-mix(in srgb,var(--rs-void) 10%,var(--card)),var(--card) 70%)}
+.gl.rs-WIN{border-left-color:var(--rs-win)}.gl.rs-LOSS{border-left-color:var(--rs-loss)}.gl.rs-VOID{border-left-color:var(--rs-void)}
