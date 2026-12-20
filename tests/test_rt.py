@@ -211,6 +211,30 @@ class TestImmutable(unittest.TestCase):
             with mock.patch.dict("os.environ", env), mock.patch.object(scanner, "DATA", Path(d)), mock.patch.object(scanner, "http_get", side_effect=AssertionError("brez klicev")):
                 self.assertEqual(scanner.main([]), 0)
 
+    def _noplay(self, d, hours_ago, attempts):
+        tid = rc.ticket_id(rc.local_date(rc.now_utc()))
+        gen = rc.iso(rc.now_utc() - __import__("datetime").timedelta(hours=hours_ago))
+        (Path(d) / "history.json").write_text('{"tickets":[{"id":"%s","date":"x","status":"NO_PLAY","generated_at":"%s","attempts":%d,"legs":[]}]}' % (tid, gen, attempts))
+
+    def test_hourly_cron_does_not_waste_calls_on_no_play(self):
+        """Samodejni zagon vsako uro: NO_PLAY dan se ne pregleduje znova pred 5 h in ne več kot 2×."""
+        env = {"PROPLINE_API_KEY": "x", "FOOTBALL_DATA_KEY": "y"}
+        for hours_ago, attempts in ((1, 1), (4.9, 1), (8, 2), (8, 3)):
+            with tempfile.TemporaryDirectory() as d:
+                self._noplay(d, hours_ago, attempts)
+                with mock.patch.dict("os.environ", env), mock.patch.object(scanner, "DATA", Path(d)), mock.patch.object(scanner, "http_get", side_effect=AssertionError("brez klicev")):
+                    self.assertEqual(scanner.main([]), 0)
+
+    def test_second_scan_allowed_after_gap_or_manual(self):
+        env = {"PROPLINE_API_KEY": "x", "FOOTBALL_DATA_KEY": "y"}
+        for hours_ago, args in ((6, []), (0.5, ["--manual"])):
+            with tempfile.TemporaryDirectory() as d:
+                self._noplay(d, hours_ago, 1)
+                with mock.patch.dict("os.environ", env), mock.patch.object(scanner, "DATA", Path(d)), mock.patch.object(scanner, "http_get", side_effect=OSError("brez omrežja")) as hg, \
+                        mock.patch.object(scanner.time, "sleep"):
+                    scanner.main(args)
+                    self.assertTrue(hg.called, f"pregled bi se moral izvesti ({hours_ago} h, {args})")
+
 
 
 class TestOddsAndCandidates(unittest.TestCase):

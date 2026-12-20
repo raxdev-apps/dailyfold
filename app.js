@@ -113,14 +113,22 @@ function newsEntries() {
   return [{ at: m.last_run, mode: m.mode || "scan", scan_mode: m.scan_mode, candidates: m.candidates ?? c.length, status: t?.status, play: t?.play, total_odds: t?.total_odds, legs: t?.legs?.length || 0, avg_score: t?.avg_score, reason: t?.no_play_reason, cands: c, results: [] }];
 }
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
-/* ---- urnik (isti kot v .github/workflows): sken 07:23 in 13:29 UTC, obračun vsako uro ob :45 ---- */
-const APP_VERSION = "1.3.0";
-const SCAN_UTC = [[7, 23], [13, 29]];
+/* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
+   dokler ni tiketa; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
+const APP_VERSION = "1.2.1";
+const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
+const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
+/* naslednji pregled tekem: danes ni tiketa -> naslednja ura; tiket (ali oba poskusa) že je -> jutri zjutraj */
 function nextScan(now = new Date()) {
-  for (let d = 0; d < 2; d++) for (const [h, m] of SCAN_UTC) {
-    const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h, m));
-    if (t > now) return t;
+  const t = S().today, today = t && t.date === localDate() ? t : null;
+  let from = now;
+  if (today && today.status !== "NO_PLAY") from = null;
+  else if (today) {
+    if ((today.attempts || 1) >= 2) from = null;
+    else from = new Date(Math.max(now, new Date(today.generated_at).getTime() + RESCAN_GAP_H * 3600e3));
   }
+  if (from) for (let h = SCAN_H[0]; h <= SCAN_H[1]; h++) { const x = slot(from, 0, h); if (x > from && localDate(x) === localDate(now)) return x; }
+  for (let d = 1; d < 3; d++) { const x = slot(now, d, SCAN_H[0]); if (localDate(x) !== localDate(now)) return x; }
 }
 const hhmm = d => d.toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" });
 const dayHm = iso => { const d = new Date(iso); if (isNaN(d)) return "—"; const t = localDate(), dd = localDate(d), tm = localDate(new Date(Date.now() + 864e5));
@@ -239,8 +247,8 @@ function noPlayPlain(t) {
 function verdict(t, stale) {
   const V = (cls, ic, h, p, extra = "") => `<div class="card verdict ${cls}"><div class="vi">${ic}</div><div class="vt"><small>${stale ? "Današnji tiket" : "Kaj naredim danes?"}</small><h2>${h}</h2><p>${p}</p>${extra}</div></div>`;
   if (stale) return V("v-wait", "⏳", "Še ni objavljen", `Model bo tekme pregledal ${esc(nextScanTxt())}. Spodaj je zadnji objavljeni tiket.`);
-  if (t.status === "NO_PLAY") return V("v-no", "⛔", "Danes ne igraj", esc(noPlayPlain(t)), (() => { const n = new Date(), s2 = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), SCAN_UTC[1][0], SCAN_UTC[1][1]));
-      return t.date === localDate() && n < s2 ? `<p class="small muted" style="margin-top:8px">Model bo ob ${esc(hhmm(s2))} pogledal še enkrat – morda se pojavi tiket.</p>` : ""; })());
+  if (t.status === "NO_PLAY") return V("v-no", "⛔", "Danes ne igraj", esc(noPlayPlain(t)), (() => { const n = nextScan();
+      return t.date === localDate() && localDate(n) === localDate() ? `<p class="small muted" style="margin-top:8px">Model bo ob ${esc(hhmm(n))} pogledal še enkrat – morda se pojavi tiket.</p>` : ""; })());
   if (t.status === "WIN") return V("v-win", "✓", "Tiket je zadel", `Dobiček ${sgn(t.profit_r)}R pri vložku 1R.`);
   if (t.status === "LOSS") return V("v-loss", "✕", "Tiket ni zadel", "Izguba 1R. Ravni vložek pomeni, da en poraz ne spremeni načrta.");
   if (t.status === "VOID") return V("v-no", "–", "Tiket je razveljavljen", "Tekme niso bile odigrane, vložek se vrne.");
@@ -705,7 +713,7 @@ function applyLang() {
 function renderGuide() {
   const m = S().meta || {}, en = LANG === "en", last = m.last_run ? new Date(m.last_run).toLocaleString(LOC, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : null;
   const old = m.last_run && Date.now() - new Date(m.last_run).getTime() > 30 * 3600e3;
-  const ns = nextScan(), sTimes = SCAN_UTC.map(([h, mi]) => hhmm(new Date(Date.UTC(2000, 0, 1, h, mi)))).join(en ? " and " : " in ");
+  const ns = nextScan(), sTimes = [SCAN_H[0], SCAN_H[1]].map(h => hhmm(new Date(Date.UTC(2000, 0, 1, h, SCAN_M)))).join(en ? " to " : " do ");
   const status = `<div class="sys ${old ? "warn" : m.last_run ? "ok" : ""}"><b>${en ? "System status" : "Stanje sistema"}</b>
     <div>${en ? "Last update" : "Zadnja posodobitev"}: <b>${last ? esc(last) : en ? "none yet" : "še ni bilo"}</b>${old ? (en ? " – older than 30 h, check GitHub Actions" : " – starejše od 30 h, preveri GitHub Actions") : ""}</div>
     <div>${en ? "Next match check" : "Naslednji pregled tekem"}: <b>${esc((localDate(ns) === localDate() ? (en ? "today " : "danes ob ") : (en ? "tomorrow " : "jutri ob ")) + hhmm(ns))}</b></div>
@@ -723,7 +731,7 @@ function renderGuide() {
       <dt>1R</dt><dd>One unit = your fixed stake per ticket (set it in Account).</dd>
       <dt>1 / 2 / 1X / X2</dt><dd>Home win / away win / home team doesn't lose / away team doesn't lose.</dd>
       <dt>Open / Won / Lost / Void</dt><dd>Waiting for result / won / lost / match not played (stake back).</dd></dl>
-    <h3>When does what happen</h3><p>The model checks matches at ${esc(sTimes)}. The second check only runs if the first one found nothing. A published ticket never changes.</p>`
+    <h3>When does what happen</h3><p>The model tries every hour from ${esc(sTimes)} until the day's ticket is published (GitHub sometimes starts runs hours late, so it keeps trying). If the first check finds nothing, it looks once more at least ${RESCAN_GAP_H} hours later. A published ticket never changes.</p>`
   : `
     <h3>Kako uporabljam (30 sekund na dan)</h3>
     <ol><li>Odpri zavihek <b>Danes</b>. Zgornja kartica ti pove, kaj narediti: <b>Igraj ta tiket</b>, <b>Samo spremljanje</b> ali <b>Danes ne igraj</b>.</li>
@@ -737,7 +745,7 @@ function renderGuide() {
       <dt>1R</dt><dd>Ena enota = tvoj stalni vložek na tiket (nastaviš ga v zavihku Račun).</dd>
       <dt>1 / 2 / 1X / X2</dt><dd>Zmaga domačih / zmaga gostov / domači ne izgubijo / gostje ne izgubijo.</dd>
       <dt>Odprt / Zadet / Nezadet / Razveljavljen</dt><dd>Čaka na rezultat / zmaga / poraz / tekma ni bila odigrana (vložek nazaj).</dd></dl>
-    <h3>Kdaj se kaj zgodi</h3><p>Model tekme pregleda ob ${esc(sTimes)}. Drugi pregled se zgodi samo, če prvi ni našel tiketa. Objavljen tiket se nikoli ne spremeni.</p>`;
+    <h3>Kdaj se kaj zgodi</h3><p>Model poskuša vsako uro od ${esc(sTimes)}, dokler tiket dneva ni objavljen (GitHub zagone včasih zamudi za več ur, zato poskuša večkrat). Če prvi pregled ne najde tiketa, pogleda še enkrat, najprej ${RESCAN_GAP_H} ur kasneje. Objavljen tiket se nikoli ne spremeni.</p>`;
   $("#guideIn").innerHTML = `<div class="guide-s"><h2 style="margin:0 0 6px">${tx("gT")}</h2>${status}${body}
     <p class="small muted" style="margin-top:16px">${tx("foot")}</p><button class="btn" data-close style="width:100%;margin-top:6px">${en ? "Got it" : "Razumem"}</button></div>`;
 }

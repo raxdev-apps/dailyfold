@@ -25,7 +25,7 @@ except ImportError:  # testi brez omrežja ne potrebujejo requests
 
 from bookmakers import ALLOWED, BLOCKED
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TZ = ZoneInfo("Europe/Ljubljana")

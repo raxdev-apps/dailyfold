@@ -2,11 +2,11 @@ name: daily_scan
 
 on:
   schedule:
-    # Ura je v UTC: pozimi 08:23 in 14:29 po slovenskem času, poleti 09:23 in 15:29 (nič ni treba popravljati).
-    # DailyFold teče 15 minut za Edge1X2 (07:08 in 13:14 UTC), da si ne delita omejitve klicev.
-    # Drugi zagon porabi 0 klicev, če je tiket že objavljen.
-    - cron: "23 7 * * *"
-    - cron: "29 13 * * *"
+    # GitHub samodejne zagone pogosto zamudi za več ur ali jih izpusti, zato poskusi VSAKO URO ob :23
+    # od 06:23 do 16:23 UTC (pozimi 07:23–17:23, poleti 08:23–18:23 po slovenskem času).
+    # Klici se NE podvajajo: ko je tiket objavljen, vsak naslednji zagon porabi 0 klicev;
+    # NO_PLAY dan se samodejno pregleda največ še enkrat, najprej 5 h po prvem pregledu.
+    - cron: "23 6-16 * * *"
   workflow_dispatch:
     inputs:
       min_score:
@@ -60,6 +60,7 @@ jobs:
           ARGS="--mode $MODE"
           [ -n "$MIN_SCORE" ] && ARGS="$ARGS --min-score $MIN_SCORE"
           [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && ARGS="$ARGS --manual"
           python scripts/scanner.py $ARGS
 
       - name: Shrani data/*.json

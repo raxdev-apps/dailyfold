@@ -22,6 +22,8 @@ from rt_common import (append_update, scan_update_entry, CODE_BY_SPORT, DATA, LE
                        local_date, log, market_from_event, market_points, now_utc, parse_iso, pick_prob, read_json, sim, stage2,
                        ticket_id, total_score, unwrap_events, usage_today, write_json)
 
+RESCAN_GAP_H = 5  # drugi samodejni pregled NO_PLAY dneva najprej 5 h po prvem
+
 PICK_LABEL = {"1": "Zmaga {h}", "2": "Zmaga {a}", "1X": "{h} ne izgubi (1X)", "X2": "{a} ne izgubi (X2)"}
 
 
@@ -271,6 +273,7 @@ def main(argv=None) -> int:
     ap.add_argument("--min-score", default="", help="prag Score (prazno ali 0 = iz config.json, privzeto 76)")
     ap.add_argument("--force", action="store_true", help="ponovni sken, če je današnji tiket brez začete tekme (zapiše se v tiket)")
     ap.add_argument("--dry-run", action="store_true", help="samo izpiši, ne zapiši datotek")
+    ap.add_argument("--manual", action="store_true", help="ročni zagon: dovoli ponovni sken NO_PLAY dneva kadarkoli")
     a = ap.parse_args(argv)
 
     cfg = load_config()
@@ -300,6 +303,16 @@ def main(argv=None) -> int:
             log(f"Današnji tiket {tid} ({existing['status']}) je že objavljen in se ne spreminja – 0 API klicev.")
             return 0
         log("--force: tiket še nima začete tekme, ponovni sken (zabeleženo).")
+    if existing and existing["status"] == "NO_PLAY" and not (a.force or a.manual):
+        # Samodejni zagoni tečejo vsako uro (GitHub jih zna zamuditi ali izpustiti). Da to ne porablja klicev:
+        # NO_PLAY dan se samodejno pregleda največ še ENKRAT in to šele RESCAN_GAP_H ur po prvem pregledu.
+        gap = (now - parse_iso(existing["generated_at"])).total_seconds() / 3600
+        if existing.get("attempts", 1) >= 2:
+            log(f"Danes že {existing.get('attempts')}× pregledano (NO_PLAY) – 0 API klicev.")
+            return 0
+        if gap < RESCAN_GAP_H:
+            log(f"NO_PLAY pred {gap:.1f} h – drugi pregled šele po {RESCAN_GAP_H} h – 0 API klicev.")
+            return 0
 
     used = {g["event_id"] for t in hist["tickets"] if t["id"] != tid and t["status"] == "PENDING" for g in t.get("legs", [])}
     used |= {("fd", g["fd_id"]) for t in hist["tickets"] if t["id"] != tid and t["status"] == "PENDING" for g in t.get("legs", []) if g.get("fd_id")}
