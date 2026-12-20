@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       min_score:
-        description: "Prag Score (pusti prazno = 70 iz config.json)"
+        description: "Prag Score (pusti prazno = 65 iz config.json)"
         required: false
         default: ""
       mode:

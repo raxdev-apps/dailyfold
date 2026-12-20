@@ -16,7 +16,7 @@
   "horizon_hours": 28,
   "min_kickoff_lead_min": 20,
   "stage2_candidates": 12,
-  "min_score": 70,
+  "min_score": 65,
   "veto_min_rest_days": 3,
   "veto_lost_streak": 2,
   "settle_after_hours": 2,

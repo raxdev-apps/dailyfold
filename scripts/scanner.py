@@ -286,7 +286,7 @@ def fetch_events(lc: str, pk: str, meta: dict, cap: int) -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=["auto", "HYBRID", "MARKET_ONLY"], default="auto")
-    ap.add_argument("--min-score", default="", help="prag Score (prazno ali 0 = iz config.json, privzeto 70)")
+    ap.add_argument("--min-score", default="", help="prag Score (prazno ali 0 = iz config.json, privzeto 65)")
     ap.add_argument("--force", action="store_true", help="ponovni sken, če današnji singli še nimajo začete tekme (zapiše se v dan)")
     ap.add_argument("--dry-run", action="store_true", help="samo izpiši, ne zapiši datotek")
     ap.add_argument("--manual", action="store_true", help="ročni zagon: dovoli ponovni sken NO_PLAY dneva kadarkoli")

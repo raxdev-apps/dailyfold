@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.2";
+const APP_VERSION = "2.0.3";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -326,7 +326,7 @@ const TIP = {
   req: "Najnižja kvota, pri kateri se single še igra: poštena kvota modela, a nikoli pod 1.25. Nižja kvota = samo spremljanje.",
   prob: "Verjetnost izida po modelu: tržna verjetnost brez marže, popravljena s formo, goli in počitkom.",
   fair: "Poštena kvota = 1 / verjetnost modela. Pod njo stava dolgoročno izgublja.",
-  score: "Ocena 0–100: trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Single je vsak par z oceno vsaj 70 (brez veta).",
+  score: "Ocena 0–100: trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Single je vsak par z oceno vsaj 65 (brez veta).",
   stage: "Kaj se je s parom zgodilo: kvalificiran single, pod pragom ocene, veto (utrujenost ali niz porazov) …",
   verdict: "Ali je par ustrezal pogojem za igro: kvalificiran single in kvota ≥ zahtevana (najmanj 1.25).",
   result: "Končni rezultat tekme.",
@@ -344,7 +344,7 @@ function todayCands(t) {
   return [...seen.values()];
 }
 /* ---- skupine spremljanih parov: q = kvalificiran (ocena >= prag), near = blizu praga (70..prag-1), out = izločen ---- */
-const grpOf = (c, ms) => c.stage == null || ["SELECTED", "POOL", "NOT_TOP", "DUP"].includes(c.stage) ? "q" : c.stage === "BELOW_SCORE" && c.score != null && c.score >= Math.min(70, ms - 1) ? "near" : "out";
+const grpOf = (c, ms) => c.stage == null || ["SELECTED", "POOL", "NOT_TOP", "DUP"].includes(c.stage) ? "q" : c.stage === "BELOW_SCORE" && c.score != null && c.score >= ms - 5 ? "near" : "out";
 const TAG = { play: ["IGRAJ", "IGRAJ"], q: ["KVALIFICIRAN", "QUALIFIED"], near: ["BLIZU PRAGA", "NEAR MISS"], out: ["IZLOČEN", "OUT"], track: ["SPREMLJAJ", "TRACK"] };
 const FNAME = { market: ["trg (kvote stavnic)", "market (bookmaker odds)"], form: ["forma ekip", "team form"], goals: ["goli", "goals"], context: ["počitek in lestvica", "rest and table position"] };
 const FWHY = { market: ["stavnice tej izbiri ne dajejo dovolj velike prednosti", "bookmakers don’t give this pick a big enough edge"],
@@ -448,7 +448,7 @@ function candSections(t) {
   return sec("play", playLegs, "Singli za igro", `Kvalificirani pari (Score ${ms}+) z dovolj visoko kvoto (vsaj zahtevana in vsaj ${fx(t?.min_odds || 1.25)}). Vsak posebej po 1R. Klikni par za nasvet in analizo.`)
     + `<section class="csec" id="sec-track"><h3 class="csec-h track"><i></i>Samo za spremljanje (${track.length})</h3><p class="small muted csec-p">Ne igraj – ti pari se samo beležijo za statistiko. Klikni par in izveš, zakaj ni za igro.</p>
     ${track.length ? sub("q", G.q, "Kvalificirani – kvota prenizka", `Ocena ${ms} ali več, a najvišja kvota ne doseže zahtevane ali je pod ${fx(t?.min_odds || 1.25)}.`)
-      + sub("near", G.near, "Blizu praga", `Ocena ${Math.min(70, ms - 1)}–${ms - 1}: zgrešili so za nekaj točk.`)
+      + sub("near", G.near, "Blizu praga", `Ocena ${ms - 5}–${ms - 1}: zgrešili so za nekaj točk.`)
       + sub("out", G.out, "Izločeni", "Prenizka ocena, veto ali brez izračunane ocene.") : `<div class="cr-empty small muted">Ni drugih kandidatov.</div>`}</section>`;
 }
 
@@ -456,7 +456,7 @@ function candSections(t) {
 /* ================================================================== SINGLI KVALIFICIRANIH (Score ≥ prag)
    Od v2.0.0 edini način igre: vsak kvalificiran par je single po 1R. Kvota dosežena (odds_mode PLAY) = »za igro«,
    sicer »kvota prenizka – samo spremljaj«. Obračun po najvišji najdeni kvoti (c.odds). */
-const MS = () => S().today?.min_score || 70;
+const MS = () => S().today?.min_score || 65;
 const isQual = c => c.stage !== "VETO" && c.score != null && c.score >= MS() && grpOf(c, MS()) === "q";
 const sOk = c => (c.odds_mode ?? c.mode) === "PLAY";
 const sRes = c => c.leg_status === "WIN" || c.leg_status === "LOSS";
@@ -1045,7 +1045,7 @@ const TXT = {
     howK: "Kako deluje", howH: "Od tekme do singla v treh korakih",
     h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo pare s kvoto od 1.20 naprej in verjetnostjo vsaj 70 %. Igra se samo pri kvoti vsaj 1.25.",
     h2t: "Analiza forme", h2p: "Najboljših 12 kandidatov dobi Score 0–100: trg, forma doma/gosti, goli in počitek. Veto, če je favorit izgubil dva zaporedna ali ima manj kot 3 dni počitka.",
-    h3t: "Single ali NO PLAY", h3p: "Vsak par s Score ≥ 70 je single po 1R. Igra se, ko najvišja kvota doseže zahtevano (min. 1.25), sicer se samo spremlja. Brez takega para je odgovor NO PLAY – in tudi to je disciplina.",
+    h3t: "Single ali NO PLAY", h3p: "Vsak par s Score ≥ 65 je single po 1R. Igra se, ko najvišja kvota doseže zahtevano (min. 1.25), sicer se samo spremlja. Brez takega para je odgovor NO PLAY – in tudi to je disciplina.",
     fK: "Zakaj DailyFold", fH: "Zgrajeno za disciplino, ne za srečo",
     f: [["Dva koraka", "Tržna verjetnost, nato forma, goli in kontekst."], ["Samo single", "Brez kombinacij: en poraz ne pokvari ostalih. Pogosto tudi nič."], ["Ravni vložek 1R", "Brez progresij. ROI, Hit Rate in Max Drawdown so vidni."], ["Nespremenljiva sled", "Objavljeni singli se ne popravljajo. Vsak je v zgodovini z rezultatom."], ["0 € in zasebno", "GitHub Pages + Actions. Brez računa, reklam in sledenja."], ["Kalibracija", "Statistika primerja napovedano in dejansko verjetnost."]],
     cH: "Pripravljen na današnje single?", cP: "Odpri aplikacijo in poglej, kaj je model izbral – ali zakaj ni izbral ničesar.",
@@ -1059,7 +1059,7 @@ const TXT = {
     howK: "How it works", howH: "From fixture to single in three steps",
     h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep picks priced from 1.20 up with a probability of at least 70%. A single is played only at odds of 1.25 or more.",
     h2t: "Form analysis", h2p: "The top 12 candidates get a 0–100 Score: market, home/away form, goals and rest. A veto applies if the favourite lost twice in a row or has under 3 days of rest.",
-    h3t: "Single or NO PLAY", h3p: "Every pick with Score ≥ 70 is a 1R single. It is played when the best odds reach the required odds (min. 1.25), otherwise it is only tracked. With no such pick the answer is NO PLAY – and that is discipline too.",
+    h3t: "Single or NO PLAY", h3p: "Every pick with Score ≥ 65 is a 1R single. It is played when the best odds reach the required odds (min. 1.25), otherwise it is only tracked. With no such pick the answer is NO PLAY – and that is discipline too.",
     fK: "Why DailyFold", fH: "Built for discipline, not luck",
     f: [["Two stages", "Market probability first, then form, goals and context."], ["Singles only", "No accumulators: one loss doesn’t spoil the rest. Often none at all."], ["Flat 1R stake", "No progressions. ROI, hit rate and max drawdown are visible."], ["Immutable record", "Published singles are never edited. Every one is in the history with its result."], ["€0 and private", "GitHub Pages + Actions. No account, ads or tracking."], ["Calibration", "Stats compare predicted and actual probability."]],
     cH: "Ready for today's singles?", cP: "Open the app and see what the model picked – or why it picked nothing.",
