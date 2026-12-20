@@ -23,6 +23,10 @@ on:
         description: "true = ponovni sken današnjega tiketa (samo če nobena tekma še ni začeta)"
         required: false
         default: "false"
+      auto:
+        description: "true = samodejni zunanji sprožilec (cron-job.org): obnaša se kot urnik, brez dodatne porabe klicev"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -60,7 +64,8 @@ jobs:
           ARGS="--mode $MODE"
           [ -n "$MIN_SCORE" ] && ARGS="$ARGS --min-score $MIN_SCORE"
           [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
-          [ "${{ github.event_name }}" = "workflow_dispatch" ] && ARGS="$ARGS --manual"
+          # ročni zagon (gumb Run workflow) sme NO_PLAY dan pregledati znova; zunanji cron (auto=true) pa ne
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.auto }}" != "true" ] && ARGS="$ARGS --manual"
           python scripts/scanner.py $ARGS
 
       - name: Shrani data/*.json
