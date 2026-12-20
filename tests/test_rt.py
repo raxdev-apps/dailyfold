@@ -270,7 +270,7 @@ class TestOddsAndCandidates(unittest.TestCase):
 
     def test_merge_candidates_keeps_started(self):
         _, recs = self.run_full()
-        old = dict(recs[0], id="2026-12-16|x|1", scan_date="2026-12-16")
+        old = dict(recs[0], id="2026-12-16|x|1", scan_date="2026-12-16", event_id="old-match")  # druga (starejša) tekma ostane
         log = scanner.merge_candidates({"entries": [old]}, recs, NOW, "2026-12-17")
         self.assertIn(old, log["entries"])
         again = scanner.merge_candidates(log, recs, NOW, "2026-12-17")
@@ -341,6 +341,26 @@ class TestMinScoreArg(unittest.TestCase):
     def test_empty_and_bad_values_do_not_crash(self):
         for args in (["--min-score", ""], ["--min-score", "abc"], ["--min-score", "80"], []):
             self.assertEqual(self.run_main(args), 0)
+
+
+
+class TestDedupe(unittest.TestCase):
+    """Ista tekma iz dveh zaporednih pregledov (28 h horizont) ostane samo enkrat – zadnji pregled."""
+
+    def e(self, day, stage="BELOW_SCORE", eid="997391", pick="X2"):
+        return {"id": f"{day}-{eid}-{pick}", "event_id": eid, "pick_code": pick, "scan_date": day, "scanned_at": day + "T07:23:00Z",
+                "stage": stage, "leg_status": "PENDING", "kickoff": "2026-12-20T15:15:00Z"}
+
+    def test_latest_scan_wins(self):
+        out = scanner.dedupe_entries([self.e("2026-12-19"), self.e("2026-12-20")])
+        self.assertEqual([x["scan_date"] for x in out], ["2026-12-20"])
+
+    def test_ticket_entry_is_kept(self):
+        out = scanner.dedupe_entries([self.e("2026-12-19", "SELECTED"), self.e("2026-12-20", "DUP")])
+        self.assertEqual([(x["scan_date"], x["stage"]) for x in out], [("2026-12-19", "SELECTED")])
+
+    def test_different_matches_untouched(self):
+        self.assertEqual(len(scanner.dedupe_entries([self.e("2026-12-19"), self.e("2026-12-20", eid="1")])), 2)
 
 
 if __name__ == "__main__":

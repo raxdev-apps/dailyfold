@@ -229,11 +229,25 @@ def run_scan(cfg: dict, now, mode: str, min_score: int, fd: dict, events_by_leag
     return run_scan_full(cfg, now, mode, min_score, fd, events_by_league, used)[0]
 
 
+def dedupe_entries(entries: list) -> list:
+    """Ena tekma = en zapis. Skener gleda 28 h naprej, zato isto tekmo zapiše več dni zapored.
+    Obdrži se zapis s tiketa (SELECTED), sicer najnovejši pregled; starejši dvojniki izginejo."""
+    best: dict = {}
+    for e in entries:
+        k = e.get("event_id") or ("fd", e.get("fd_id"), e.get("home_team"), e.get("away_team"))
+        rank = (e.get("stage") == "SELECTED", e.get("scan_date", ""), e.get("scanned_at", ""))
+        if k not in best or rank > best[k][0]:
+            best[k] = (rank, e)
+    return [e for _, e in best.values()]
+
+
 def merge_candidates(log: dict, recs: list, now, scan_date: str) -> dict:
-    """Današnji še nezačeti zapisi se zamenjajo z novim skenom; začeti in starejši ostanejo nespremenjeni."""
+    """Današnji še nezačeti zapisi se zamenjajo z novim skenom; začeti in starejši ostanejo nespremenjeni.
+    Na koncu se odstranijo dvojniki iste tekme iz prejšnjih dni (velja zadnji pregled)."""
     keep = [e for e in log.get("entries", []) if not (e.get("scan_date") == scan_date and e.get("leg_status") == "PENDING" and parse_iso(e["kickoff"]) > now)]
     have = {e["id"] for e in keep}
     keep += [r for r in recs if r["id"] not in have]
+    keep = dedupe_entries(keep)
     keep.sort(key=lambda e: (e["scan_date"], e["kickoff"]))
     return {"entries": keep}
 
