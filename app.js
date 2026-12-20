@@ -162,7 +162,7 @@ function newsToday() {
   return `<button class="nw-today${t.status === "PENDING" && t.play && !my && !stale ? " play" : ""}" data-gocands="${t.status === "PENDING" && t.play ? "play" : "track"}">
     <span class="nw-today-h"><span><small>${stale ? "Zadnji tiket" : "Danes"}</small><b>${esc(head)}</b></span><span class="btn sm">Odpri kandidate ${GO_ARROW}</span></span>
     ${!stale && t.play && !my ? legs.map(g => `<span class="nw-today-l"><span>${esc(g.home_team)} – ${esc(g.away_team)}</span><b class="mono">${esc(g.pick_code)} @ ${fx(g.best_odds ?? g.odds)}</b></span>`).join("") : ""}
-    ${!stale ? `<span class="small muted">${t.play && legs.length ? `${legs.length} za igro · ` : ""}${Math.max(0, nTrack)} samo za spremljanje</span>` : ""}
+    ${!stale ? (() => { const sq = cands.filter(c => isQual(c) && sOk(c)).length; return `${sq ? `<span class="nw-sgl">● ${sq} ${plural(sq, "single", "singla", "singli", "singlov")} za igro (Score ${MS()}+)</span>` : ""}<span class="small muted">${t.play && legs.length ? `${legs.length} za igro · ` : ""}${Math.max(0, nTrack)} samo za spremljanje</span>`; })() : ""}
   </button><div class="nw-h" style="margin:4px 0 2px">Zgodovina posodobitev</div>`;
 }
 function renderNews() {

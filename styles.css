@@ -988,3 +988,4 @@ details.acc[open]>summary{border-bottom:1.5px solid var(--line2);background:var(
 @media (max-width:560px){details.acc>summary{padding:14px;font-size:15px}.acc-b{padding:10px}.acc-m{display:none}.sgsub{grid-template-columns:1fr auto;}.sgsub b:last-child{grid-column:2}.pill.res,.pill.odd{min-width:62px;font-size:12.5px;padding:4px 8px}.sgd-sum{justify-items:start;text-align:left;width:100%}}
 .sgsub.g-nr{border-style:dashed}.sgsub.g-nr>span{color:var(--amb)}
 @media (max-width:560px){.shero .tiles{grid-template-columns:repeat(3,1fr)}}
+.nw-sgl{display:block;font-weight:800;font-size:13.5px;color:var(--pos);margin:4px 0 2px}
