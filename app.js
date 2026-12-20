@@ -115,7 +115,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler ni tiketa; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni tiketa -> naslednja ura; tiket (ali oba poskusa) že je -> jutri zjutraj */
@@ -1381,7 +1381,20 @@ function authInit() {
       isEmpty: snap => !snap["rt.acct1"] && !snap["rt.my1"],  // račun igralca (stanje, vložek) + nastavitve; tiketi so javni (data/*.json)
       describe: snap => { try { const a = JSON.parse(snap["rt.acct1"]); return (LANG === "en" ? "Account · bank " : "Račun · začetno stanje ") + a.bank + " €"; } catch { return LANG === "en" ? "DailyFold settings" : "Nastavitve DailyFold"; } },
     });
-    RXCloud.onChange?.(() => { authMount(); try { Object.assign(ACC, JSON.parse(localStorage.getItem(LS_ACC)) || {}); } catch {} try { MY = Object.assign({ t: {} }, JSON.parse(localStorage.getItem(LS_MY)) || {}); } catch {} renderAll(); authMount(); });
+    // Stran izrišemo na novo SAMO, ko se zamenja uporabnik ali pridejo novi podatki iz oblaka.
+    // Spremembe stanja sinhronizacije (shranjujem… / shranjeno) ne smejo izrisati strani – sicer utripa.
+    let rxSig = null;
+    // rt.ui1 (izbran zavihek, filtri) je samo prikaz – menjava zavihka ne sme sprožiti ponovnega izrisa
+    const sig = e => [e?.user?.id || "", localStorage.getItem(LS_ACC) || "", localStorage.getItem(LS_MY) || ""].join("|");
+    RXCloud.onChange?.(e => {
+      authMount();
+      let k; try { k = sig(e); } catch { k = String(Math.random()); }
+      if (k === rxSig) return;
+      const first = rxSig === null; rxSig = k;
+      try { Object.assign(ACC, JSON.parse(localStorage.getItem(LS_ACC)) || {}); } catch {}
+      try { MY = Object.assign({ t: {} }, JSON.parse(localStorage.getItem(LS_MY)) || {}); } catch {}
+      if (!first || e?.user) { renderAll(); authMount(); }
+    });
   } catch {}
 }
 authInit();
