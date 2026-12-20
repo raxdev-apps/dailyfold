@@ -5,6 +5,7 @@ Od v2.0.0 ni več tiketov: vsak kvalificiran par (Score >= prag, brez veta) je S
 Single se IGRA, če najvišja kvota doseže zahtevano (poštena kvota modela) in je vsaj 1.25 (min_play_odds); sicer se samo SPREMLJA.
 
 Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota >= 1.20 (brez zgornje meje, odds_max = null), verjetnost >= 70 %, 1 par na tekmo, top 12.
+Dnevno se igra največ max_play_per_day (10) singlov, razvrščenih po verjetnosti.
 Korak 2 (globoka analiza): forma doma/gosti, goli, počitek (football-data.org, brez dodatnih klicev) -> Confidence Score 0-100.
 Brez FOOTBALL_DATA_KEY deluje v načinu MARKET_ONLY (samo tržna verjetnost).
 
@@ -146,6 +147,8 @@ def make_leg(c: dict, margin: float = 0.0, min_odds: float = 0.0) -> dict:
     o = c["mk"]["odds"][c["code"]]
     fair = round(1 / c["p"], 2)
     mode, used, req = odds_decision(o["best"], fair, margin, min_odds)
+    if c.get("capped"):  # nad dnevno omejitvijo singlov za igro -> samo spremljanje
+        mode, used = "TRACK", fair
     return {
         "event_id": c["event_id"], "sport_key": SPORT.get(c["lc"]), "lc": c["lc"], "league": c["league"], "kickoff": c["kickoff"], "fd_id": c["fd_id"],
         "home_team": c["home_team"], "away_team": c["away_team"], "pick_code": c["code"],
@@ -161,6 +164,8 @@ def cand_record(c: dict, now, margin: float = 0.0, min_odds: float = 0.0) -> dic
     o = c["mk"]["odds"][c["code"]]
     fair = round(1 / c["p"], 2)
     mode, used, req = odds_decision(o["best"], fair, margin, min_odds)
+    if c.get("capped"):
+        mode, used = "TRACK", fair
     d = local_date(now).isoformat()
     return {"id": f"{d}|{c['event_id']}|{c['code']}", "scan_date": d, "scanned_at": iso(now), "event_id": c["event_id"], "fd_id": c.get("fd_id"), "lc": c["lc"], "league": c["league"],
             "kickoff": c["kickoff"], "home_team": c["home_team"], "away_team": c["away_team"], "pick_code": c["code"],
@@ -201,7 +206,13 @@ def build_day(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: 
                if not cands else f"Noben par ni dosegel Score {min_score}")
         return {**base, "status": "NO_PLAY", "stake_r": 0.0, "n_play": 0, "n_track": 0, "avg_score": None, "profit_r": 0.0, "track_r": 0.0,
                 "no_play_reason": why, "legs": []}
-    legs = [make_leg(c, cfg.get("req_margin", 0.0), cfg.get("min_play_odds", 1.25)) for c in elig]
+    # Dnevna omejitev: največ max_play_per_day singlov za igro (1R vsak = največ 10 % banke pri 1R = 1 %),
+    # razvrščeno po verjetnosti modela. Ostali kvalificirani z dovolj visoko kvoto se samo spremljajo.
+    cap, margin, mo = cfg.get("max_play_per_day") or 10**6, cfg.get("req_margin", 0.0), cfg.get("min_play_odds", 1.25)
+    playable = [c for c in elig if odds_decision(c["mk"]["odds"][c["code"]]["best"], round(1 / c["p"], 2), margin, mo)[0] == "PLAY"]
+    for c in sorted(playable, key=lambda c: (-c["p"], -c["score"]))[cap:]:
+        c["capped"], c["reason"] = True, f"Dnevna omejitev: največ {cap} singlov za igro (razvrščeno po verjetnosti)"
+    legs = [make_leg(c, margin, mo) for c in elig]
     n_play = sum(g["odds_mode"] == "PLAY" for g in legs)
     return {**base, "status": "PENDING", "stake_r": float(n_play), "n_play": n_play, "n_track": len(legs) - n_play,
             "avg_score": int(round(sum(g["score"] for g in legs) / len(legs))), "profit_r": 0.0, "track_r": 0.0, "play": n_play > 0, "legs": legs}
@@ -224,7 +235,7 @@ def run_scan_full(cfg: dict, now, mode: str, min_score: int, fd: dict, events_by
         if c.get("stage") == "SELECTED":
             c["ticket_id"] = tid
         recs.append(cand_record(c, now, margin, mo))
-    recs += [cand_record({**c, "stage": "NOT_SCORED", "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)"}, now, margin, mo) for c in rest]
+    recs += [cand_record({**c, "stage": "NOT_SCORED", "reason": f"Ni med najboljšimi {cfg.get('stage2_candidates', 12)} po tržni verjetnosti (brez koraka 2)"}, now, margin, mo) for c in rest]
     return t, recs
 
 

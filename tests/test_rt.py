@@ -283,6 +283,21 @@ class TestImmutable(unittest.TestCase):
 
 
 
+class TestDailyCap(unittest.TestCase):
+    def test_max_play_per_day_by_probability(self):
+        ko = NOW + timedelta(hours=6)
+        evs = {"PL": [event(f"e{i}", f"Home{i}", f"Away{i}", ko, 1.30 + i * 0.01, 5.0, 9.0) for i in range(6)]}
+        cfg = dict(CFG, max_play_per_day=2, req_margin=-0.5)
+        t, recs = scanner.run_scan_full(cfg, NOW, "MARKET_ONLY", 0, {}, evs)
+        play = [g for g in t["legs"] if g["odds_mode"] == "PLAY"]
+        self.assertEqual(len(play), 2)
+        self.assertEqual(t["n_play"], 2)
+        top = sorted(t["legs"], key=lambda g: -g["true_prob"])[:2]
+        self.assertEqual({g["event_id"] for g in play}, {g["event_id"] for g in top})
+        capped = [r for r in recs if r["stage"] == "SELECTED" and r["odds_mode"] == "TRACK"]
+        self.assertTrue(all("Dnevna omejitev" in (r["reason"] or "") for r in capped))
+
+
 class TestNoUpperOddsLimit(unittest.TestCase):
     def test_high_odds_pick_not_rejected_for_price(self):
         ko = NOW + timedelta(hours=6)

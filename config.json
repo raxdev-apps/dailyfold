@@ -15,11 +15,12 @@
   "min_prob": 0.7,
   "horizon_hours": 28,
   "min_kickoff_lead_min": 20,
-  "stage2_candidates": 12,
+  "stage2_candidates": 60,
   "min_score": 65,
   "veto_min_rest_days": 3,
   "veto_lost_streak": 2,
   "settle_after_hours": 2,
   "propline_daily_cap": 24,
-  "req_margin": -0.02
+  "req_margin": -0.02,
+  "max_play_per_day": 10
 }

@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.5";
+const APP_VERSION = "2.0.6";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -377,7 +377,9 @@ function whyPlain(c, ms, t) {
       `It lost the most points on <b>${FNAME[weak][1]}</b> (${fx(bd[weak], 1)} of ${FMAX[weak]}): ${FWHY[weak][1]}.`);
   if (started(c) && (!c.leg_status || c.leg_status === "PENDING")) out.push(L("Tekma se je že začela, zato ni več za igro.", "The match has already started, so it can’t be played any more."));
   const st = c.stage || "SELECTED";
-  if (st === "SELECTED") out.push(L(`Par je <b>kvalificiran single</b> (ocena <b>${sc}</b>, prag ${ms}), a najvišja kvota pri stavnicah ne doseže zahtevane (ali je pod ${fx(c.min_odds || 1.25)}). Zato ga ne igraš – rezultat se samo zapiše za statistiko.`,
+  if (st === "SELECTED" && /Dnevna omejitev/.test(c.reason || "")) out.push(L(`Par je <b>kvalificiran single</b> (ocena <b>${sc}</b>) in kvota bi bila dosežena, a danes je bilo več singlov za igro, kot je dnevna omejitev. Igra se največ 10 na dan, razvrščenih po verjetnosti – ta je bil pod mejo, zato ga samo spremljamo.`,
+    `This pick is a <b>qualified single</b> (score <b>${sc}</b>) and the odds were reached, but there were more playable singles than the daily cap. At most 10 a day are played, ranked by probability – this one fell below the cut, so it is only tracked.`));
+  else if (st === "SELECTED") out.push(L(`Par je <b>kvalificiran single</b> (ocena <b>${sc}</b>, prag ${ms}), a najvišja kvota pri stavnicah ne doseže zahtevane (ali je pod ${fx(c.min_odds || 1.25)}). Zato ga ne igraš – rezultat se samo zapiše za statistiko.`,
     `This pick is a <b>qualified single</b> (score <b>${sc}</b>, threshold ${ms}), but the best bookmaker odds don’t reach the required odds (or are below ${fx(c.min_odds || 1.25)}). So it isn’t played – it is only recorded for stats.`));
   else if (st === "POOL") out.push(L(`(Stari sistem s tiketi.) Par je dosegel oceno <b>${sc}</b> in je bil <b>kvalificiran</b> (prag ${ms}), a tiket je potreboval vsaj 2 taka para. Od 21. 12. 2026 bi bil tak par single.`,
     `(Old ticket system.) This pick scored <b>${sc}</b> and was <b>qualified</b> (threshold ${ms}), but a ticket needed at least 2 such picks. Since 21 Dec 2026 it would be a single.`));
@@ -387,7 +389,7 @@ function whyPlain(c, ms, t) {
     `Score <b>${sc}</b> is below the <b>${ms}</b> threshold – ${ms - sc} point${ms - sc === 1 ? "" : "s"} short. Only picks that are reliable enough across all four factors become singles.`), weakTxt);
   else if (st === "VETO") out.push(L(`<b>Veto</b>: ${esc((c.reason || "").replace(/^VETO:\s*/, ""))}. Veto pomeni, da model para ne igra ne glede na oceno, ker je to pogost znak presenečenja.`,
     `<b>Veto</b>: ${esc(enText((c.reason || "").replace(/^VETO:\s*/, "")))}. A veto means the model skips the pick whatever its score, because this is a common sign of an upset.`), weakTxt);
-  else if (st === "NOT_SCORED") out.push(L("Par je prestal prvo sito (kvota in verjetnost), a ni bil med 12 najbolj verjetnimi po trgu, zato zanj ocena sploh ni bila izračunana. Model podrobno oceni samo najmočnejše kandidate.",
+  else if (st === "NOT_SCORED") out.push(L("Par je prestal prvo sito (kvota in verjetnost), a ni bil med najbolj verjetnimi po trgu (do 20. 12. je model ocenil samo 12 najmočnejših, zdaj oceni vse), zato zanj ocena sploh ni bila izračunana. Model podrobno oceni samo najmočnejše kandidate.",
     "The pick passed the first filter (odds and probability) but wasn’t among the 12 most likely by market, so no score was calculated. The model only scores the strongest candidates in detail."));
   if (c.best_odds != null) out.push(okOdds
     ? L(`Kvota: najvišja <b class="mono">${fx(c.best_odds)}</b>${c.best_book ? " (" + esc(c.best_book) + ")" : ""} je dovolj visoka (potrebno vsaj ${fx(minOdds(c))}) – težava ni v kvoti.`, `Odds: the best <b class="mono">${fx(c.best_odds)}</b>${c.best_book ? " (" + esc(c.best_book) + ")" : ""} is high enough (needed at least ${fx(minOdds(c))}) – odds aren’t the problem.`)
