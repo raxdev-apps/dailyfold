@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.1";
+const APP_VERSION = "2.0.2";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -247,7 +247,7 @@ const details = t => { const a = filterLog(t); return a ? `<details class="help 
 /* glavna kartica »Kaj naredim danes?« */
 function noPlayPlain(t) {
   const n = +(/Samo (\d+)/.exec(t.no_play_reason || "")?.[1] ?? -1), ms = t.min_score || MS();
-  if (!t.candidates_found) return `Danes ni tekem s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
+  if (!t.candidates_found) return `Danes ni tekem s kvoto vsaj 1.20 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
   if (isSD(t)) return `Pregledanih je bilo ${t.candidates_found} ${plural(t.candidates_found, "tekma", "tekmi", "tekme", "tekem")}, a nobena ni dosegla ocene ${ms} ali več. Brez kvalificiranega para ni singla.`;
   if (n >= 0) return `Pregledanih je bilo ${t.candidates_found} ${t.candidates_found === 1 ? "tekma" : "tekem"}, a ${n === 0 ? "nobena ni dosegla" : n === 1 ? "le ena je dosegla" : `le ${n} so dosegle`} oceno ${ms} ali več. (Stari sistem: za tiket sta bila potrebna vsaj 2 para.)`;
   return t.no_play_reason || "Danes ni dovolj zanesljivih tekem.";
@@ -881,7 +881,7 @@ function renderStat() {
   const tiles = [["Obračunanih", st.settled], ["Zadetnost", st.settled ? fx(st.hit_rate_pct, 1) + " %" : "—"], ["ROI", st.settled ? sgn(st.roi_pct, 1) + " %" : "—"], ["Povpr. kvota", st.avg_odds ? fx(st.avg_odds) : "—"], ["Potrebna zadetnost", be ? fx(be, 1) + " %" : "—"]]
     .map(([k, v]) => `<div class="tile"><b class="mono">${v}</b><span>${k}</span></div>`).join("");
   const scoreRows = bandRows(done, c => c.score, [["< 70", -1, 70], ["70–75", 70, 76], ["76–81", 76, 82], ["82+", 82, 101]]);
-  const oddsRows = bandRows(done, c => c.odds, [["< 1.25", 1, 1.25], ["1.25–1.29", 1.25, 1.3], ["1.30–1.39", 1.3, 1.4], ["1.40–1.55", 1.4, 1.56]]);
+  const oddsRows = bandRows(done, c => c.odds, [["< 1.25", 1, 1.25], ["1.25–1.29", 1.25, 1.3], ["1.30–1.39", 1.3, 1.4], ["1.40–1.59", 1.4, 1.6], ["1.60+", 1.6, 99]]);
   const cw = done.filter(c => c.leg_status === "WIN").length, n = done.length;
   const roiOf = k => (n ? done.reduce((a, c) => a + (c.leg_status === "WIN" ? c[k] - 1 : -1), 0) / n * 100 : 0);
   /* seznam parov: lasten preklop Igrani / Spremljani / Vsi – nanj so vezani številke, procenti, graf in seznam tekem */
@@ -1040,10 +1040,10 @@ let LANG = UI.lang === "en" ? "en" : "sl";
 const TXT = {
   sl: { navT: "Danes", navH: "Zgodovina", navA: "Račun", navS: "Statistika", home: "DailyFold – domov",
     badge: "100 % brezplačno · brez registracije", h1a: "Dnevni singli", h1b: "brez ugibanja.",
-    lead: "DailyFold vsak dan s tržnim modelom in analizo forme izbere single z nizkimi kvotami (1.25–1.55). Igra se samo, ko stavnica ponudi zahtevano kvoto. Ravni vložek 1R na single in javna sled vsakega – tudi ko je odgovor NO PLAY.",
+    lead: "DailyFold vsak dan s tržnim modelom in analizo forme izbere single s kvoto vsaj 1.25 (brez zgornje meje). Igra se samo, ko stavnica ponudi zahtevano kvoto. Ravni vložek 1R na single in javna sled vsakega – tudi ko je odgovor NO PLAY.",
     open: "Vstopi v DailyFold", demo: "Zgodovina singlov", s1: "dobiček singlov", s2: "zadetkov", s4: "singli na dan",
     howK: "Kako deluje", howH: "Od tekme do singla v treh korakih",
-    h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo le pare s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Igra se samo pri kvoti vsaj 1.25.",
+    h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo pare s kvoto od 1.20 naprej in verjetnostjo vsaj 70 %. Igra se samo pri kvoti vsaj 1.25.",
     h2t: "Analiza forme", h2p: "Najboljših 12 kandidatov dobi Score 0–100: trg, forma doma/gosti, goli in počitek. Veto, če je favorit izgubil dva zaporedna ali ima manj kot 3 dni počitka.",
     h3t: "Single ali NO PLAY", h3p: "Vsak par s Score ≥ 70 je single po 1R. Igra se, ko najvišja kvota doseže zahtevano (min. 1.25), sicer se samo spremlja. Brez takega para je odgovor NO PLAY – in tudi to je disciplina.",
     fK: "Zakaj DailyFold", fH: "Zgrajeno za disciplino, ne za srečo",
@@ -1054,10 +1054,10 @@ const TXT = {
     gT: "Vodič", g: ["<b>Danes</b>: singli dneva (kvota, verjetnost, Score) ali NO PLAY z razlogom. Gumb »Kopiraj single« prekopira pare in najnižje kvote.", "<b>Zgodovina</b>: vsi dnevi s singli in koledar. Odpri dan za pare, Score in rezultate.", "<b>Statistika</b>: ROI, Hit Rate, Max Drawdown, krivulja dobička in kalibracija.", "<b>Račun</b>: tvoj račun igralca. »Igra« šteje single samo, ko dosežeš zahtevano kvoto ali višjo; »Spremljanje« beleži vse po pošteni kvoti.", "Vložek je vedno 1R na single. Vsak single je samostojen – poraz enega ne vpliva na ostale."], close: "Zapri" },
   en: { navT: "Today", navH: "History", navA: "Account", navS: "Stats", home: "DailyFold – home",
     badge: "100% free · no sign-up", h1a: "Daily singles", h1b: "without guessing.",
-    lead: "Every day DailyFold uses a market model and form analysis to pick low-odds singles (1.25–1.55). A single is played only when a bookmaker offers the required odds. A flat 1R stake per single and a public record of every one – even when the answer is NO PLAY.",
+    lead: "Every day DailyFold uses a market model and form analysis to pick singles at odds of 1.25 or more (no upper limit). A single is played only when a bookmaker offers the required odds. A flat 1R stake per single and a public record of every one – even when the answer is NO PLAY.",
     open: "Enter DailyFold", demo: "Singles history", s1: "singles profit", s2: "hit rate", s4: "singles a day",
     howK: "How it works", howH: "From fixture to single in three steps",
-    h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep only picks priced 1.20–1.55 with a probability of at least 70%. A single is played only at odds of 1.25 or more.",
+    h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep picks priced from 1.20 up with a probability of at least 70%. A single is played only at odds of 1.25 or more.",
     h2t: "Form analysis", h2p: "The top 12 candidates get a 0–100 Score: market, home/away form, goals and rest. A veto applies if the favourite lost twice in a row or has under 3 days of rest.",
     h3t: "Single or NO PLAY", h3p: "Every pick with Score ≥ 70 is a 1R single. It is played when the best odds reach the required odds (min. 1.25), otherwise it is only tracked. With no such pick the answer is NO PLAY – and that is discipline too.",
     fK: "Why DailyFold", fH: "Built for discipline, not luck",
@@ -1279,7 +1279,7 @@ const EN_PH = [
   ["Tiket samo za spremljanje (kvote prenizke)", "Ticket for tracking only (odds too low)"], ["Danes ne igraj – ni tiketa", "Don’t play today – no ticket"],
   ["Odpri kandidate", "Open candidates"], ["Zgodovina posodobitev", "Update history"], ["Zadnje posodobitve, pregledane tekme in obračunani rezultati.", "Latest updates, scanned fixtures and settled results."],
   ["Najdeni kandidati (klikni za dnevnik)", "Candidates found (tap to open)"], ["Obračunano", "Settled"], ["Odpri tiket →", "Open ticket →"],
-  ["Obračun rezultatov", "Result settlement"], ["Sken tekem", "Fixture scan"], ["Danes ni tekem s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.", "No fixtures today with odds 1.20–1.55 and at least 70% probability. The model would rather not bet than bet badly."],
+  ["Obračun rezultatov", "Result settlement"], ["Sken tekem", "Fixture scan"], ["Danes ni tekem s kvoto vsaj 1.20 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.", "No fixtures today with odds 1.20–1.55 and at least 70% probability. The model would rather not bet than bet badly."],
   ["Danes ni dovolj kakovostnih tekem.", "Not enough quality fixtures today."], ["Danes ni dovolj zanesljivih tekem.", "Not enough reliable fixtures today."],
   ["Še ni zabeleženih posodobitev. Prvi sken se izvede z Actions → daily_scan → Run workflow.", "No updates recorded yet. The first scan runs via Actions → daily_scan → Run workflow."],
   ["Kvalificirano za igro", "Qualified to play"], ["Samo za spremljanje", "Tracking only"],

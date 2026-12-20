@@ -4,7 +4,7 @@
 Od v2.0.0 ni več tiketov: vsak kvalificiran par (Score >= prag, brez veta) je SINGLE po 1R.
 Single se IGRA, če najvišja kvota doseže zahtevano (poštena kvota modela) in je vsaj 1.25 (min_play_odds); sicer se samo SPREMLJA.
 
-Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota 1.20-1.55, verjetnost >= 70 %, 1 par na tekmo, top 12.
+Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota >= 1.20 (brez zgornje meje, odds_max = null), verjetnost >= 70 %, 1 par na tekmo, top 12.
 Korak 2 (globoka analiza): forma doma/gosti, goli, počitek (football-data.org, brez dodatnih klicev) -> Confidence Score 0-100.
 Brez FOOTBALL_DATA_KEY deluje v načinu MARKET_ONLY (samo tržna verjetnost).
 
@@ -54,15 +54,16 @@ def find_event(events: list, fx: dict):
 def collect_candidates(cfg: dict, now, mode: str, fd: dict, events_by_league: dict):
     """Korak 1. Vrne (kandidati, zavrnjeni): kandidat = tekma z najboljšo veljavno izbiro."""
     cands, rejected = [], []
+    omax = cfg.get("odds_max") or float("inf")  # null = brez zgornje meje kvote
 
     def consider(base: dict, mk: dict):
         valid, best_rej = [], None
         for code in PICKS:
             o, p = mk["odds"][code]["odds"], pick_prob(mk["probs"], code)
-            if cfg["odds_min"] <= o <= cfg["odds_max"] and p >= cfg["min_prob"]:
+            if cfg["odds_min"] <= o <= omax and p >= cfg["min_prob"]:
                 valid.append((p, code, o))
             elif p >= 0.62:  # zanimivi skoraj-zadetki v filter log
-                why = (f"Kvota {o:.2f} je pod {cfg['odds_min']:.2f}" if o < cfg["odds_min"] else f"Kvota {o:.2f} je nad {cfg['odds_max']:.2f}" if o > cfg["odds_max"]
+                why = (f"Kvota {o:.2f} je pod {cfg['odds_min']:.2f}" if o < cfg["odds_min"] else f"Kvota {o:.2f} je nad {omax:.2f}" if o > omax
                        else f"Verjetnost {p*100:.0f} % je pod {cfg['min_prob']*100:.0f} %")
                 if best_rej is None or p > best_rej[0]:
                     best_rej = (p, code, o, why)
@@ -195,7 +196,7 @@ def build_day(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: 
     base = {"id": ticket_id(today), "date": today.isoformat(), "kind": "singles", "mode": mode, "generated_at": iso(now), "min_score": min_score,
             "min_odds": cfg.get("min_play_odds", 1.25), "filter_log": flog, "candidates_found": len(cands), "scored": len(scored)}
     if not elig:
-        why = (f"Ni tekem s kvoto {cfg['odds_min']:.2f}–{cfg['odds_max']:.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
+        why = (f"Ni tekem s kvoto ≥ {cfg['odds_min']:.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
                if not cands else f"Noben par ni dosegel Score {min_score}")
         return {**base, "status": "NO_PLAY", "stake_r": 0.0, "n_play": 0, "n_track": 0, "avg_score": None, "profit_r": 0.0, "track_r": 0.0,
                 "no_play_reason": why, "legs": []}

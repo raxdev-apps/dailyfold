@@ -96,7 +96,7 @@ class TestScan(unittest.TestCase):
         self.assertEqual(t["kind"], "singles")
         self.assertGreaterEqual(len(t["legs"]), 1)
         for g in t["legs"]:
-            self.assertTrue(1.20 <= g["odds_median"] <= 1.55)
+            self.assertGreaterEqual(g["odds_median"], 1.20)  # brez zgornje meje
             self.assertGreaterEqual(g["score"], 76)
             self.assertAlmostEqual(sum(g["breakdown"].values()), g["score"], delta=1.5)
             self.assertEqual(g["leg_status"], "PENDING")
@@ -281,6 +281,16 @@ class TestImmutable(unittest.TestCase):
                     scanner.main(args)
                     self.assertTrue(hg.called, f"pregled bi se moral izvesti ({hours_ago} h, {args})")
 
+
+
+class TestNoUpperOddsLimit(unittest.TestCase):
+    def test_high_odds_pick_not_rejected_for_price(self):
+        ko = NOW + timedelta(hours=6)
+        cfg = dict(CFG, min_prob=0.5, odds_min=1.5)  # 1X (1.23) izpade, ostane zmaga @1.82
+        evs = {"PL": [event("e9", "Arsenal FC", "Brentford FC", ko, 1.80, 3.8, 4.5)]}
+        cands, rej = scanner.collect_candidates(cfg, NOW, "MARKET_ONLY", {}, evs)
+        self.assertTrue(any(c["odds"] >= 1.56 for c in cands), (cands, rej))
+        self.assertFalse(any("nad" in r["reason"] for r in rej))
 
 
 class TestOddsAndCandidates(unittest.TestCase):
