@@ -2,42 +2,42 @@
   "id": "DF-20261220",
   "date": "2026-12-20",
   "mode": "HYBRID",
-  "generated_at": "2026-12-20T11:44:13Z",
+  "generated_at": "2026-12-20T17:26:34Z",
   "min_score": 76,
   "filter_log": [
     {
       "match": "PSV – Zwolle",
-      "pick": "1X @ 1.00",
+      "pick": "1X @ 0.99",
       "score": null,
-      "reason": "Kvota 1.00 je pod 1.20"
+      "reason": "Kvota 0.99 je pod 1.20"
     },
     {
-      "match": "Rayo Vallecano – Málaga",
-      "pick": "1X @ 1.12",
+      "match": "Rio Ave – SL Benfica",
+      "pick": "X2 @ 0.99",
       "score": null,
-      "reason": "Kvota 1.12 je pod 1.20"
+      "reason": "Kvota 0.99 je pod 1.20"
     },
     {
-      "match": "Go Ahead – Ajax",
-      "pick": "X2 @ 1.15",
+      "match": "Famalicão – Porto",
+      "pick": "X2 @ 1.08",
       "score": null,
-      "reason": "Kvota 1.15 je pod 1.20"
+      "reason": "Kvota 1.08 je pod 1.20"
     },
     {
-      "match": "Alavés – Elche",
-      "pick": "1X @ 1.21",
+      "match": "Athletic – Real Betis",
+      "pick": "1X @ 1.27",
       "score": 72,
       "reason": "Score 72 je pod pragom 76"
     },
     {
-      "match": "Union Berlin – Hoffenheim",
-      "pick": "X2 @ 1.25",
-      "score": 65,
-      "reason": "Score 65 je pod pragom 76"
+      "match": "Amadora – Marítimo",
+      "pick": "1X @ 1.31",
+      "score": 60,
+      "reason": "Score 60 je pod pragom 76"
     }
   ],
-  "candidates_found": 13,
-  "scored": 12,
+  "candidates_found": 4,
+  "scored": 4,
   "status": "NO_PLAY",
   "stake_r": 0.0,
   "total_odds": null,
@@ -45,5 +45,6 @@
   "avg_score": null,
   "profit_r": 0.0,
   "no_play_reason": "Samo 1 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
-  "legs": []
+  "legs": [],
+  "attempts": 2
 }

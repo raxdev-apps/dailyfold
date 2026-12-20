@@ -1,6 +1,77 @@
 {
   "entries": [
     {
+      "at": "2026-12-20T17:26:34Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "1.5.1",
+      "leagues": 6,
+      "fixtures": 10,
+      "candidates": 4,
+      "ticket_id": "DF-20261220",
+      "status": "NO_PLAY",
+      "play": false,
+      "total_odds": null,
+      "legs": 0,
+      "avg_score": null,
+      "reason": "Samo 1 par(ov) s Score ≥ 76 (potrebna sta vsaj 2)",
+      "usage": {
+        "football_data": 26,
+        "propline": 12
+      },
+      "cands": [
+        {
+          "id": "2026-12-20|997393|2",
+          "home": "Deportivo",
+          "away": "Real Madrid",
+          "league": "La Liga",
+          "kickoff": "2026-12-20T20:00:00Z",
+          "k": "2",
+          "odds": 1.25,
+          "mode": "TRACK",
+          "score": 80,
+          "stage": "POOL"
+        },
+        {
+          "id": "2026-12-20|997362|1X",
+          "home": "Athletic",
+          "away": "Real Betis",
+          "league": "La Liga",
+          "kickoff": "2026-12-21T20:00:00Z",
+          "k": "1X",
+          "odds": 1.33,
+          "mode": "TRACK",
+          "score": 72,
+          "stage": "BELOW_SCORE"
+        },
+        {
+          "id": "2026-12-20|1027991|1X",
+          "home": "Amadora",
+          "away": "Marítimo",
+          "league": "Primeira Liga",
+          "kickoff": "2026-12-20T18:00:00Z",
+          "k": "1X",
+          "odds": 1.38,
+          "mode": "TRACK",
+          "score": 60,
+          "stage": "BELOW_SCORE"
+        },
+        {
+          "id": "2026-12-20|989498|1X",
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "league": "Premier League",
+          "kickoff": "2026-12-21T20:00:00Z",
+          "k": "1X",
+          "odds": 1.41,
+          "mode": "TRACK",
+          "score": 60,
+          "stage": "BELOW_SCORE"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-20T17:01:00Z",
       "mode": "settle",
       "version": "1.5.1",
