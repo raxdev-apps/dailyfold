@@ -302,6 +302,9 @@ class TestOddsAndCandidates(unittest.TestCase):
         self.assertEqual(scanner.odds_decision(None, 1.30)[0], "TRACK")
         self.assertEqual(scanner.odds_decision(1.24, 1.20, 0.0, 1.25)[0], "TRACK")     # pod minimalno kvoto 1.25: ne igra
         self.assertEqual(scanner.odds_decision(1.25, 1.20, 0.0, 1.25)[0], "PLAY")
+        self.assertEqual(scanner.odds_decision(1.30, 1.32, -0.02, 1.25)[:1], ("PLAY",))   # toleranca 2 %: zahtevana 1.29
+        self.assertEqual(scanner.odds_decision(1.28, 1.32, -0.02, 1.25)[0], "TRACK")
+        self.assertEqual(scanner.odds_decision(1.24, 1.26, -0.02, 1.25)[0], "TRACK")      # pod 1.25 nikoli
 
     def run_full(self):
         ko = NOW + timedelta(hours=6)

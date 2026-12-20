@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.3";
+const APP_VERSION = "2.0.4";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -323,7 +323,7 @@ function myCard(title = "Tvoji singli") {
 const TIP = {
   odds: "Kvota, po kateri je single zabeležen: najvišja najdena kvota, če doseže zahtevano (in vsaj 1.25), sicer poštena kvota (1/p).",
   best: "Najvišja kvota, ki jo je model našel pri EU/UK stavnicah, in ime stavnice.",
-  req: "Najnižja kvota, pri kateri se single še igra: poštena kvota modela, a nikoli pod 1.25. Nižja kvota = samo spremljanje.",
+  req: "Najnižja kvota, pri kateri se single še igra: poštena kvota modela z 2 % tolerance, a nikoli pod 1.25. Nižja kvota = samo spremljanje.",
   prob: "Verjetnost izida po modelu: tržna verjetnost brez marže, popravljena s formo, goli in počitkom.",
   fair: "Poštena kvota = 1 / verjetnost modela. Pod njo stava dolgoročno izgublja.",
   score: "Ocena 0–100: trg (do 35) + forma (do 25) + goli (do 25) + počitek in lestvica (do 15). Single je vsak par z oceno vsaj 65 (brez veta).",

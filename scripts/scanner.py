@@ -133,7 +133,8 @@ def score_candidates(cfg: dict, mode: str, cands: list, fd: dict) -> list:
 
 
 def odds_decision(best, fair: float, margin: float = 0.0, min_odds: float = 0.0):
-    """Zahtevana kvota = poštena kvota (1/p) + rezerva. Najvišja kvota >= zahtevana IN >= min_odds -> PLAY (odigra se po najvišji kvoti),
+    """Zahtevana kvota = poštena kvota (1/p) × (1 + margin); margin -0.02 = toleranca 2 % pod pošteno.
+    Najvišja kvota >= zahtevana IN >= min_odds (1.25, nikoli nižje) -> PLAY (odigra se po najvišji kvoti),
     sicer TRACK (samo spremljanje po pošteni kvoti za statistiko)."""
     req = round(fair * (1 + margin), 2)
     if best is not None and best >= req and best >= min_odds:
