@@ -642,8 +642,8 @@
       "stage": "NOT_SCORED",
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "1-3"
     },
     {
       "id": "2026-12-20|998497|1X",
