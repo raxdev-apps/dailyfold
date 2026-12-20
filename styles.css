@@ -1002,3 +1002,4 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 8%,transparent)}.tblwrap{overf
 .mybox{margin-top:12px;padding:12px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .myodds{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px}
 .myodds input{width:96px;height:38px;border-radius:10px;border:1.5px solid var(--line2);background:var(--card);color:inherit;font:700 15px var(--mono);text-align:center}
+.tagc.rs-WIN{background:var(--rs-win);color:#06210F}.tagc.rs-LOSS{background:var(--rs-loss);color:#fff}.tagc.rs-VOID{background:var(--rs-void);color:#2A2205}
