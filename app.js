@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.0.7";
+const APP_VERSION = "2.0.8";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -495,9 +495,12 @@ function renderToday() {
   html += verdict(t, stale);
   if (stale) html += `<h3 class="sec">Zadnji singli · ${esc(dLong(t.date))}</h3>`;
   if (t.status === "NO_PLAY" || !isSD(t)) { el.innerHTML = html + (stale ? "" : candSections(t)) + details(t); return; }
-  const legs = t.legs || [], pl = legs.filter(gPlay), my = mine(t.id), canMark = !stale && t.status === "PENDING" && !my;
+  const legs = t.legs || [], pl = legs.filter(gPlay), my = mine(t.id);
   const avgP = legs.length ? Math.round(avgA(legs.map(g => g.true_prob || 0)) * 100) : 0;
-  const pot = pl.reduce((a, g) => a + (g.odds - 1), 0), done = t.status !== "PENDING";
+  const plOpen = pl.filter(g => !g.leg_status || g.leg_status === "PENDING"), plDone = pl.filter(g => g.leg_status === "WIN" || g.leg_status === "LOSS");
+  const plNew = plOpen.filter(g => !started(g));                      // še nezačeti singli za igro – samo te lahko še odigraš
+  const curR = plDone.reduce((a, g) => a + legR(g), 0), pot = plOpen.reduce((a, g) => a + (g.odds - 1), 0), done = t.status !== "PENDING";
+  const canMark = !stale && t.status === "PENDING" && !my && plNew.length > 0;
   html += `<div class="dgrid"><div class="dcol dcol-a"><div class="card act tkt">
     <div class="top2"><span class="tid">${esc(t.id)}</span><span class="chip ${pl.length ? "ok" : "pend"}">${pl.length ? "IGRA" : "SPREMLJANJE"}</span>${statusChip(t.status)}</div>
     <div class="hero2">
@@ -507,9 +510,12 @@ function renderToday() {
     <div class="grid3">
       <div class="kpi"><b>${esc(t.avg_score)}</b><span>Ø ocena /100</span></div>
       <div class="kpi"><b>${pl.length}R</b><span>Skupni vložek</span></div>
-      ${done ? `<div class="kpi"><b class="${cls(t.profit_r)}">${sgn(t.profit_r)}R</b><span>Rezultat dneva</span></div>` : `<div class="kpi"><b class="pos">+${fx(pot)}R</b><span>Če vsi zadenejo</span></div>`}
+      ${done ? `<div class="kpi"><b class="${cls(t.profit_r)}">${sgn(t.profit_r)}R</b><span>Rezultat dneva</span></div>`
+        : plDone.length ? `<div class="kpi"><b class="${cls(curR)}">${sgn(curR)}R</b><span>Do zdaj · ${plDone.length}/${pl.length} obračunanih</span></div>`
+        : `<div class="kpi"><b class="pos">+${fx(pot)}R</b><span>Če vsi zadenejo</span></div>`}
     </div>
-    ${pl.length ? `<button class="btn lg" id="copyBtn"><span id="copyIc" style="display:inline-flex">${ICON.copy}</span><span id="copyTx">Kopiraj single</span></button>` : ""}
+    ${!done && plDone.length && plOpen.length ? `<p class="small muted" style="margin:0">Še ${plOpen.length} ${plural(plOpen.length, "odprt single", "odprta singla", "odprti singli", "odprtih singlov")} · če ${plOpen.length === 1 ? "zadene" : "zadenejo"} še +${fx(pot)}R</p>` : ""}
+    ${plNew.length && !stale ? `<button class="btn lg" id="copyBtn"><span id="copyIc" style="display:inline-flex">${ICON.copy}</span><span id="copyTx">Kopiraj single</span></button>` : ""}
     ${my ? `<div class="mydone ${my.kind}">✓ ${my.kind === "play" ? "Singli odigrani" : "Singli spremljani"} – zapisano v Račun in Statistiko</div>`
       : canMark ? `<div class="markbtns">${pl.length ? `<button class="btn obs" data-mark="play">✓ Odigral sem single</button>` : ""}<button class="btn ghost" data-mark="track">👁 Samo spremljaj</button></div>` : ""}
   </div>
@@ -519,7 +525,7 @@ function renderToday() {
   $$("[data-mark]", el).forEach(b => b.onclick = () => markTicket(t, b.dataset.mark));
   const cb = $("#copyBtn");
   if (cb) cb.onclick = async () => {
-    const txt = [`DailyFold ${t.id} · single po 1R`, ...pl.map(g => `${g.home_team} – ${g.away_team} (${dayHm(g.kickoff)}): ${pickPlain(g.pick_code, g.home_team, g.away_team)} [${g.pick_code}] · kvota vsaj ${fx(minOdds(g))} · 1R`)].join("\n");
+    const txt = [`DailyFold ${t.id} · single po 1R`, ...plNew.map(g => `${g.home_team} – ${g.away_team} (${dayHm(g.kickoff)}): ${pickPlain(g.pick_code, g.home_team, g.away_team)} [${g.pick_code}] · kvota vsaj ${fx(minOdds(g))} · 1R`)].join("\n");
     try { await navigator.clipboard.writeText(txt); $("#copyTx").textContent = "Kopirano ✓"; cb.classList.add("ok"); setTimeout(() => { $("#copyTx").textContent = "Kopiraj single"; cb.classList.remove("ok"); }, 1700); }
     catch { toast("Kopiranje v tem oknu ni dovoljeno", "Single lahko prepišeš ročno."); }
   };
