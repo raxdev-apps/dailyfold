@@ -998,3 +998,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 8%,transparent)}.tblwrap{overf
 .cr.rs-LOSS{background:linear-gradient(90deg,color-mix(in srgb,var(--rs-loss) 10%,var(--card)),var(--card) 70%)}
 .cr.rs-VOID{background:linear-gradient(90deg,color-mix(in srgb,var(--rs-void) 10%,var(--card)),var(--card) 70%)}
 .gl.rs-WIN{border-left-color:var(--rs-win)}.gl.rs-LOSS{border-left-color:var(--rs-loss)}.gl.rs-VOID{border-left-color:var(--rs-void)}
+/* v2.1.0: igralčeva odločitev pri vsakem dogodku */
+.mybox{margin-top:12px;padding:12px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.myodds{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px}
+.myodds input{width:96px;height:38px;border-radius:10px;border:1.5px solid var(--line2);background:var(--card);color:inherit;font:700 15px var(--mono);text-align:center}
