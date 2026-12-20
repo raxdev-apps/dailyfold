@@ -1164,8 +1164,8 @@
       "stage": "SELECTED",
       "reason": null,
       "ticket_id": "DF-20261220",
-      "leg_status": "PENDING",
-      "final_score": null,
+      "leg_status": "WIN",
+      "final_score": "0-3",
       "min_odds": 1.25
     },
     {

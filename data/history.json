@@ -564,7 +564,7 @@
       "n_track": 1,
       "avg_score": 72,
       "profit_r": 1.07,
-      "track_r": 0.0,
+      "track_r": 0.25,
       "play": true,
       "legs": [
         {
@@ -594,7 +594,7 @@
           "odds": 1.25,
           "home_team": "Deportivo",
           "n_books": null,
-          "final_score": null,
+          "final_score": "0-3",
           "event_id": "997393",
           "fair_odds": 1.25,
           "breakdown": {
@@ -606,7 +606,7 @@
           "true_prob": 0.8,
           "min_odds": 1.25,
           "odds_median": 1.2,
-          "leg_status": "PENDING",
+          "leg_status": "WIN",
           "kickoff": "2026-12-20T20:00:00Z",
           "away_team": "Real Madrid",
           "fd_id": 564796,
