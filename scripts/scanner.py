@@ -2,9 +2,9 @@
 """DailyFold scanner: dvostopenjski lijak -> data/today.json + dan s singli v data/history.json.
 
 Od v2.0.0 ni več tiketov: vsak kvalificiran par (Score >= prag, brez veta) je SINGLE po 1R.
-Single se IGRA, če najvišja kvota doseže zahtevano (poštena kvota modela) in je vsaj 1.25; sicer se samo SPREMLJA.
+Single se IGRA, če najvišja kvota doseže zahtevano (poštena kvota modela) in je vsaj 1.25 (min_play_odds); sicer se samo SPREMLJA.
 
-Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota 1.25-1.55, verjetnost >= 70 %, 1 par na tekmo, top 12.
+Korak 1 (grobo sito): kvote (PropLine) -> de-vig -> kvota 1.20-1.55, verjetnost >= 70 %, 1 par na tekmo, top 12.
 Korak 2 (globoka analiza): forma doma/gosti, goli, počitek (football-data.org, brez dodatnih klicev) -> Confidence Score 0-100.
 Brez FOOTBALL_DATA_KEY deluje v načinu MARKET_ONLY (samo tržna verjetnost).
 
@@ -170,7 +170,7 @@ def cand_record(c: dict, now, margin: float = 0.0, min_odds: float = 0.0) -> dic
 
 def build_day(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: list, scored: list, used: set) -> dict:
     """Singli dneva: VSAK par s Score >= prag (brez veta, ne že odprt) je single po 1R.
-    PLAY = najvišja kvota >= zahtevana in >= odds_min; TRACK = samo spremljanje. Brez kvalificiranih parov = NO_PLAY."""
+    PLAY = najvišja kvota >= zahtevana in >= min_play_odds (1.25); TRACK = samo spremljanje. Brez kvalificiranih parov = NO_PLAY."""
     today = local_date(now)
     flog, elig = [], []
     for c in scored:
@@ -193,13 +193,13 @@ def build_day(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: 
     for x in flog:
         x.pop("_p", None)
     base = {"id": ticket_id(today), "date": today.isoformat(), "kind": "singles", "mode": mode, "generated_at": iso(now), "min_score": min_score,
-            "min_odds": cfg["odds_min"], "filter_log": flog, "candidates_found": len(cands), "scored": len(scored)}
+            "min_odds": cfg.get("min_play_odds", 1.25), "filter_log": flog, "candidates_found": len(cands), "scored": len(scored)}
     if not elig:
         why = (f"Ni tekem s kvoto {cfg['odds_min']:.2f}–{cfg['odds_max']:.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
                if not cands else f"Noben par ni dosegel Score {min_score}")
         return {**base, "status": "NO_PLAY", "stake_r": 0.0, "n_play": 0, "n_track": 0, "avg_score": None, "profit_r": 0.0, "track_r": 0.0,
                 "no_play_reason": why, "legs": []}
-    legs = [make_leg(c, cfg.get("req_margin", 0.0), cfg["odds_min"]) for c in elig]
+    legs = [make_leg(c, cfg.get("req_margin", 0.0), cfg.get("min_play_odds", 1.25)) for c in elig]
     n_play = sum(g["odds_mode"] == "PLAY" for g in legs)
     return {**base, "status": "PENDING", "stake_r": float(n_play), "n_play": n_play, "n_track": len(legs) - n_play,
             "avg_score": int(round(sum(g["score"] for g in legs) / len(legs))), "profit_r": 0.0, "track_r": 0.0, "play": n_play > 0, "legs": legs}
@@ -216,7 +216,7 @@ def run_scan_full(cfg: dict, now, mode: str, min_score: int, fd: dict, events_by
     tid = t["id"]
     scored_keys = {(c["event_id"], c["code"]) for c in scored}
     rest = [c for c in cands if (c["event_id"], c["code"]) not in scored_keys]
-    margin, mo = cfg.get("req_margin", 0.0), cfg["odds_min"]
+    margin, mo = cfg.get("req_margin", 0.0), cfg.get("min_play_odds", 1.25)
     recs = []
     for c in scored:
         if c.get("stage") == "SELECTED":

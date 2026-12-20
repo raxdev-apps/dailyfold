@@ -9,8 +9,9 @@
     "DED",
     "PPL"
   ],
-  "odds_min": 1.25,
+  "odds_min": 1.2,
   "odds_max": 1.55,
+  "min_play_odds": 1.25,
   "min_prob": 0.7,
   "horizon_hours": 28,
   "min_kickoff_lead_min": 20,

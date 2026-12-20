@@ -96,7 +96,7 @@ class TestScan(unittest.TestCase):
         self.assertEqual(t["kind"], "singles")
         self.assertGreaterEqual(len(t["legs"]), 1)
         for g in t["legs"]:
-            self.assertTrue(1.25 <= g["odds_median"] <= 1.55)
+            self.assertTrue(1.20 <= g["odds_median"] <= 1.55)
             self.assertGreaterEqual(g["score"], 76)
             self.assertAlmostEqual(sum(g["breakdown"].values()), g["score"], delta=1.5)
             self.assertEqual(g["leg_status"], "PENDING")

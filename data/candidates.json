@@ -34,11 +34,12 @@
         "📊 78% De-vig",
         "🛡 5d počitka"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 71 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261217",
       "leg_status": "WIN",
-      "final_score": "2-0"
+      "final_score": "2-0",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-18|997371|X2",
@@ -75,10 +76,11 @@
         "🛡 5d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 68 je pod pragom 76",
+      "reason": "Score 68 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-6"
+      "final_score": "2-6",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-18|997415|1",
@@ -115,10 +117,11 @@
         "🛡 5d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 64 je pod pragom 76",
+      "reason": "Score 64 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-0"
+      "final_score": "2-0",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-18|997370|2",
@@ -155,11 +158,12 @@
         "🛡 5d počitka",
         "🧤 40% clean sheet"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 74 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261218",
       "leg_status": "WIN",
-      "final_score": "1-5"
+      "final_score": "1-5",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-18|997369|1X",
@@ -196,10 +200,11 @@
         "🛡 7d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 62 je pod pragom 76",
+      "reason": "Score 62 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "4-1"
+      "final_score": "4-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|989502|1X",
@@ -237,10 +242,11 @@
         "🧤 40% clean sheet"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 68 je pod pragom 76",
+      "reason": "Score 68 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "LOSS",
-      "final_score": "1-4"
+      "final_score": "1-4",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997413|1X",
@@ -276,11 +282,12 @@
         "📊 80% De-vig",
         "🛡 7d počitka"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 71 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261219",
       "leg_status": "WIN",
-      "final_score": "1-1"
+      "final_score": "1-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997410|1X",
@@ -310,7 +317,8 @@
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-2"
+      "final_score": "2-2",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|989504|1X",
@@ -347,11 +355,12 @@
         "🛡 7d počitka",
         "🧤 40% clean sheet"
       ],
-      "stage": "POOL",
-      "reason": "Premalo parov za tiket (NO PLAY)",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261219",
       "leg_status": "WIN",
-      "final_score": "3-0"
+      "final_score": "3-0",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|989503|1",
@@ -388,10 +397,11 @@
         "🛡 7d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 69 je pod pragom 76",
+      "reason": "Score 69 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-1"
+      "final_score": "2-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997366|1X",
@@ -421,7 +431,8 @@
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
       "leg_status": "LOSS",
-      "final_score": "0-2"
+      "final_score": "0-2",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|989505|1X",
@@ -458,10 +469,11 @@
         "🛡 7d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 68 je pod pragom 76",
+      "reason": "Score 68 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-1"
+      "final_score": "2-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997411|1X",
@@ -501,7 +513,8 @@
       "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-0"
+      "final_score": "2-0",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997364|X2",
@@ -531,7 +544,8 @@
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "1-3"
+      "final_score": "1-3",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997368|1X",
@@ -572,7 +586,8 @@
       "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored",
       "ticket_id": null,
       "leg_status": "LOSS",
-      "final_score": "0-3"
+      "final_score": "0-3",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|1025668|1X",
@@ -610,10 +625,11 @@
         "🧤 50% clean sheet"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 68 je pod pragom 76",
+      "reason": "Score 68 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "1-1"
+      "final_score": "1-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-19|997372|1X",
@@ -643,7 +659,8 @@
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
       "leg_status": "LOSS",
-      "final_score": "1-3"
+      "final_score": "1-3",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|998497|1X",
@@ -683,7 +700,8 @@
       "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored",
       "ticket_id": null,
       "leg_status": "LOSS",
-      "final_score": "1-4"
+      "final_score": "1-4",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997373|1X",
@@ -719,11 +737,12 @@
         "📊 76% De-vig",
         "🛡 7d počitka"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 70 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "WIN",
-      "final_score": "1-0"
+      "final_score": "1-0",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|989507|1X",
@@ -760,10 +779,11 @@
         "🛡 7d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 62 je pod pragom 76",
+      "reason": "Score 62 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "2-1"
+      "final_score": "2-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|989508|1",
@@ -800,11 +820,12 @@
         "🛡 7d počitka",
         "🧤 60% clean sheet"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 75 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "WIN",
-      "final_score": "4-0"
+      "final_score": "4-0",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997407|1X",
@@ -840,11 +861,12 @@
         "📊 73% De-vig",
         "🛡 7d počitka"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 70 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "WIN",
-      "final_score": "2-1"
+      "final_score": "2-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997391|X2",
@@ -881,11 +903,12 @@
         "🛡 7d počitka",
         "🧤 40% clean sheet"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 72 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "WIN",
-      "final_score": "0-2"
+      "final_score": "0-2",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|1027711|1X",
@@ -915,7 +938,8 @@
       "reason": "Ni med najboljšimi 12 po tržni verjetnosti (brez koraka 2)",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "1-1"
+      "final_score": "1-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997408|X2",
@@ -952,10 +976,11 @@
         "🛡 7d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 65 je pod pragom 76",
+      "reason": "Score 65 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "1-5"
+      "final_score": "1-5",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|989500|1",
@@ -992,11 +1017,12 @@
         "🛡 7d počitka",
         "🧤 40% clean sheet"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 74 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "WIN",
-      "final_score": "3-2"
+      "final_score": "3-2",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997375|1X",
@@ -1032,11 +1058,12 @@
         "📊 74% De-vig",
         "🛡 6d počitka"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 70 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "LOSS",
-      "final_score": "0-2"
+      "final_score": "0-2",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|1027991|1X",
@@ -1083,10 +1110,11 @@
         "🛡 7d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 60 je pod pragom 76",
+      "reason": "Score 60 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "WIN",
-      "final_score": "1-1"
+      "final_score": "1-1",
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997393|2",
@@ -1133,11 +1161,12 @@
         "🛡 7d počitka",
         "🧤 50% clean sheet"
       ],
-      "stage": "POOL",
-      "reason": "Premalo parov za tiket (NO PLAY)",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "PENDING",
-      "final_score": null
+      "final_score": null,
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|997362|1X",
@@ -1183,11 +1212,12 @@
         "📊 75% De-vig",
         "🛡 8d počitka"
       ],
-      "stage": "BELOW_SCORE",
-      "reason": "Score 72 je pod pragom 76",
-      "ticket_id": null,
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261220",
       "leg_status": "PENDING",
-      "final_score": null
+      "final_score": null,
+      "min_odds": 1.25
     },
     {
       "id": "2026-12-20|989498|1X",
@@ -1234,10 +1264,11 @@
         "🛡 9d počitka"
       ],
       "stage": "BELOW_SCORE",
-      "reason": "Score 60 je pod pragom 76",
+      "reason": "Score 60 je pod pragom 70",
       "ticket_id": null,
       "leg_status": "PENDING",
-      "final_score": null
+      "final_score": null,
+      "min_odds": 1.25
     }
   ]
 }

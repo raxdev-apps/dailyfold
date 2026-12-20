@@ -247,7 +247,7 @@ const details = t => { const a = filterLog(t); return a ? `<details class="help 
 /* glavna kartica »Kaj naredim danes?« */
 function noPlayPlain(t) {
   const n = +(/Samo (\d+)/.exec(t.no_play_reason || "")?.[1] ?? -1), ms = t.min_score || MS();
-  if (!t.candidates_found) return `Danes ni tekem s kvoto ${fx(t.min_odds || 1.20)}–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
+  if (!t.candidates_found) return `Danes ni tekem s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
   if (isSD(t)) return `Pregledanih je bilo ${t.candidates_found} ${plural(t.candidates_found, "tekma", "tekmi", "tekme", "tekem")}, a nobena ni dosegla ocene ${ms} ali več. Brez kvalificiranega para ni singla.`;
   if (n >= 0) return `Pregledanih je bilo ${t.candidates_found} ${t.candidates_found === 1 ? "tekma" : "tekem"}, a ${n === 0 ? "nobena ni dosegla" : n === 1 ? "le ena je dosegla" : `le ${n} so dosegle`} oceno ${ms} ali več. (Stari sistem: za tiket sta bila potrebna vsaj 2 para.)`;
   return t.no_play_reason || "Danes ni dovolj zanesljivih tekem.";
@@ -1028,7 +1028,7 @@ const TXT = {
     lead: "DailyFold vsak dan s tržnim modelom in analizo forme izbere single z nizkimi kvotami (1.25–1.55). Igra se samo, ko stavnica ponudi zahtevano kvoto. Ravni vložek 1R na single in javna sled vsakega – tudi ko je odgovor NO PLAY.",
     open: "Vstopi v DailyFold", demo: "Zgodovina singlov", s1: "dobiček singlov", s2: "zadetkov", s4: "singli na dan",
     howK: "Kako deluje", howH: "Od tekme do singla v treh korakih",
-    h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo le pare s kvoto 1.25–1.55 in verjetnostjo vsaj 70 %.",
+    h1t: "Tržni filter", h1p: "Iz kvot stavnic odstranimo maržo (de-vig) in obdržimo le pare s kvoto 1.20–1.55 in verjetnostjo vsaj 70 %. Igra se samo pri kvoti vsaj 1.25.",
     h2t: "Analiza forme", h2p: "Najboljših 12 kandidatov dobi Score 0–100: trg, forma doma/gosti, goli in počitek. Veto, če je favorit izgubil dva zaporedna ali ima manj kot 3 dni počitka.",
     h3t: "Single ali NO PLAY", h3p: "Vsak par s Score ≥ 70 je single po 1R. Igra se, ko najvišja kvota doseže zahtevano (min. 1.25), sicer se samo spremlja. Brez takega para je odgovor NO PLAY – in tudi to je disciplina.",
     fK: "Zakaj DailyFold", fH: "Zgrajeno za disciplino, ne za srečo",
@@ -1042,7 +1042,7 @@ const TXT = {
     lead: "Every day DailyFold uses a market model and form analysis to pick low-odds singles (1.25–1.55). A single is played only when a bookmaker offers the required odds. A flat 1R stake per single and a public record of every one – even when the answer is NO PLAY.",
     open: "Enter DailyFold", demo: "Singles history", s1: "singles profit", s2: "hit rate", s4: "singles a day",
     howK: "How it works", howH: "From fixture to single in three steps",
-    h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep only picks priced 1.25–1.55 with a probability of at least 70%.",
+    h1t: "Market filter", h1p: "We strip the bookmaker margin (de-vig) from the odds and keep only picks priced 1.20–1.55 with a probability of at least 70%. A single is played only at odds of 1.25 or more.",
     h2t: "Form analysis", h2p: "The top 12 candidates get a 0–100 Score: market, home/away form, goals and rest. A veto applies if the favourite lost twice in a row or has under 3 days of rest.",
     h3t: "Single or NO PLAY", h3p: "Every pick with Score ≥ 70 is a 1R single. It is played when the best odds reach the required odds (min. 1.25), otherwise it is only tracked. With no such pick the answer is NO PLAY – and that is discipline too.",
     fK: "Why DailyFold", fH: "Built for discipline, not luck",
