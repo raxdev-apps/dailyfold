@@ -985,6 +985,34 @@
         }
       ],
       "settled_at": "2026-12-21T23:01:02Z"
+    },
+    {
+      "id": "DF-20261222",
+      "date": "2026-12-22",
+      "kind": "singles",
+      "mode": "HYBRID",
+      "generated_at": "2026-12-21T23:10:03Z",
+      "min_score": 65,
+      "min_odds": 1.25,
+      "filter_log": [
+        {
+          "match": "Braga – Acad. Viseu",
+          "pick": "1X @ 1.07",
+          "score": null,
+          "reason": "Kvota 1.07 je pod 1.20"
+        }
+      ],
+      "candidates_found": 0,
+      "scored": 0,
+      "status": "NO_PLAY",
+      "stake_r": 0.0,
+      "n_play": 0,
+      "n_track": 0,
+      "avg_score": null,
+      "profit_r": 0.0,
+      "track_r": 0.0,
+      "no_play_reason": "Ni tekem s kvoto ≥ 1.20 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
+      "legs": []
     }
   ]
 }

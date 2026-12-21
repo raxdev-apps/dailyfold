@@ -1,90 +1,28 @@
 {
-  "id": "DF-20261221",
-  "date": "2026-12-21",
+  "id": "DF-20261222",
+  "date": "2026-12-22",
   "kind": "singles",
   "mode": "HYBRID",
-  "generated_at": "2026-12-21T07:23:25Z",
+  "generated_at": "2026-12-21T23:10:03Z",
   "min_score": 65,
   "min_odds": 1.25,
   "filter_log": [
     {
-      "match": "Rio Ave – SL Benfica",
-      "pick": "X2 @ 0.99",
-      "score": null,
-      "reason": "Kvota 0.99 je pod 1.20"
-    },
-    {
-      "match": "Famalicão – Porto",
-      "pick": "X2 @ 1.07",
+      "match": "Braga – Acad. Viseu",
+      "pick": "1X @ 1.07",
       "score": null,
       "reason": "Kvota 1.07 je pod 1.20"
-    },
-    {
-      "match": "Chelsea – Aston Villa",
-      "pick": "1X @ 1.34",
-      "score": 61,
-      "reason": "Score 61 je pod pragom 65"
     }
   ],
-  "candidates_found": 2,
-  "scored": 2,
-  "status": "WIN",
-  "stake_r": 1.0,
-  "n_play": 1,
+  "candidates_found": 0,
+  "scored": 0,
+  "status": "NO_PLAY",
+  "stake_r": 0.0,
+  "n_play": 0,
   "n_track": 0,
-  "avg_score": 72,
-  "profit_r": 0.32,
-  "track_r": 0,
-  "play": true,
-  "legs": [
-    {
-      "event_id": "997362",
-      "sport_key": "soccer_spain_la_liga",
-      "lc": "PD",
-      "league": "La Liga",
-      "kickoff": "2026-12-21T20:00:00Z",
-      "fd_id": 564788,
-      "home_team": "Athletic",
-      "away_team": "Real Betis",
-      "pick_code": "1X",
-      "pick_label": "Athletic ne izgubi (1X)",
-      "odds": 1.32,
-      "odds_mode": "PLAY",
-      "odds_median": 1.27,
-      "best_odds": 1.32,
-      "best_book": "Smarkets",
-      "fair_odds": 1.33,
-      "req_odds": 1.3,
-      "min_odds": 1.25,
-      "n_books": 47,
-      "devig_source": "pinnacle",
-      "true_prob": 0.754,
-      "score": 72,
-      "breakdown": {
-        "market": 26.4,
-        "form": 18.0,
-        "goals": 17.1,
-        "context": 11.0
-      },
-      "ctx": {
-        "rest": 6.0,
-        "streak": 5.0,
-        "table": 0.0,
-        "rest_days": 8.2,
-        "last3_losses": 0,
-        "rank_fav": 8,
-        "rank_opp": 4,
-        "n_teams": 20
-      },
-      "badges": [
-        "🏠 2W-2D-1L",
-        "⚽ 1.9 / 1.1",
-        "📊 75% De-vig",
-        "🛡 8d počitka"
-      ],
-      "leg_status": "WIN",
-      "final_score": "2-1"
-    }
-  ],
-  "settled_at": "2026-12-21T23:01:02Z"
+  "avg_score": null,
+  "profit_r": 0.0,
+  "track_r": 0.0,
+  "no_play_reason": "Ni tekem s kvoto ≥ 1.20 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
+  "legs": []
 }
