@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "at": "2026-12-21T23:01:02Z",
+      "mode": "settle",
+      "version": "2.0.0",
+      "settled": 3,
+      "settled_candidates": 2,
+      "results": [
+        {
+          "ticket_id": "DF-20261221",
+          "home": "Athletic",
+          "away": "Real Betis",
+          "k": "1X",
+          "odds": 1.32,
+          "result": "WIN",
+          "score": "2-1"
+        }
+      ],
+      "cands": [],
+      "usage": {
+        "football_data": 10,
+        "propline": 3
+      }
+    },
+    {
       "at": "2026-12-21T07:23:25Z",
       "mode": "scan",
       "scan_mode": "HYBRID",

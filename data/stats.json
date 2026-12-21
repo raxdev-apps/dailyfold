@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-21T07:24:20Z",
+  "updated_at": "2026-12-21T23:01:10Z",
   "unit": "single",
-  "settled": 17,
-  "wins": 15,
+  "settled": 18,
+  "wins": 16,
   "losses": 2,
-  "profit_r": 2.74,
-  "roi_pct": 16.1,
-  "hit_rate_pct": 88.2,
+  "profit_r": 3.06,
+  "roi_pct": 17.0,
+  "hit_rate_pct": 88.9,
   "max_drawdown_r": 1.0,
   "avg_odds": 1.32,
   "best_win_streak": 11,
@@ -83,12 +83,16 @@
     {
       "date": "2026-12-20",
       "cum": 2.74
+    },
+    {
+      "date": "2026-12-21",
+      "cum": 3.06
     }
   ],
-  "pending": 1,
+  "pending": 0,
   "no_play_days": 1,
   "days": 5,
-  "avg_score_win": 71.5,
+  "avg_score_win": 71.6,
   "avg_score_loss": 69.0,
   "factors": {
     "market": {
@@ -100,21 +104,21 @@
       "loss": 19.0
     },
     "goals": {
-      "win": 15.6,
+      "win": 15.7,
       "loss": 15.3
     },
     "context": {
-      "win": 11.7,
+      "win": 11.6,
       "loss": 10.8
     }
   },
   "play": {
-    "settled": 16,
-    "wins": 14,
+    "settled": 17,
+    "wins": 15,
     "losses": 2,
-    "profit_r": 2.49,
-    "roi_pct": 15.6,
-    "hit_rate_pct": 87.5,
+    "profit_r": 2.81,
+    "roi_pct": 16.5,
+    "hit_rate_pct": 88.2,
     "max_drawdown_r": 1.0,
     "avg_odds": 1.33,
     "best_win_streak": 11,
@@ -187,9 +191,13 @@
       {
         "date": "2026-12-20",
         "cum": 2.49
+      },
+      {
+        "date": "2026-12-21",
+        "cum": 2.81
       }
     ],
-    "pending": 1
+    "pending": 0
   },
   "track": {
     "settled": 1,
@@ -215,18 +223,18 @@
   },
   "candidates": {
     "logged": 31,
-    "settled": 29,
-    "wins": 23,
-    "pending": 2,
-    "hit_rate_pct": 79.3,
+    "settled": 31,
+    "wins": 24,
+    "pending": 0,
+    "hit_rate_pct": 77.4,
     "avg_prob_pct": 74.2,
     "avg_best_odds": 1.34,
     "avg_fair_odds": 1.35,
-    "roi_best_pct": 5.7,
-    "roi_fair_pct": 6.4,
+    "roi_best_pct": 3.2,
+    "roi_fair_pct": 3.8,
     "odds_ok_share_pct": 96.8,
-    "play_settled": 16,
-    "play_hit_rate_pct": 87.5,
+    "play_settled": 17,
+    "play_hit_rate_pct": 88.2,
     "by_stage": {
       "SELECTED": 18,
       "BELOW_SCORE": 5,

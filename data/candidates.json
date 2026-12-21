@@ -1216,8 +1216,8 @@
       "stage": "SELECTED",
       "reason": null,
       "ticket_id": "DF-20261221",
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-1"
     },
     {
       "id": "2026-12-21|989498|1X",
@@ -1267,8 +1267,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 61 je pod pragom 65",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "0-2"
     }
   ]
 }
