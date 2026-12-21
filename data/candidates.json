@@ -1167,6 +1167,108 @@
       "leg_status": "WIN",
       "final_score": "0-3",
       "min_odds": 1.25
+    },
+    {
+      "id": "2026-12-21|997362|1X",
+      "scan_date": "2026-12-21",
+      "scanned_at": "2026-12-21T07:23:25Z",
+      "event_id": "997362",
+      "fd_id": 564788,
+      "lc": "PD",
+      "league": "La Liga",
+      "kickoff": "2026-12-21T20:00:00Z",
+      "home_team": "Athletic",
+      "away_team": "Real Betis",
+      "pick_code": "1X",
+      "pick_label": "Athletic ne izgubi (1X)",
+      "odds_median": 1.27,
+      "best_odds": 1.32,
+      "best_book": "Smarkets",
+      "fair_odds": 1.33,
+      "req_odds": 1.3,
+      "min_odds": 1.25,
+      "odds": 1.32,
+      "odds_mode": "PLAY",
+      "true_prob": 0.754,
+      "score": 72,
+      "breakdown": {
+        "market": 26.4,
+        "form": 18.0,
+        "goals": 17.1,
+        "context": 11.0
+      },
+      "ctx": {
+        "rest": 6.0,
+        "streak": 5.0,
+        "table": 0.0,
+        "rest_days": 8.2,
+        "last3_losses": 0,
+        "rank_fav": 8,
+        "rank_opp": 4,
+        "n_teams": 20
+      },
+      "badges": [
+        "🏠 2W-2D-1L",
+        "⚽ 1.9 / 1.1",
+        "📊 75% De-vig",
+        "🛡 8d počitka"
+      ],
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20261221",
+      "leg_status": "PENDING",
+      "final_score": null
+    },
+    {
+      "id": "2026-12-21|989498|1X",
+      "scan_date": "2026-12-21",
+      "scanned_at": "2026-12-21T07:23:25Z",
+      "event_id": "989498",
+      "fd_id": 560701,
+      "lc": "PL",
+      "league": "Premier League",
+      "kickoff": "2026-12-21T20:00:00Z",
+      "home_team": "Chelsea",
+      "away_team": "Aston Villa",
+      "pick_code": "1X",
+      "pick_label": "Chelsea ne izgubi (1X)",
+      "odds_median": 1.34,
+      "best_odds": 1.4,
+      "best_book": "Matchbook",
+      "fair_odds": 1.4,
+      "req_odds": 1.37,
+      "min_odds": 1.25,
+      "odds": 1.4,
+      "odds_mode": "PLAY",
+      "true_prob": 0.712,
+      "score": 61,
+      "breakdown": {
+        "market": 21.0,
+        "form": 13.0,
+        "goals": 15.4,
+        "context": 11.4
+      },
+      "ctx": {
+        "rest": 6.0,
+        "streak": 5.0,
+        "table": 0.4,
+        "rest_days": 9.1,
+        "last3_losses": 0,
+        "rank_fav": 9,
+        "rank_opp": 11,
+        "n_teams": 20
+      },
+      "badges": [
+        "🏠 3W-0D-2L",
+        "⚽ 2.0 / 1.5",
+        "📊 71% De-vig",
+        "🛡 9d počitka"
+      ],
+      "stage": "BELOW_SCORE",
+      "reason": "Score 61 je pod pragom 65",
+      "ticket_id": null,
+      "leg_status": "PENDING",
+      "final_score": null
     }
   ]
 }

@@ -1,6 +1,55 @@
 {
   "entries": [
     {
+      "at": "2026-12-21T07:23:25Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 3,
+      "fixtures": 4,
+      "candidates": 2,
+      "ticket_id": "DF-20261221",
+      "status": "PENDING",
+      "play": true,
+      "kind": "singles",
+      "n_play": 1,
+      "n_track": 0,
+      "legs": 1,
+      "avg_score": 72,
+      "reason": null,
+      "usage": {
+        "football_data": 8,
+        "propline": 3
+      },
+      "cands": [
+        {
+          "id": "2026-12-21|997362|1X",
+          "home": "Athletic",
+          "away": "Real Betis",
+          "league": "La Liga",
+          "kickoff": "2026-12-21T20:00:00Z",
+          "k": "1X",
+          "odds": 1.32,
+          "mode": "PLAY",
+          "score": 72,
+          "stage": "SELECTED"
+        },
+        {
+          "id": "2026-12-21|989498|1X",
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "league": "Premier League",
+          "kickoff": "2026-12-21T20:00:00Z",
+          "k": "1X",
+          "odds": 1.4,
+          "mode": "PLAY",
+          "score": 61,
+          "stage": "BELOW_SCORE"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-20T22:00:58Z",
       "mode": "settle",
       "version": "2.0.0",
