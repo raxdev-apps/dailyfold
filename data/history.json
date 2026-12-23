@@ -1014,6 +1014,27 @@
       "no_play_reason": "Ni tekem s kvoto ≥ 1.20 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
       "legs": [],
       "attempts": 2
+    },
+    {
+      "id": "DF-20261223",
+      "date": "2026-12-23",
+      "kind": "singles",
+      "mode": "HYBRID",
+      "generated_at": "2026-12-23T07:23:27Z",
+      "min_score": 65,
+      "min_odds": 1.25,
+      "filter_log": [],
+      "candidates_found": 0,
+      "scored": 0,
+      "status": "NO_PLAY",
+      "stake_r": 0.0,
+      "n_play": 0,
+      "n_track": 0,
+      "avg_score": null,
+      "profit_r": 0.0,
+      "track_r": 0.0,
+      "no_play_reason": "Ni tekem s kvoto ≥ 1.20 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
+      "legs": []
     }
   ]
 }
