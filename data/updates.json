@@ -1,6 +1,30 @@
 {
   "entries": [
     {
+      "at": "2026-12-23T13:23:27Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 0,
+      "fixtures": 0,
+      "candidates": 0,
+      "ticket_id": "DF-20261223",
+      "status": "NO_PLAY",
+      "play": false,
+      "kind": "singles",
+      "n_play": 0,
+      "n_track": 0,
+      "legs": 0,
+      "avg_score": null,
+      "reason": "Ni tekem s kvoto ≥ 1.20 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
+      "usage": {
+        "football_data": 16,
+        "propline": 0
+      },
+      "cands": [],
+      "results": []
+    },
+    {
       "at": "2026-12-23T07:23:27Z",
       "mode": "scan",
       "scan_mode": "HYBRID",
