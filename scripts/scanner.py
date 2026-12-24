@@ -205,7 +205,7 @@ def build_day(cfg: dict, now, mode: str, min_score: int, cands: list, rejected: 
     base = {"id": ticket_id(today), "date": today.isoformat(), "kind": "singles", "mode": mode, "generated_at": iso(now), "min_score": min_score,
             "min_odds": cfg.get("min_play_odds", 1.25), "filter_log": flog, "candidates_found": len(cands), "scored": len(scored)}
     if not elig:
-        why = (f"Ni tekem s kvoto ≥ {cfg['odds_min']:.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
+        why = (f"Ni tekem s kvoto ≥ {cfg.get('min_play_odds', 1.25):.2f} in verjetnostjo ≥ {cfg['min_prob']*100:.0f} % v naslednjih {cfg['horizon_hours']} urah"
                if not cands else f"Noben par ni dosegel Score {min_score}")
         return {**base, "status": "NO_PLAY", "stake_r": 0.0, "n_play": 0, "n_track": 0, "avg_score": None, "profit_r": 0.0, "track_r": 0.0,
                 "no_play_reason": why, "legs": []}

@@ -120,7 +120,7 @@ function newsEntries() {
 const GO_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 /* ---- urnik (isti kot v .github/workflows/daily_scan.yml): poskus vsako uro ob :23 od 06:23 do 16:23 UTC,
    dokler singli dneva niso objavljeni; NO_PLAY dan še enkrat najprej 5 h po prvem pregledu. Obračun vsako uro ob :45. ---- */
-const APP_VERSION = "2.1.2";
+const APP_VERSION = "2.1.3";
 const SCAN_H = [6, 16], SCAN_M = 23, RESCAN_GAP_H = 5;
 const slot = (base, dd, h) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + dd, h, SCAN_M));
 /* naslednji pregled tekem: danes ni singlov -> naslednja ura; singli (ali oba poskusa) že so -> jutri zjutraj */
@@ -252,7 +252,7 @@ const details = t => { const a = filterLog(t); return a ? `<details class="help 
 /* glavna kartica »Kaj naredim danes?« */
 function noPlayPlain(t) {
   const n = +(/Samo (\d+)/.exec(t.no_play_reason || "")?.[1] ?? -1), ms = t.min_score || MS();
-  if (!t.candidates_found) return `Danes ni tekem s kvoto vsaj 1.20 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
+  if (!t.candidates_found) return `Danes ni tekem s kvoto vsaj 1.25 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.`;
   if (isSD(t)) return `Pregledanih je bilo ${t.candidates_found} ${plural(t.candidates_found, "tekma", "tekmi", "tekme", "tekem")}, a nobena ni dosegla ocene ${ms} ali več. Brez kvalificiranega para ni singla.`;
   if (n >= 0) return `Pregledanih je bilo ${t.candidates_found} ${t.candidates_found === 1 ? "tekma" : "tekem"}, a ${n === 0 ? "nobena ni dosegla" : n === 1 ? "le ena je dosegla" : `le ${n} so dosegle`} oceno ${ms} ali več. (Stari sistem: za tiket sta bila potrebna vsaj 2 para.)`;
   return t.no_play_reason || "Danes ni dovolj zanesljivih tekem.";
@@ -1298,7 +1298,7 @@ const EN_PH = [
   ["Tiket samo za spremljanje (kvote prenizke)", "Ticket for tracking only (odds too low)"], ["Danes ne igraj – ni tiketa", "Don’t play today – no ticket"],
   ["Odpri kandidate", "Open candidates"], ["Zgodovina posodobitev", "Update history"], ["Zadnje posodobitve, pregledane tekme in obračunani rezultati.", "Latest updates, scanned fixtures and settled results."],
   ["Najdeni kandidati (klikni za dnevnik)", "Candidates found (tap to open)"], ["Obračunano", "Settled"], ["Odpri tiket →", "Open ticket →"],
-  ["Obračun rezultatov", "Result settlement"], ["Sken tekem", "Fixture scan"], ["Danes ni tekem s kvoto vsaj 1.20 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.", "No fixtures today with odds 1.20–1.55 and at least 70% probability. The model would rather not bet than bet badly."],
+  ["Obračun rezultatov", "Result settlement"], ["Sken tekem", "Fixture scan"], ["Danes ni tekem s kvoto vsaj 1.25 in verjetnostjo vsaj 70 %. Model raje ne stavi kot da bi stavil slabo.", "No fixtures today with odds of at least 1.25 and at least 70% probability. The model would rather not bet than bet badly."],
   ["Danes ni dovolj kakovostnih tekem.", "Not enough quality fixtures today."], ["Danes ni dovolj zanesljivih tekem.", "Not enough reliable fixtures today."],
   ["Še ni zabeleženih posodobitev. Prvi sken se izvede z Actions → daily_scan → Run workflow.", "No updates recorded yet. The first scan runs via Actions → daily_scan → Run workflow."],
   ["Kvalificirano za igro", "Qualified to play"], ["Samo za spremljanje", "Tracking only"],
