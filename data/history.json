@@ -1064,7 +1064,7 @@
       "date": "2026-12-25",
       "kind": "singles",
       "mode": "HYBRID",
-      "generated_at": "2026-12-25T07:23:22Z",
+      "generated_at": "2026-12-25T13:23:25Z",
       "min_score": 65,
       "min_odds": 1.25,
       "filter_log": [],
@@ -1078,7 +1078,8 @@
       "profit_r": 0.0,
       "track_r": 0.0,
       "no_play_reason": "Ni tekem s kvoto ≥ 1.25 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
-      "legs": []
+      "legs": [],
+      "attempts": 2
     }
   ]
 }
