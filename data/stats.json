@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T13:24:36Z",
+  "updated_at": "2026-12-25T07:24:16Z",
   "unit": "single",
   "settled": 18,
   "wins": 16,
@@ -90,8 +90,8 @@
     }
   ],
   "pending": 0,
-  "no_play_days": 4,
-  "days": 8,
+  "no_play_days": 5,
+  "days": 9,
   "avg_score_win": 71.6,
   "avg_score_loss": 69.0,
   "factors": {
