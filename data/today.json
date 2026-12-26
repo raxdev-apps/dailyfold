@@ -34,12 +34,12 @@
   ],
   "candidates_found": 4,
   "scored": 4,
-  "status": "PENDING",
+  "status": "WIN",
   "stake_r": 3.0,
   "n_play": 3,
   "n_track": 0,
   "avg_score": 72,
-  "profit_r": 0.65,
+  "profit_r": 1.0,
   "track_r": 0,
   "play": true,
   "legs": [
@@ -186,8 +186,9 @@
         "📊 74% De-vig",
         "🛡 7d počitka"
       ],
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-2"
     }
-  ]
+  ],
+  "settled_at": "2026-12-26T23:01:01Z"
 }

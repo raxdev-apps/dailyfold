@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "at": "2026-12-26T23:01:01Z",
+      "mode": "settle",
+      "version": "2.0.0",
+      "settled": 2,
+      "settled_candidates": 1,
+      "results": [
+        {
+          "ticket_id": "DF-20261226",
+          "home": "Newcastle",
+          "away": "Man City",
+          "k": "X2",
+          "odds": 1.35,
+          "result": "WIN",
+          "score": "1-2"
+        }
+      ],
+      "cands": [],
+      "usage": {
+        "football_data": 11,
+        "propline": 2
+      }
+    },
+    {
       "at": "2026-12-26T17:00:58Z",
       "mode": "settle",
       "version": "2.0.0",
