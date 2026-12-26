@@ -1,22 +1,193 @@
 {
-  "id": "DF-20261225",
-  "date": "2026-12-25",
+  "id": "DF-20261226",
+  "date": "2026-12-26",
   "kind": "singles",
   "mode": "HYBRID",
-  "generated_at": "2026-12-25T13:23:25Z",
+  "generated_at": "2026-12-26T07:23:22Z",
   "min_score": 65,
   "min_odds": 1.25,
-  "filter_log": [],
-  "candidates_found": 0,
-  "scored": 0,
-  "status": "NO_PLAY",
-  "stake_r": 0.0,
-  "n_play": 0,
+  "filter_log": [
+    {
+      "match": "Hull City – Liverpool",
+      "pick": "X2 @ 1.15",
+      "score": null,
+      "reason": "Kvota 1.15 je pod 1.20"
+    },
+    {
+      "match": "Ipswich Town – Brentford",
+      "pick": "X2 @ 1.19",
+      "score": null,
+      "reason": "Kvota 1.19 je pod 1.20"
+    },
+    {
+      "match": "Everton – Sunderland",
+      "pick": "1X @ 1.23",
+      "score": null,
+      "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored"
+    },
+    {
+      "match": "Tottenham – Bournemouth",
+      "pick": "1X @ 1.37",
+      "score": null,
+      "reason": "Verjetnost 70 % je pod 70 %"
+    }
+  ],
+  "candidates_found": 4,
+  "scored": 4,
+  "status": "PENDING",
+  "stake_r": 3.0,
+  "n_play": 3,
   "n_track": 0,
-  "avg_score": null,
+  "avg_score": 72,
   "profit_r": 0.0,
   "track_r": 0.0,
-  "no_play_reason": "Ni tekem s kvoto ≥ 1.25 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
-  "legs": [],
-  "attempts": 2
+  "play": true,
+  "legs": [
+    {
+      "event_id": "1025182",
+      "sport_key": "soccer_epl",
+      "lc": "PL",
+      "league": "Premier League",
+      "kickoff": "2026-12-26T15:00:00Z",
+      "fd_id": 560708,
+      "home_team": "Fulham",
+      "away_team": "Brighton Hove",
+      "pick_code": "X2",
+      "pick_label": "Brighton Hove ne izgubi (X2)",
+      "odds": 1.27,
+      "odds_mode": "PLAY",
+      "odds_median": 1.21,
+      "best_odds": 1.27,
+      "best_book": "efbet",
+      "fair_odds": 1.28,
+      "req_odds": 1.25,
+      "min_odds": 1.25,
+      "n_books": 46,
+      "devig_source": "pinnacle",
+      "true_prob": 0.784,
+      "score": 76,
+      "breakdown": {
+        "market": 30.3,
+        "form": 17.0,
+        "goals": 14.6,
+        "context": 13.9
+      },
+      "ctx": {
+        "rest": 6.0,
+        "streak": 5.0,
+        "table": 2.9,
+        "rest_days": 6.0,
+        "last3_losses": 0,
+        "rank_fav": 3,
+        "rank_opp": 17,
+        "n_teams": 20
+      },
+      "badges": [
+        "✈️ 1W-2D-2L",
+        "⚽ 1.4 / 0.6",
+        "📊 78% De-vig",
+        "🛡 6d počitka",
+        "🧤 60% clean sheet"
+      ],
+      "leg_status": "PENDING",
+      "final_score": null
+    },
+    {
+      "event_id": "1025184",
+      "sport_key": "soccer_epl",
+      "lc": "PL",
+      "league": "Premier League",
+      "kickoff": "2026-12-26T12:30:00Z",
+      "fd_id": 560702,
+      "home_team": "Aston Villa",
+      "away_team": "Leeds United",
+      "pick_code": "1X",
+      "pick_label": "Aston Villa ne izgubi (1X)",
+      "odds": 1.38,
+      "odds_mode": "PLAY",
+      "odds_median": 1.31,
+      "best_odds": 1.38,
+      "best_book": "1xBet",
+      "fair_odds": 1.36,
+      "req_odds": 1.33,
+      "min_odds": 1.25,
+      "n_books": 46,
+      "devig_source": "pinnacle",
+      "true_prob": 0.733,
+      "score": 74,
+      "breakdown": {
+        "market": 23.7,
+        "form": 23.0,
+        "goals": 16.8,
+        "context": 10.4
+      },
+      "ctx": {
+        "rest": 5.4,
+        "streak": 5.0,
+        "table": 0.0,
+        "rest_days": 4.7,
+        "last3_losses": 0,
+        "rank_fav": 7,
+        "rank_opp": 5,
+        "n_teams": 20
+      },
+      "badges": [
+        "🏠 2W-3D-0L",
+        "⚽ 2.3 / 1.2",
+        "📊 73% De-vig",
+        "🛡 5d počitka",
+        "🧤 40% clean sheet"
+      ],
+      "leg_status": "PENDING",
+      "final_score": null
+    },
+    {
+      "event_id": "1025190",
+      "sport_key": "soccer_epl",
+      "lc": "PL",
+      "league": "Premier League",
+      "kickoff": "2026-12-26T20:00:00Z",
+      "fd_id": 560707,
+      "home_team": "Newcastle",
+      "away_team": "Man City",
+      "pick_code": "X2",
+      "pick_label": "Man City ne izgubi (X2)",
+      "odds": 1.35,
+      "odds_mode": "PLAY",
+      "odds_median": 1.29,
+      "best_odds": 1.35,
+      "best_book": "efbet",
+      "fair_odds": 1.36,
+      "req_odds": 1.33,
+      "min_odds": 1.25,
+      "n_books": 46,
+      "devig_source": "pinnacle",
+      "true_prob": 0.737,
+      "score": 67,
+      "breakdown": {
+        "market": 24.3,
+        "form": 17.0,
+        "goals": 13.7,
+        "context": 12.3
+      },
+      "ctx": {
+        "rest": 6.0,
+        "streak": 5.0,
+        "table": 1.3,
+        "rest_days": 7.2,
+        "last3_losses": 0,
+        "rank_fav": 2,
+        "rank_opp": 8,
+        "n_teams": 20
+      },
+      "badges": [
+        "✈️ 1W-2D-2L",
+        "⚽ 1.6 / 1.6",
+        "📊 74% De-vig",
+        "🛡 7d počitka"
+      ],
+      "leg_status": "PENDING",
+      "final_score": null
+    }
+  ]
 }

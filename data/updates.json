@@ -1,6 +1,79 @@
 {
   "entries": [
     {
+      "at": "2026-12-26T07:23:22Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 2,
+      "fixtures": 19,
+      "candidates": 4,
+      "ticket_id": "DF-20261226",
+      "status": "PENDING",
+      "play": true,
+      "kind": "singles",
+      "n_play": 3,
+      "n_track": 0,
+      "legs": 3,
+      "avg_score": 72,
+      "reason": null,
+      "usage": {
+        "football_data": 8,
+        "propline": 2
+      },
+      "cands": [
+        {
+          "id": "2026-12-26|1025182|X2",
+          "home": "Fulham",
+          "away": "Brighton Hove",
+          "league": "Premier League",
+          "kickoff": "2026-12-26T15:00:00Z",
+          "k": "X2",
+          "odds": 1.27,
+          "mode": "PLAY",
+          "score": 76,
+          "stage": "SELECTED"
+        },
+        {
+          "id": "2026-12-26|1025184|1X",
+          "home": "Aston Villa",
+          "away": "Leeds United",
+          "league": "Premier League",
+          "kickoff": "2026-12-26T12:30:00Z",
+          "k": "1X",
+          "odds": 1.38,
+          "mode": "PLAY",
+          "score": 74,
+          "stage": "SELECTED"
+        },
+        {
+          "id": "2026-12-26|1025180|1X",
+          "home": "Everton",
+          "away": "Sunderland",
+          "league": "Premier League",
+          "kickoff": "2026-12-26T15:00:00Z",
+          "k": "1X",
+          "odds": 1.28,
+          "mode": "PLAY",
+          "score": 68,
+          "stage": "VETO"
+        },
+        {
+          "id": "2026-12-26|1025190|X2",
+          "home": "Newcastle",
+          "away": "Man City",
+          "league": "Premier League",
+          "kickoff": "2026-12-26T20:00:00Z",
+          "k": "X2",
+          "odds": 1.35,
+          "mode": "PLAY",
+          "score": 67,
+          "stage": "SELECTED"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-25T13:23:25Z",
       "mode": "scan",
       "scan_mode": "HYBRID",
