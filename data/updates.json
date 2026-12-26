@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "at": "2026-12-26T17:00:58Z",
+      "mode": "settle",
+      "version": "2.0.0",
+      "settled": 3,
+      "settled_candidates": 2,
+      "results": [
+        {
+          "ticket_id": "DF-20261226",
+          "home": "Fulham",
+          "away": "Brighton Hove",
+          "k": "X2",
+          "odds": 1.27,
+          "result": "WIN",
+          "score": "0-4"
+        }
+      ],
+      "cands": [],
+      "usage": {
+        "football_data": 10,
+        "propline": 2
+      }
+    },
+    {
       "at": "2026-12-26T15:01:03Z",
       "mode": "settle",
       "version": "2.0.0",

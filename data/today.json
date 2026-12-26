@@ -39,7 +39,7 @@
   "n_play": 3,
   "n_track": 0,
   "avg_score": 72,
-  "profit_r": 0.38,
+  "profit_r": 0.65,
   "track_r": 0,
   "play": true,
   "legs": [
@@ -89,8 +89,8 @@
         "🛡 6d počitka",
         "🧤 60% clean sheet"
       ],
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "0-4"
     },
     {
       "event_id": "1025184",

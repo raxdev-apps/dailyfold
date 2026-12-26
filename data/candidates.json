@@ -1371,8 +1371,8 @@
       "stage": "SELECTED",
       "reason": null,
       "ticket_id": "DF-20261226",
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "0-4"
     },
     {
       "id": "2026-12-26|1025180|1X",
@@ -1422,8 +1422,8 @@
       "stage": "VETO",
       "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "0-2"
     },
     {
       "id": "2026-12-26|1025190|X2",
