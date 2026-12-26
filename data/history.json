@@ -1122,8 +1122,8 @@
       "n_play": 3,
       "n_track": 0,
       "avg_score": 72,
-      "profit_r": 0.0,
-      "track_r": 0.0,
+      "profit_r": 0.38,
+      "track_r": 0,
       "play": true,
       "legs": [
         {
@@ -1221,8 +1221,8 @@
             "🛡 5d počitka",
             "🧤 40% clean sheet"
           ],
-          "leg_status": "PENDING",
-          "final_score": null
+          "leg_status": "WIN",
+          "final_score": "2-0"
         },
         {
           "event_id": "1025190",
