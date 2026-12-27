@@ -1,6 +1,55 @@
 {
   "entries": [
     {
+      "at": "2026-12-27T07:23:21Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 2,
+      "fixtures": 4,
+      "candidates": 2,
+      "ticket_id": "DF-20261227",
+      "status": "PENDING",
+      "play": true,
+      "kind": "singles",
+      "n_play": 1,
+      "n_track": 0,
+      "legs": 1,
+      "avg_score": 76,
+      "reason": null,
+      "usage": {
+        "football_data": 8,
+        "propline": 2
+      },
+      "cands": [
+        {
+          "id": "2026-12-27|1098784|1X",
+          "home": "Santa Clara",
+          "away": "Amadora",
+          "league": "Primeira Liga",
+          "kickoff": "2026-12-27T15:30:00Z",
+          "k": "1X",
+          "odds": 1.27,
+          "mode": "PLAY",
+          "score": 76,
+          "stage": "SELECTED"
+        },
+        {
+          "id": "2026-12-27|1025192|1X",
+          "home": "Man United",
+          "away": "Nottingham",
+          "league": "Premier League",
+          "kickoff": "2026-12-27T16:30:00Z",
+          "k": "1X",
+          "odds": 1.39,
+          "mode": "PLAY",
+          "score": 60,
+          "stage": "VETO"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-26T23:01:01Z",
       "mode": "settle",
       "version": "2.0.0",

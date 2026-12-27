@@ -1274,6 +1274,96 @@
         }
       ],
       "settled_at": "2026-12-26T23:01:01Z"
+    },
+    {
+      "id": "DF-20261227",
+      "date": "2026-12-27",
+      "kind": "singles",
+      "mode": "HYBRID",
+      "generated_at": "2026-12-27T07:23:21Z",
+      "min_score": 65,
+      "min_odds": 1.25,
+      "filter_log": [
+        {
+          "match": "Crystal Palace – Arsenal",
+          "pick": "X2 @ 1.09",
+          "score": null,
+          "reason": "Kvota 1.09 je pod 1.20"
+        },
+        {
+          "match": "Coventry City – Chelsea",
+          "pick": "X2 @ 1.17",
+          "score": null,
+          "reason": "Kvota 1.17 je pod 1.20"
+        },
+        {
+          "match": "Man United – Nottingham",
+          "pick": "1X @ 1.32",
+          "score": null,
+          "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored"
+        }
+      ],
+      "candidates_found": 2,
+      "scored": 2,
+      "status": "PENDING",
+      "stake_r": 1.0,
+      "n_play": 1,
+      "n_track": 0,
+      "avg_score": 76,
+      "profit_r": 0.0,
+      "track_r": 0.0,
+      "play": true,
+      "legs": [
+        {
+          "event_id": "1098784",
+          "sport_key": "soccer_portugal_primeira_liga",
+          "lc": "PPL",
+          "league": "Primeira Liga",
+          "kickoff": "2026-12-27T15:30:00Z",
+          "fd_id": 567395,
+          "home_team": "Santa Clara",
+          "away_team": "Amadora",
+          "pick_code": "1X",
+          "pick_label": "Santa Clara ne izgubi (1X)",
+          "odds": 1.27,
+          "odds_mode": "PLAY",
+          "odds_median": 1.21,
+          "best_odds": 1.27,
+          "best_book": "efbet",
+          "fair_odds": 1.28,
+          "req_odds": 1.25,
+          "min_odds": 1.25,
+          "n_books": 39,
+          "devig_source": "pinnacle",
+          "true_prob": 0.784,
+          "score": 76,
+          "breakdown": {
+            "market": 30.3,
+            "form": 19.0,
+            "goals": 15.1,
+            "context": 11.7
+          },
+          "ctx": {
+            "rest": 6.0,
+            "streak": 3.3,
+            "table": 2.4,
+            "rest_days": 6.8,
+            "last3_losses": 1,
+            "rank_fav": 4,
+            "rank_opp": 14,
+            "n_teams": 18
+          },
+          "badges": [
+            "🏠 0W-3D-2L",
+            "⚽ 1.2 / 1.0",
+            "📊 78% De-vig",
+            "🛡 7d počitka",
+            "🧤 40% clean sheet"
+          ],
+          "leg_status": "PENDING",
+          "final_score": null
+        }
+      ]
     }
   ]
 }
