@@ -1525,8 +1525,8 @@
       "stage": "SELECTED",
       "reason": null,
       "ticket_id": "DF-20261227",
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "4-0"
     },
     {
       "id": "2026-12-27|1025192|1X",
