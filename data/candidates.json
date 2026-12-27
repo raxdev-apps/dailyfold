@@ -1576,8 +1576,8 @@
       "stage": "VETO",
       "reason": "VETO: favorit je izgubil zadnji 2 tekmi zapored",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-0"
     }
   ]
 }
