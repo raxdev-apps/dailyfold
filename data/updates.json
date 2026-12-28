@@ -1,6 +1,43 @@
 {
   "entries": [
     {
+      "at": "2026-12-28T13:23:26Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 1,
+      "fixtures": 3,
+      "candidates": 1,
+      "ticket_id": "DF-20261228",
+      "status": "NO_PLAY",
+      "play": false,
+      "kind": "singles",
+      "n_play": 0,
+      "n_track": 0,
+      "legs": 0,
+      "avg_score": null,
+      "reason": "Noben par ni dosegel Score 65",
+      "usage": {
+        "football_data": 16,
+        "propline": 2
+      },
+      "cands": [
+        {
+          "id": "2026-12-28|1100812|1X",
+          "home": "Gil Vicente",
+          "away": "Arouca",
+          "league": "Primeira Liga",
+          "kickoff": "2026-12-28T18:45:00Z",
+          "k": "1X",
+          "odds": 1.32,
+          "mode": "PLAY",
+          "score": 64,
+          "stage": "BELOW_SCORE"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-28T07:23:26Z",
       "mode": "scan",
       "scan_mode": "HYBRID",

@@ -1371,7 +1371,7 @@
       "date": "2026-12-28",
       "kind": "singles",
       "mode": "HYBRID",
-      "generated_at": "2026-12-28T07:23:26Z",
+      "generated_at": "2026-12-28T13:23:26Z",
       "min_score": 65,
       "min_odds": 1.25,
       "filter_log": [
@@ -1383,9 +1383,9 @@
         },
         {
           "match": "Marítimo – Braga",
-          "pick": "X2 @ 1.16",
+          "pick": "X2 @ 1.14",
           "score": null,
-          "reason": "Kvota 1.16 je pod 1.20"
+          "reason": "Kvota 1.14 je pod 1.20"
         },
         {
           "match": "Gil Vicente – Arouca",
@@ -1404,7 +1404,8 @@
       "profit_r": 0.0,
       "track_r": 0.0,
       "no_play_reason": "Noben par ni dosegel Score 65",
-      "legs": []
+      "legs": [],
+      "attempts": 2
     }
   ]
 }
