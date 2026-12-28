@@ -1365,6 +1365,46 @@
         }
       ],
       "settled_at": "2026-12-27T18:00:56Z"
+    },
+    {
+      "id": "DF-20261228",
+      "date": "2026-12-28",
+      "kind": "singles",
+      "mode": "HYBRID",
+      "generated_at": "2026-12-28T07:23:26Z",
+      "min_score": 65,
+      "min_odds": 1.25,
+      "filter_log": [
+        {
+          "match": "Porto – CD Nacional",
+          "pick": "1X @ 0.98",
+          "score": null,
+          "reason": "Kvota 0.98 je pod 1.20"
+        },
+        {
+          "match": "Marítimo – Braga",
+          "pick": "X2 @ 1.16",
+          "score": null,
+          "reason": "Kvota 1.16 je pod 1.20"
+        },
+        {
+          "match": "Gil Vicente – Arouca",
+          "pick": "1X @ 1.26",
+          "score": 64,
+          "reason": "Score 64 je pod pragom 65"
+        }
+      ],
+      "candidates_found": 1,
+      "scored": 1,
+      "status": "NO_PLAY",
+      "stake_r": 0.0,
+      "n_play": 0,
+      "n_track": 0,
+      "avg_score": null,
+      "profit_r": 0.0,
+      "track_r": 0.0,
+      "no_play_reason": "Noben par ni dosegel Score 65",
+      "legs": []
     }
   ]
 }
