@@ -1627,8 +1627,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 64 je pod pragom 65",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-1"
     }
   ]
 }
