@@ -959,7 +959,7 @@ function renderStat() {
       ${rows.length ? `<div class="glw">${glGroups(rows, lim)}</div>${rows.length > lim ? `<button class="btn ghost" id="moreLed" style="margin-top:12px;width:100%">${LL("Prikaži več", "Show more")}</button>` : ""}` : `<p class="muted small" style="text-align:center;padding:18px 0">${LL("V tem obdobju še ni zabeleženih tipov.", "No picks logged in this period yet.")}</p>`}
     </div></details>
     ${accC}
-    <p class="by2">DailyFold · <a class="rxp" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener"><b>by RAXDEV</b> · RX portal</a> · stave so na papirju, samo za analizo · 18+</p>`;
+    <p class="by2">DailyFold · <a class="rxp" href="https://raxdevlab.com/" target="_blank" rel="noopener"><b>by RAXDEV</b> · RX portal</a> · stave so na papirju, samo za analizo · 18+</p>`;
   $$("[data-sp]", el).forEach(b => b.onclick = () => { UI.sp = b.dataset.sp; UI.lim = 30; saveUI(); renderStat(); });
   bindMode(el); bindCal(el);
   const so = $("#sgOpen"); if (so) so.onclick = openSingles;
@@ -1194,7 +1194,7 @@ function renderLanding() {
     <h2 class="ln-h2">${tx("cH")}</h2><p class="ln-p">${tx("cP")}</p>
     <div class="ctas" style="justify-content:center"><button class="btn lg" data-enter>${tx("open")}</button><button class="btn ghost lg" data-enter="hist">${tx("demo")}</button></div>
   </div></section>
-  <div class="ln-sec"><p class="foot"><b>DailyFold v${APP_VERSION}</b> · © 2026 RAXDEV<br>${tx("foot")}<br><a class="rxp" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener">${LANG === "en" ? "More free apps and games · RX portal" : "Več brezplačnih aplikacij in iger · RX portal"} →</a></p></div>`;
+  <div class="ln-sec"><p class="foot"><b>DailyFold v${APP_VERSION}</b> · © 2026 RAXDEV<br>${tx("foot")}<br><a class="rxp" href="https://raxdevlab.com/" target="_blank" rel="noopener">${LANG === "en" ? "More free apps and games · RX portal" : "Več brezplačnih aplikacij in iger · RX portal"} →</a></p></div>`;
   bindLanding(); authMount();
 }
 function bindLanding() {
