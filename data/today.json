@@ -3,7 +3,7 @@
   "date": "2026-12-29",
   "kind": "singles",
   "mode": "HYBRID",
-  "generated_at": "2026-12-29T07:23:25Z",
+  "generated_at": "2026-12-29T13:23:28Z",
   "min_score": 65,
   "min_odds": 1.25,
   "filter_log": [
@@ -15,19 +15,19 @@
     },
     {
       "match": "Hull City – Leeds United",
-      "pick": "X2 @ 1.21",
+      "pick": "X2 @ 1.20",
       "score": 63,
       "reason": "Score 63 je pod pragom 65"
     },
     {
       "match": "Tottenham – Brighton Hove",
-      "pick": "X2 @ 1.36",
+      "pick": "X2 @ 1.35",
       "score": 58,
       "reason": "Score 58 je pod pragom 65"
     },
     {
       "match": "Casa Pia – Famalicão",
-      "pick": "X2 @ 1.41",
+      "pick": "X2 @ 1.40",
       "score": null,
       "reason": "Verjetnost 67 % je pod 70 %"
     }
@@ -42,5 +42,6 @@
   "profit_r": 0.0,
   "track_r": 0.0,
   "no_play_reason": "Noben par ni dosegel Score 65",
-  "legs": []
+  "legs": [],
+  "attempts": 2
 }
