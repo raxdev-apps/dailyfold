@@ -1,6 +1,55 @@
 {
   "entries": [
     {
+      "at": "2026-12-29T07:23:25Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 3,
+      "fixtures": 17,
+      "candidates": 2,
+      "ticket_id": "DF-20261229",
+      "status": "NO_PLAY",
+      "play": false,
+      "kind": "singles",
+      "n_play": 0,
+      "n_track": 0,
+      "legs": 0,
+      "avg_score": null,
+      "reason": "Noben par ni dosegel Score 65",
+      "usage": {
+        "football_data": 8,
+        "propline": 3
+      },
+      "cands": [
+        {
+          "id": "2026-12-29|1033060|X2",
+          "home": "Hull City",
+          "away": "Leeds United",
+          "league": "Premier League",
+          "kickoff": "2026-12-29T19:30:00Z",
+          "k": "X2",
+          "odds": 1.26,
+          "mode": "PLAY",
+          "score": 63,
+          "stage": "BELOW_SCORE"
+        },
+        {
+          "id": "2026-12-29|1033099|X2",
+          "home": "Tottenham",
+          "away": "Brighton Hove",
+          "league": "Premier League",
+          "kickoff": "2026-12-29T19:30:00Z",
+          "k": "X2",
+          "odds": 1.41,
+          "mode": "PLAY",
+          "score": 58,
+          "stage": "BELOW_SCORE"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-28T22:01:04Z",
       "mode": "settle",
       "version": "2.0.0",

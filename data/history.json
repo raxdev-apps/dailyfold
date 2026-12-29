@@ -1406,6 +1406,52 @@
       "no_play_reason": "Noben par ni dosegel Score 65",
       "legs": [],
       "attempts": 2
+    },
+    {
+      "id": "DF-20261229",
+      "date": "2026-12-29",
+      "kind": "singles",
+      "mode": "HYBRID",
+      "generated_at": "2026-12-29T07:23:25Z",
+      "min_score": 65,
+      "min_odds": 1.25,
+      "filter_log": [
+        {
+          "match": "Everton – Man City",
+          "pick": "X2 @ 1.17",
+          "score": null,
+          "reason": "Kvota 1.17 je pod 1.20"
+        },
+        {
+          "match": "Hull City – Leeds United",
+          "pick": "X2 @ 1.21",
+          "score": 63,
+          "reason": "Score 63 je pod pragom 65"
+        },
+        {
+          "match": "Tottenham – Brighton Hove",
+          "pick": "X2 @ 1.36",
+          "score": 58,
+          "reason": "Score 58 je pod pragom 65"
+        },
+        {
+          "match": "Casa Pia – Famalicão",
+          "pick": "X2 @ 1.41",
+          "score": null,
+          "reason": "Verjetnost 67 % je pod 70 %"
+        }
+      ],
+      "candidates_found": 2,
+      "scored": 2,
+      "status": "NO_PLAY",
+      "stake_r": 0.0,
+      "n_play": 0,
+      "n_track": 0,
+      "avg_score": null,
+      "profit_r": 0.0,
+      "track_r": 0.0,
+      "no_play_reason": "Noben par ni dosegel Score 65",
+      "legs": []
     }
   ]
 }
