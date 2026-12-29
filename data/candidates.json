@@ -1679,8 +1679,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 63 je pod pragom 65",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "0-5"
     },
     {
       "id": "2026-12-29|1033099|X2",
@@ -1731,8 +1731,8 @@
       "stage": "BELOW_SCORE",
       "reason": "Score 58 je pod pragom 65",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-1"
     }
   ]
 }
