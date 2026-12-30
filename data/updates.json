@@ -1,6 +1,67 @@
 {
   "entries": [
     {
+      "at": "2026-12-30T07:23:39Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 2,
+      "fixtures": 8,
+      "candidates": 3,
+      "ticket_id": "DF-20261230",
+      "status": "PENDING",
+      "play": true,
+      "kind": "singles",
+      "n_play": 3,
+      "n_track": 0,
+      "legs": 3,
+      "avg_score": 68,
+      "reason": null,
+      "usage": {
+        "football_data": 8,
+        "propline": 2
+      },
+      "cands": [
+        {
+          "id": "2026-12-30|1034001|X2",
+          "home": "Coventry City",
+          "away": "Brentford",
+          "league": "Premier League",
+          "kickoff": "2026-12-30T19:30:00Z",
+          "k": "X2",
+          "odds": 1.27,
+          "mode": "PLAY",
+          "score": 73,
+          "stage": "SELECTED"
+        },
+        {
+          "id": "2026-12-30|1034002|X2",
+          "home": "Crystal Palace",
+          "away": "Bournemouth",
+          "league": "Premier League",
+          "kickoff": "2026-12-30T19:30:00Z",
+          "k": "X2",
+          "odds": 1.34,
+          "mode": "PLAY",
+          "score": 65,
+          "stage": "SELECTED"
+        },
+        {
+          "id": "2026-12-30|1034005|1X",
+          "home": "Newcastle",
+          "away": "Nottingham",
+          "league": "Premier League",
+          "kickoff": "2026-12-30T19:30:00Z",
+          "k": "1X",
+          "odds": 1.36,
+          "mode": "PLAY",
+          "score": 65,
+          "stage": "SELECTED"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2026-12-29T21:35:35Z",
       "mode": "settle",
       "version": "2.0.0",
@@ -1580,19 +1641,6 @@
         }
       ],
       "results": []
-    },
-    {
-      "at": "2026-12-19T05:45:34Z",
-      "mode": "settle",
-      "version": "1.2.0",
-      "settled": 4,
-      "settled_candidates": 4,
-      "results": [],
-      "cands": [],
-      "usage": {
-        "football_data": 3,
-        "propline": 0
-      }
     }
   ]
 }
