@@ -1681,28 +1681,73 @@
       "date": "2027-01-01",
       "kind": "singles",
       "mode": "HYBRID",
-      "generated_at": "2027-01-01T07:23:22Z",
+      "generated_at": "2027-01-01T13:23:19Z",
       "min_score": 65,
       "min_odds": 1.25,
-      "filter_log": [
-        {
-          "match": "Leeds United – Everton",
-          "pick": "1X @ 1.19",
-          "score": null,
-          "reason": "Kvota 1.19 je pod 1.20"
-        }
-      ],
-      "candidates_found": 0,
-      "scored": 0,
-      "status": "NO_PLAY",
-      "stake_r": 0.0,
-      "n_play": 0,
+      "filter_log": [],
+      "candidates_found": 1,
+      "scored": 1,
+      "status": "PENDING",
+      "stake_r": 1.0,
+      "n_play": 1,
       "n_track": 0,
-      "avg_score": null,
+      "avg_score": 79,
       "profit_r": 0.0,
       "track_r": 0.0,
-      "no_play_reason": "Ni tekem s kvoto ≥ 1.25 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
-      "legs": []
+      "play": true,
+      "legs": [
+        {
+          "event_id": "1051962",
+          "sport_key": "soccer_epl",
+          "lc": "PL",
+          "league": "Premier League",
+          "kickoff": "2027-01-01T20:00:00Z",
+          "fd_id": 560724,
+          "home_team": "Leeds United",
+          "away_team": "Everton",
+          "pick_code": "1X",
+          "pick_label": "Leeds United ne izgubi (1X)",
+          "odds": 1.26,
+          "odds_mode": "PLAY",
+          "odds_median": 1.2,
+          "best_odds": 1.26,
+          "best_book": "LV BET",
+          "fair_odds": 1.26,
+          "req_odds": 1.23,
+          "min_odds": 1.25,
+          "n_books": 48,
+          "devig_source": "pinnacle",
+          "true_prob": 0.794,
+          "score": 79,
+          "breakdown": {
+            "market": 31.6,
+            "form": 23.0,
+            "goals": 16.8,
+            "context": 7.3
+          },
+          "ctx": {
+            "rest": 2.0,
+            "streak": 3.3,
+            "table": 1.9,
+            "rest_days": 3.0,
+            "last3_losses": 1,
+            "rank_fav": 5,
+            "rank_opp": 14,
+            "n_teams": 20
+          },
+          "badges": [
+            "🏠 4W-1D-0L",
+            "⚽ 1.8 / 0.8",
+            "📊 79% De-vig",
+            "🛡 3d počitka",
+            "🧤 50% clean sheet"
+          ],
+          "leg_status": "PENDING",
+          "final_score": null
+        }
+      ],
+      "attempts": 2,
+      "upgraded_from_no_play": "2027-01-01T07:23:22Z"
     }
   ]
 }

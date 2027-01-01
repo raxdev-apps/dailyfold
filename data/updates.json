@@ -1,6 +1,43 @@
 {
   "entries": [
     {
+      "at": "2027-01-01T13:23:19Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 2,
+      "fixtures": 12,
+      "candidates": 1,
+      "ticket_id": "DF-20270101",
+      "status": "PENDING",
+      "play": true,
+      "kind": "singles",
+      "n_play": 1,
+      "n_track": 0,
+      "legs": 1,
+      "avg_score": 79,
+      "reason": null,
+      "usage": {
+        "football_data": 16,
+        "propline": 4
+      },
+      "cands": [
+        {
+          "id": "2027-01-01|1051962|1X",
+          "home": "Leeds United",
+          "away": "Everton",
+          "league": "Premier League",
+          "kickoff": "2027-01-01T20:00:00Z",
+          "k": "1X",
+          "odds": 1.26,
+          "mode": "PLAY",
+          "score": 79,
+          "stage": "SELECTED"
+        }
+      ],
+      "results": []
+    },
+    {
       "at": "2027-01-01T07:23:22Z",
       "mode": "scan",
       "scan_mode": "HYBRID",
@@ -1226,19 +1263,6 @@
       "usage": {
         "football_data": 3,
         "propline": 0
-      }
-    },
-    {
-      "at": "2026-12-19T21:42:44Z",
-      "mode": "settle",
-      "version": "1.2.0",
-      "settled": 6,
-      "settled_candidates": 6,
-      "results": [],
-      "cands": [],
-      "usage": {
-        "football_data": 34,
-        "propline": 20
       }
     }
   ]

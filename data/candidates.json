@@ -1888,6 +1888,58 @@
       "ticket_id": "DF-20261230",
       "leg_status": "WIN",
       "final_score": "2-2"
+    },
+    {
+      "id": "2027-01-01|1051962|1X",
+      "scan_date": "2027-01-01",
+      "scanned_at": "2027-01-01T13:23:19Z",
+      "event_id": "1051962",
+      "fd_id": 560724,
+      "lc": "PL",
+      "league": "Premier League",
+      "kickoff": "2027-01-01T20:00:00Z",
+      "home_team": "Leeds United",
+      "away_team": "Everton",
+      "pick_code": "1X",
+      "pick_label": "Leeds United ne izgubi (1X)",
+      "odds_median": 1.2,
+      "best_odds": 1.26,
+      "best_book": "LV BET",
+      "fair_odds": 1.26,
+      "req_odds": 1.23,
+      "min_odds": 1.25,
+      "odds": 1.26,
+      "odds_mode": "PLAY",
+      "true_prob": 0.794,
+      "score": 79,
+      "breakdown": {
+        "market": 31.6,
+        "form": 23.0,
+        "goals": 16.8,
+        "context": 7.3
+      },
+      "ctx": {
+        "rest": 2.0,
+        "streak": 3.3,
+        "table": 1.9,
+        "rest_days": 3.0,
+        "last3_losses": 1,
+        "rank_fav": 5,
+        "rank_opp": 14,
+        "n_teams": 20
+      },
+      "badges": [
+        "🏠 4W-1D-0L",
+        "⚽ 1.8 / 0.8",
+        "📊 79% De-vig",
+        "🛡 3d počitka",
+        "🧤 50% clean sheet"
+      ],
+      "stage": "SELECTED",
+      "reason": null,
+      "ticket_id": "DF-20270101",
+      "leg_status": "PENDING",
+      "final_score": null
     }
   ]
 }
