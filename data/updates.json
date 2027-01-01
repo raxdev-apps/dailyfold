@@ -1,6 +1,30 @@
 {
   "entries": [
     {
+      "at": "2027-01-01T07:23:22Z",
+      "mode": "scan",
+      "scan_mode": "HYBRID",
+      "version": "2.0.0",
+      "leagues": 2,
+      "fixtures": 13,
+      "candidates": 0,
+      "ticket_id": "DF-20270101",
+      "status": "NO_PLAY",
+      "play": false,
+      "kind": "singles",
+      "n_play": 0,
+      "n_track": 0,
+      "legs": 0,
+      "avg_score": null,
+      "reason": "Ni tekem s kvoto ≥ 1.25 in verjetnostjo ≥ 70 % v naslednjih 28 urah",
+      "usage": {
+        "football_data": 8,
+        "propline": 2
+      },
+      "cands": [],
+      "results": []
+    },
+    {
       "at": "2026-12-31T13:23:22Z",
       "mode": "scan",
       "scan_mode": "HYBRID",
@@ -1214,19 +1238,6 @@
       "cands": [],
       "usage": {
         "football_data": 34,
-        "propline": 20
-      }
-    },
-    {
-      "at": "2026-12-19T17:56:02Z",
-      "mode": "settle",
-      "version": "1.2.0",
-      "settled": 11,
-      "settled_candidates": 11,
-      "results": [],
-      "cands": [],
-      "usage": {
-        "football_data": 31,
         "propline": 20
       }
     }
