@@ -2143,8 +2143,8 @@
       "stage": "VETO",
       "reason": "VETO: favorit ima samo 2.8d počitka (< 3d)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "1-0"
     },
     {
       "id": "2027-01-02|1031506|1",
