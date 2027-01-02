@@ -2041,8 +2041,8 @@
       "stage": "SELECTED",
       "reason": null,
       "ticket_id": "DF-20270102",
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "5-2"
     },
     {
       "id": "2027-01-02|1027059|1X",
@@ -2194,8 +2194,8 @@
       "stage": "VETO",
       "reason": "VETO: favorit ima samo 2.8d počitka (< 3d)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "2-1"
     },
     {
       "id": "2027-01-02|1058495|1X",
@@ -2246,8 +2246,8 @@
       "stage": "VETO",
       "reason": "VETO: favorit ima samo 2.8d počitka (< 3d)",
       "ticket_id": null,
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "LOSS",
+      "final_score": "0-1"
     },
     {
       "id": "2027-01-02|1027061|X2",

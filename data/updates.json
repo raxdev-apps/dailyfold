@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "at": "2027-01-02T17:00:59Z",
+      "mode": "settle",
+      "version": "2.0.0",
+      "settled": 4,
+      "settled_candidates": 3,
+      "results": [
+        {
+          "ticket_id": "DF-20270102",
+          "home": "Fiorentina",
+          "away": "Lazio",
+          "k": "X2",
+          "odds": 1.37,
+          "result": "LOSS",
+          "score": "5-2"
+        }
+      ],
+      "cands": [],
+      "usage": {
+        "football_data": 13,
+        "propline": 5
+      }
+    },
+    {
       "at": "2027-01-02T16:00:57Z",
       "mode": "settle",
       "version": "2.0.0",
@@ -1247,19 +1270,6 @@
         }
       ],
       "results": []
-    },
-    {
-      "at": "2026-12-20T17:01:00Z",
-      "mode": "settle",
-      "version": "1.5.1",
-      "settled": 3,
-      "settled_candidates": 3,
-      "results": [],
-      "cands": [],
-      "usage": {
-        "football_data": 18,
-        "propline": 6
-      }
     }
   ]
 }

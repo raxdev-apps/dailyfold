@@ -1,15 +1,15 @@
 {
-  "updated_at": "2027-01-02T16:00:58Z",
+  "updated_at": "2027-01-02T17:01:08Z",
   "unit": "single",
-  "settled": 28,
+  "settled": 29,
   "wins": 26,
-  "losses": 2,
-  "profit_r": 6.25,
-  "roi_pct": 22.3,
-  "hit_rate_pct": 92.9,
+  "losses": 3,
+  "profit_r": 5.25,
+  "roi_pct": 18.1,
+  "hit_rate_pct": 89.7,
   "max_drawdown_r": 1.0,
   "avg_odds": 1.32,
-  "best_win_streak": 12,
+  "best_win_streak": 11,
   "worst_loss_streak": 1,
   "equity_curve": [
     {
@@ -126,41 +126,45 @@
     },
     {
       "date": "2027-01-02",
-      "cum": 6.25
+      "cum": 4.86
+    },
+    {
+      "date": "2027-01-02",
+      "cum": 5.25
     }
   ],
-  "pending": 4,
+  "pending": 3,
   "no_play_days": 8,
   "days": 17,
   "avg_score_win": 71.8,
-  "avg_score_loss": 69.0,
+  "avg_score_loss": 72.7,
   "factors": {
     "market": {
       "win": 26.9,
-      "loss": 23.6
+      "loss": 23.4
     },
     "form": {
       "win": 18.0,
-      "loss": 19.0
+      "loss": 20.3
     },
     "goals": {
       "win": 15.7,
-      "loss": 15.3
+      "loss": 16.6
     },
     "context": {
       "win": 11.2,
-      "loss": 10.8
+      "loss": 12.0
     }
   },
   "play": {
-    "settled": 27,
+    "settled": 28,
     "wins": 25,
-    "losses": 2,
-    "profit_r": 6.0,
-    "roi_pct": 22.2,
-    "hit_rate_pct": 92.6,
+    "losses": 3,
+    "profit_r": 5.0,
+    "roi_pct": 17.9,
+    "hit_rate_pct": 89.3,
     "max_drawdown_r": 1.0,
-    "avg_odds": 1.32,
+    "avg_odds": 1.33,
     "best_win_streak": 11,
     "worst_loss_streak": 1,
     "equity_curve": [
@@ -274,10 +278,14 @@
       },
       {
         "date": "2027-01-02",
-        "cum": 6.0
+        "cum": 4.61
+      },
+      {
+        "date": "2027-01-02",
+        "cum": 5.0
       }
     ],
-    "pending": 3
+    "pending": 2
   },
   "track": {
     "settled": 1,
@@ -303,18 +311,18 @@
   },
   "candidates": {
     "logged": 53,
-    "settled": 46,
-    "wins": 38,
-    "pending": 7,
-    "hit_rate_pct": 82.6,
-    "avg_prob_pct": 74.6,
-    "avg_best_odds": 1.34,
+    "settled": 49,
+    "wins": 39,
+    "pending": 4,
+    "hit_rate_pct": 79.6,
+    "avg_prob_pct": 74.7,
+    "avg_best_odds": 1.33,
     "avg_fair_odds": 1.34,
-    "roi_best_pct": 9.9,
-    "roi_fair_pct": 10.4,
+    "roi_best_pct": 5.7,
+    "roi_fair_pct": 6.3,
     "odds_ok_share_pct": 96.2,
-    "play_settled": 27,
-    "play_hit_rate_pct": 92.6,
+    "play_settled": 28,
+    "play_hit_rate_pct": 89.3,
     "by_stage": {
       "SELECTED": 32,
       "BELOW_SCORE": 8,
