@@ -1990,8 +1990,8 @@
       "stage": "SELECTED",
       "reason": null,
       "ticket_id": "DF-20270102",
-      "leg_status": "PENDING",
-      "final_score": null
+      "leg_status": "WIN",
+      "final_score": "4-2"
     },
     {
       "id": "2027-01-02|1027058|X2",

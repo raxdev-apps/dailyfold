@@ -1797,7 +1797,7 @@
       "n_play": 5,
       "n_track": 1,
       "avg_score": 76,
-      "profit_r": 0.0,
+      "profit_r": 0.3,
       "track_r": 0.0,
       "play": true,
       "legs": [
@@ -1991,8 +1991,8 @@
             "🛡 4d počitka",
             "🧤 60% clean sheet"
           ],
-          "leg_status": "PENDING",
-          "final_score": null
+          "leg_status": "WIN",
+          "final_score": "4-2"
         },
         {
           "event_id": "998553",

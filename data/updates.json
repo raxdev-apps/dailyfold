@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "at": "2027-01-02T15:00:52Z",
+      "mode": "settle",
+      "version": "2.0.0",
+      "settled": 2,
+      "settled_candidates": 1,
+      "results": [
+        {
+          "ticket_id": "DF-20270102",
+          "home": "Brighton Hove",
+          "away": "Man United",
+          "k": "1X",
+          "odds": 1.3,
+          "result": "WIN",
+          "score": "4-2"
+        }
+      ],
+      "cands": [],
+      "usage": {
+        "football_data": 10,
+        "propline": 5
+      }
+    },
+    {
       "at": "2027-01-02T07:23:21Z",
       "mode": "scan",
       "scan_mode": "HYBRID",
@@ -1225,19 +1248,6 @@
       "cands": [],
       "usage": {
         "football_data": 15,
-        "propline": 6
-      }
-    },
-    {
-      "at": "2026-12-20T14:00:59Z",
-      "mode": "settle",
-      "version": "1.5.1",
-      "settled": 1,
-      "settled_candidates": 1,
-      "results": [],
-      "cands": [],
-      "usage": {
-        "football_data": 12,
         "propline": 6
       }
     }
