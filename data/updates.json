@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "at": "2027-01-02T16:00:57Z",
+      "mode": "settle",
+      "version": "2.0.0",
+      "settled": 2,
+      "settled_candidates": 1,
+      "results": [
+        {
+          "ticket_id": "DF-20270102",
+          "home": "Torino",
+          "away": "Venezia FC",
+          "k": "1X",
+          "odds": 1.39,
+          "result": "WIN",
+          "score": "2-1"
+        }
+      ],
+      "cands": [],
+      "usage": {
+        "football_data": 11,
+        "propline": 5
+      }
+    },
+    {
       "at": "2027-01-02T15:00:52Z",
       "mode": "settle",
       "version": "2.0.0",
@@ -1235,19 +1258,6 @@
       "cands": [],
       "usage": {
         "football_data": 18,
-        "propline": 6
-      }
-    },
-    {
-      "at": "2026-12-20T16:00:56Z",
-      "mode": "settle",
-      "version": "1.5.1",
-      "settled": 2,
-      "settled_candidates": 2,
-      "results": [],
-      "cands": [],
-      "usage": {
-        "football_data": 15,
         "propline": 6
       }
     }
